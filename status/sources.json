@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-30T02:18:27.918715+00:00",
+  "generated_at": "2026-11-30T08:54:00.307125+00:00",
   "sources": {
     "cppp_epublish": {
       "status": "DEGRADED",
@@ -874,8 +874,8 @@
         "source": "cppp_epublish",
         "ok": false,
         "error": "ConnectError: [Errno 104] Connection reset by peer",
-        "checked_at": "2026-11-29T20:50:34.715887+00:00",
-        "latency_ms": 8400
+        "checked_at": "2026-11-30T08:52:41.520815+00:00",
+        "latency_ms": 8324
       }
     },
     "gem_bids": {
@@ -901,8 +901,8 @@
         "source": "gem_bids",
         "ok": false,
         "error": "ConnectTimeout: timed out",
-        "checked_at": "2026-11-29T20:50:43.119512+00:00",
-        "latency_ms": 16798
+        "checked_at": "2026-11-30T08:52:49.848723+00:00",
+        "latency_ms": 17091
       }
     },
     "gepnic_bel": {
@@ -960,8 +960,8 @@
         "source": "gepnic_bel",
         "ok": false,
         "error": "ConnectError: [Errno 104] Connection reset by peer",
-        "checked_at": "2026-11-29T20:51:41.800399+00:00",
-        "latency_ms": 8071
+        "checked_at": "2026-11-30T08:53:50.630757+00:00",
+        "latency_ms": 8101
       }
     },
     "gepnic_jammu_kashmir": {
@@ -1019,8 +1019,8 @@
         "source": "gepnic_jammu_kashmir",
         "ok": false,
         "error": "ConnectError: [Errno 104] Connection reset by peer",
-        "checked_at": "2026-11-29T20:51:33.082759+00:00",
-        "latency_ms": 8714
+        "checked_at": "2026-11-30T08:53:42.053489+00:00",
+        "latency_ms": 8573
       }
     },
     "gepnic_kerala": {
@@ -1078,8 +1078,8 @@
         "source": "gepnic_kerala",
         "ok": false,
         "error": "ConnectError: [Errno 104] Connection reset by peer",
-        "checked_at": "2026-11-29T20:51:08.572630+00:00",
-        "latency_ms": 9123
+        "checked_at": "2026-11-30T08:53:15.474182+00:00",
+        "latency_ms": 9187
       }
     },
     "gepnic_madhya_pradesh": {
@@ -1137,8 +1137,8 @@
         "source": "gepnic_madhya_pradesh",
         "ok": false,
         "error": "expected GePNIC markers missing",
-        "checked_at": "2026-11-29T20:51:17.698765+00:00",
-        "latency_ms": 6940
+        "checked_at": "2026-11-30T08:53:24.665119+00:00",
+        "latency_ms": 8873
       }
     },
     "gepnic_rajasthan": {
@@ -1196,8 +1196,8 @@
         "source": "gepnic_rajasthan",
         "ok": false,
         "error": "ConnectError: [Errno 104] Connection reset by peer",
-        "checked_at": "2026-11-29T20:50:59.921426+00:00",
-        "latency_ms": 8648
+        "checked_at": "2026-11-30T08:53:06.943570+00:00",
+        "latency_ms": 8526
       }
     },
     "gepnic_uttarakhand": {
@@ -1255,8 +1255,8 @@
         "source": "gepnic_uttarakhand",
         "ok": false,
         "error": "ConnectError: [Errno 104] Connection reset by peer",
-        "checked_at": "2026-11-29T20:51:24.642644+00:00",
-        "latency_ms": 8436
+        "checked_at": "2026-11-30T08:53:33.542146+00:00",
+        "latency_ms": 8507
       }
     },
     "ireps_works": {
@@ -1282,8 +1282,8 @@
         "source": "ireps_works",
         "ok": false,
         "error": "RobotsDisallowedError: https://www.ireps.gov.in/eps/anonymSearch.do?searchParam=showPage&language=en",
-        "checked_at": "2026-11-29T20:51:49.874813+00:00",
-        "latency_ms": 1498
+        "checked_at": "2026-11-30T08:53:58.735492+00:00",
+        "latency_ms": 1571
       }
     },
     "gepnic_punjab": {
@@ -1341,8 +1341,8 @@
         "source": "gepnic_punjab",
         "ok": false,
         "error": "ConnectError: [Errno 104] Connection reset by peer",
-        "checked_at": "2026-11-29T20:43:17.785645+00:00",
-        "latency_ms": 8462
+        "checked_at": "2026-11-30T08:44:45.980424+00:00",
+        "latency_ms": 8545
       }
     },
     "gepnic_assam": {
@@ -1400,8 +1400,8 @@
         "source": "gepnic_assam",
         "ok": false,
         "error": "ConnectError: [Errno 104] Connection reset by peer",
-        "checked_at": "2026-11-29T20:43:34.665456+00:00",
-        "latency_ms": 8471
+        "checked_at": "2026-11-30T08:45:03.004158+00:00",
+        "latency_ms": 8817
       }
     },
     "gepnic_himachal": {
@@ -1459,8 +1459,8 @@
         "source": "gepnic_himachal",
         "ok": false,
         "error": "ConnectError: [Errno 104] Connection reset by peer",
-        "checked_at": "2026-11-29T20:43:26.252290+00:00",
-        "latency_ms": 8408
+        "checked_at": "2026-11-30T08:44:54.530406+00:00",
+        "latency_ms": 8470
       }
     },
     "gepnic_tamil_nadu": {
@@ -1518,8 +1518,8 @@
         "source": "gepnic_tamil_nadu",
         "ok": false,
         "error": "ConnectError: [Errno 104] Connection reset by peer",
-        "checked_at": "2026-11-29T20:43:00.611035+00:00",
-        "latency_ms": 8713
+        "checked_at": "2026-11-30T08:44:35.701090+00:00",
+        "latency_ms": 1833
       }
     },
     "gepnic_odisha": {
@@ -1577,8 +1577,8 @@
         "source": "gepnic_odisha",
         "ok": false,
         "error": "ConnectError: [Errno 104] Connection reset by peer",
-        "checked_at": "2026-11-29T20:43:09.327456+00:00",
-        "latency_ms": 8455
+        "checked_at": "2026-11-30T08:44:37.537682+00:00",
+        "latency_ms": 8439
       }
     },
     "gepnic_central_etenders": {
@@ -1636,8 +1636,8 @@
         "source": "gepnic_central_etenders",
         "ok": false,
         "error": "ConnectError: [Errno 104] Connection reset by peer",
-        "checked_at": "2026-11-29T20:42:18.656987+00:00",
-        "latency_ms": 8451
+        "checked_at": "2026-11-30T08:44:00.759425+00:00",
+        "latency_ms": 8554
       }
     },
     "gepnic_up": {
@@ -1695,8 +1695,8 @@
         "source": "gepnic_up",
         "ok": false,
         "error": "expected GePNIC markers missing",
-        "checked_at": "2026-11-29T20:42:27.111818+00:00",
-        "latency_ms": 33495
+        "checked_at": "2026-11-30T08:44:09.317694+00:00",
+        "latency_ms": 26380
       }
     },
     "gepnic_meghalaya": {
@@ -1754,8 +1754,8 @@
         "source": "gepnic_meghalaya",
         "ok": false,
         "error": "ConnectError: [Errno 104] Connection reset by peer",
-        "checked_at": "2026-11-29T20:44:00.507596+00:00",
-        "latency_ms": 8410
+        "checked_at": "2026-11-30T08:45:29.345677+00:00",
+        "latency_ms": 8850
       }
     },
     "gepnic_nagaland": {
@@ -1813,8 +1813,8 @@
         "source": "gepnic_nagaland",
         "ok": false,
         "error": "ConnectError: [Errno 104] Connection reset by peer",
-        "checked_at": "2026-11-29T20:44:08.921163+00:00",
-        "latency_ms": 8525
+        "checked_at": "2026-11-30T08:45:38.199438+00:00",
+        "latency_ms": 8834
       }
     },
     "gepnic_manipur": {
@@ -1854,8 +1854,8 @@
         "source": "gepnic_manipur",
         "ok": false,
         "error": "ConnectError: [Errno 104] Connection reset by peer",
-        "checked_at": "2026-11-29T20:43:51.821700+00:00",
-        "latency_ms": 8682
+        "checked_at": "2026-11-30T08:45:20.542174+00:00",
+        "latency_ms": 8800
       }
     },
     "gepnic_arunachal": {
@@ -1913,8 +1913,8 @@
         "source": "gepnic_arunachal",
         "ok": false,
         "error": "ConnectError: [Errno 104] Connection reset by peer",
-        "checked_at": "2026-11-29T20:44:17.450225+00:00",
-        "latency_ms": 8668
+        "checked_at": "2026-11-30T08:45:47.037347+00:00",
+        "latency_ms": 8448
       }
     },
     "gepnic_chandigarh": {
@@ -1972,8 +1972,8 @@
         "source": "gepnic_chandigarh",
         "ok": false,
         "error": "ConnectError: [Errno 104] Connection reset by peer",
-        "checked_at": "2026-11-29T20:44:26.121662+00:00",
-        "latency_ms": 8431
+        "checked_at": "2026-11-30T08:45:55.489250+00:00",
+        "latency_ms": 8571
       }
     },
     "gepnic_lakshadweep": {
@@ -2031,8 +2031,8 @@
         "source": "gepnic_lakshadweep",
         "ok": false,
         "error": "ConnectError: [Errno 104] Connection reset by peer",
-        "checked_at": "2026-11-29T20:44:43.071024+00:00",
-        "latency_ms": 8443
+        "checked_at": "2026-11-30T08:46:12.553924+00:00",
+        "latency_ms": 8717
       }
     },
     "gepnic_puducherry": {
@@ -2090,8 +2090,8 @@
         "source": "gepnic_puducherry",
         "ok": false,
         "error": "ConnectError: [Errno 104] Connection reset by peer",
-        "checked_at": "2026-11-29T20:44:34.556373+00:00",
-        "latency_ms": 8511
+        "checked_at": "2026-11-30T08:46:04.064377+00:00",
+        "latency_ms": 8486
       }
     },
     "gepnic_tripura": {
@@ -2149,8 +2149,8 @@
         "source": "gepnic_tripura",
         "ok": false,
         "error": "ConnectError: [Errno 104] Connection reset by peer",
-        "checked_at": "2026-11-29T20:43:43.140260+00:00",
-        "latency_ms": 8678
+        "checked_at": "2026-11-30T08:45:11.825193+00:00",
+        "latency_ms": 8713
       }
     },
     "gepnic_dnhdd": {
@@ -2208,8 +2208,8 @@
         "source": "gepnic_dnhdd",
         "ok": false,
         "error": "ConnectError: [Errno 104] Connection reset by peer",
-        "checked_at": "2026-11-29T20:45:24.329882+00:00",
-        "latency_ms": 8468
+        "checked_at": "2026-11-30T08:47:21.547015+00:00",
+        "latency_ms": 8509
       }
     },
     "gepnic_delhi": {
@@ -2267,8 +2267,8 @@
         "source": "gepnic_delhi",
         "ok": false,
         "error": "ConnectError: [Errno 104] Connection reset by peer",
-        "checked_at": "2026-11-29T20:44:51.517240+00:00",
-        "latency_ms": 8534
+        "checked_at": "2026-11-30T08:46:21.274783+00:00",
+        "latency_ms": 8710
       }
     },
     "gepnic_iocl": {
@@ -2326,8 +2326,8 @@
         "source": "gepnic_iocl",
         "ok": false,
         "error": "ConnectError: [Errno 104] Connection reset by peer",
-        "checked_at": "2026-11-29T20:45:49.421173+00:00",
-        "latency_ms": 8436
+        "checked_at": "2026-11-30T08:47:46.575401+00:00",
+        "latency_ms": 8563
       }
     },
     "gepnic_defproc": {
@@ -2385,8 +2385,8 @@
         "source": "gepnic_defproc",
         "ok": false,
         "error": "ConnectError: [Errno 104] Connection reset by peer",
-        "checked_at": "2026-11-29T20:45:40.969654+00:00",
-        "latency_ms": 8448
+        "checked_at": "2026-11-30T08:47:38.049786+00:00",
+        "latency_ms": 8522
       }
     },
     "gepnic_pmgsy": {
@@ -2444,8 +2444,8 @@
         "source": "gepnic_pmgsy",
         "ok": false,
         "error": "expected GePNIC markers missing",
-        "checked_at": "2026-11-29T20:45:32.801789+00:00",
-        "latency_ms": 8164
+        "checked_at": "2026-11-30T08:47:30.060041+00:00",
+        "latency_ms": 7985
       }
     },
     "gepnic_cpcl": {
@@ -2503,8 +2503,8 @@
         "source": "gepnic_cpcl",
         "ok": false,
         "error": "ConnectError: [Errno 104] Connection reset by peer",
-        "checked_at": "2026-11-29T20:46:23.895180+00:00",
-        "latency_ms": 8194
+        "checked_at": "2026-11-30T08:48:22.854835+00:00",
+        "latency_ms": 8517
       }
     },
     "gepnic_bhel": {
@@ -2562,8 +2562,8 @@
         "source": "gepnic_bhel",
         "ok": false,
         "error": "expected GePNIC markers missing",
-        "checked_at": "2026-11-29T20:46:14.001669+00:00",
-        "latency_ms": 9890
+        "checked_at": "2026-11-30T08:48:12.136920+00:00",
+        "latency_ms": 10714
       }
     },
     "mahagenco_notices": {
@@ -2621,8 +2621,8 @@
         "source": "mahagenco_notices",
         "ok": true,
         "error": null,
-        "checked_at": "2026-11-29T20:46:40.531685+00:00",
-        "latency_ms": 7351
+        "checked_at": "2026-11-30T08:48:39.910262+00:00",
+        "latency_ms": 8485
       }
     },
     "gepnic_ntpc": {
@@ -2680,8 +2680,8 @@
         "source": "gepnic_ntpc",
         "ok": false,
         "error": "ConnectError: [Errno 104] Connection reset by peer",
-        "checked_at": "2026-11-29T20:46:05.511981+00:00",
-        "latency_ms": 8486
+        "checked_at": "2026-11-30T08:48:03.622991+00:00",
+        "latency_ms": 8510
       }
     },
     "s3waas_akola": {
@@ -2739,8 +2739,8 @@
         "source": "s3waas_akola",
         "ok": true,
         "error": null,
-        "checked_at": "2026-11-29T20:49:25.663352+00:00",
-        "latency_ms": 2470
+        "checked_at": "2026-11-30T08:51:23.579071+00:00",
+        "latency_ms": 2435
       }
     },
     "msedcl_tenders": {
@@ -2798,8 +2798,8 @@
         "source": "msedcl_tenders",
         "ok": true,
         "error": null,
-        "checked_at": "2026-11-29T20:49:16.569253+00:00",
-        "latency_ms": 9089
+        "checked_at": "2026-11-30T08:51:16.744732+00:00",
+        "latency_ms": 6828
       }
     },
     "gepnic_coal_india": {
@@ -2857,8 +2857,8 @@
         "source": "gepnic_coal_india",
         "ok": false,
         "error": "expected GePNIC markers missing",
-        "checked_at": "2026-11-29T20:45:57.860768+00:00",
-        "latency_ms": 7648
+        "checked_at": "2026-11-30T08:47:55.141794+00:00",
+        "latency_ms": 8477
       }
     },
     "s3waas_beed": {
@@ -2916,8 +2916,8 @@
         "source": "s3waas_beed",
         "ok": true,
         "error": null,
-        "checked_at": "2026-11-29T20:49:29.932072+00:00",
-        "latency_ms": 2577
+        "checked_at": "2026-11-30T08:51:28.401210+00:00",
+        "latency_ms": 3013
       }
     },
     "s3waas_amravati": {
@@ -2973,10 +2973,10 @@
       },
       "last_healthcheck": {
         "source": "s3waas_amravati",
-        "ok": false,
-        "error": "ConnectError: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired (_ssl.c:1011)",
-        "checked_at": "2026-11-29T20:49:28.137371+00:00",
-        "latency_ms": 1791
+        "ok": true,
+        "error": null,
+        "checked_at": "2026-11-30T08:51:26.018286+00:00",
+        "latency_ms": 2379
       }
     },
     "s3waas_bhandara": {
@@ -3032,10 +3032,10 @@
       },
       "last_healthcheck": {
         "source": "s3waas_bhandara",
-        "ok": false,
-        "error": "ConnectError: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired (_ssl.c:1011)",
-        "checked_at": "2026-11-29T20:49:32.512915+00:00",
-        "latency_ms": 1678
+        "ok": true,
+        "error": null,
+        "checked_at": "2026-11-30T08:51:31.417923+00:00",
+        "latency_ms": 3745
       }
     },
     "s3waas_gondia": {
@@ -3060,8 +3060,8 @@
         "source": "s3waas_gondia",
         "ok": true,
         "error": null,
-        "checked_at": "2026-11-29T20:49:40.734733+00:00",
-        "latency_ms": 2494
+        "checked_at": "2026-11-30T08:51:41.318285+00:00",
+        "latency_ms": 3697
       }
     },
     "s3waas_gadchiroli": {
@@ -3119,8 +3119,8 @@
         "source": "s3waas_gadchiroli",
         "ok": true,
         "error": null,
-        "checked_at": "2026-11-29T20:49:36.964679+00:00",
-        "latency_ms": 3766
+        "checked_at": "2026-11-30T08:51:37.521823+00:00",
+        "latency_ms": 3793
       }
     },
     "s3waas_dhule": {
@@ -3178,8 +3178,8 @@
         "source": "s3waas_dhule",
         "ok": true,
         "error": null,
-        "checked_at": "2026-11-29T20:49:34.194460+00:00",
-        "latency_ms": 2767
+        "checked_at": "2026-11-30T08:51:35.167233+00:00",
+        "latency_ms": 2351
       }
     },
     "s3waas_jalgaon": {
@@ -3237,8 +3237,8 @@
         "source": "s3waas_jalgaon",
         "ok": true,
         "error": null,
-        "checked_at": "2026-11-29T20:49:43.232544+00:00",
-        "latency_ms": 3349
+        "checked_at": "2026-11-30T08:51:45.019337+00:00",
+        "latency_ms": 2449
       }
     },
     "s3waas_jalna": {
@@ -3296,8 +3296,8 @@
         "source": "s3waas_jalna",
         "ok": true,
         "error": null,
-        "checked_at": "2026-11-29T20:49:46.585380+00:00",
-        "latency_ms": 2246
+        "checked_at": "2026-11-30T08:51:47.471964+00:00",
+        "latency_ms": 2621
       }
     },
     "s3waas_kolhapur": {
@@ -3353,10 +3353,10 @@
       },
       "last_healthcheck": {
         "source": "s3waas_kolhapur",
-        "ok": false,
-        "error": "ConnectError: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired (_ssl.c:1011)",
-        "checked_at": "2026-11-29T20:49:48.835417+00:00",
-        "latency_ms": 1532
+        "ok": true,
+        "error": null,
+        "checked_at": "2026-11-30T08:51:50.097128+00:00",
+        "latency_ms": 2209
       }
     },
     "s3waas_latur": {
@@ -3414,8 +3414,8 @@
         "source": "s3waas_latur",
         "ok": true,
         "error": null,
-        "checked_at": "2026-11-29T20:49:50.370975+00:00",
-        "latency_ms": 2240
+        "checked_at": "2026-11-30T08:51:52.310928+00:00",
+        "latency_ms": 2596
       }
     },
     "s3waas_mumbaisuburban": {
@@ -3440,8 +3440,8 @@
         "source": "s3waas_mumbaisuburban",
         "ok": true,
         "error": null,
-        "checked_at": "2026-11-29T20:49:54.930304+00:00",
-        "latency_ms": 2252
+        "checked_at": "2026-11-30T08:51:58.710275+00:00",
+        "latency_ms": 2506
       }
     },
     "s3waas_mumbaicity": {
@@ -3499,8 +3499,8 @@
         "source": "s3waas_mumbaicity",
         "ok": true,
         "error": null,
-        "checked_at": "2026-11-29T20:49:52.614284+00:00",
-        "latency_ms": 2312
+        "checked_at": "2026-11-30T08:51:54.910614+00:00",
+        "latency_ms": 3795
       }
     },
     "gepnic_jharkhand": {
@@ -3558,8 +3558,8 @@
         "source": "gepnic_jharkhand",
         "ok": false,
         "error": "ConnectError: [Errno 104] Connection reset by peer",
-        "checked_at": "2026-11-29T20:45:00.054494+00:00",
-        "latency_ms": 8493
+        "checked_at": "2026-11-30T08:46:29.988372+00:00",
+        "latency_ms": 8764
       }
     },
     "s3waas_nagpur": {
@@ -3610,8 +3610,8 @@
         "source": "s3waas_nagpur",
         "ok": true,
         "error": null,
-        "checked_at": "2026-11-29T20:49:57.185649+00:00",
-        "latency_ms": 2225
+        "checked_at": "2026-11-30T08:52:01.220057+00:00",
+        "latency_ms": 2339
       }
     },
     "s3waas_nanded": {
@@ -3669,8 +3669,8 @@
         "source": "s3waas_nanded",
         "ok": true,
         "error": null,
-        "checked_at": "2026-11-29T20:49:59.414842+00:00",
-        "latency_ms": 2398
+        "checked_at": "2026-11-30T08:52:03.562401+00:00",
+        "latency_ms": 2701
       }
     },
     "s3waas_nandurbar": {
@@ -3728,8 +3728,8 @@
         "source": "s3waas_nandurbar",
         "ok": true,
         "error": null,
-        "checked_at": "2026-11-29T20:50:01.816137+00:00",
-        "latency_ms": 2204
+        "checked_at": "2026-11-30T08:52:06.266812+00:00",
+        "latency_ms": 3318
       }
     },
     "s3waas_nashik": {
@@ -3787,8 +3787,8 @@
         "source": "s3waas_nashik",
         "ok": true,
         "error": null,
-        "checked_at": "2026-11-29T20:50:04.024080+00:00",
-        "latency_ms": 3274
+        "checked_at": "2026-11-30T08:52:09.588280+00:00",
+        "latency_ms": 2395
       }
     },
     "s3waas_pune": {
@@ -3813,8 +3813,8 @@
         "source": "s3waas_pune",
         "ok": true,
         "error": null,
-        "checked_at": "2026-11-29T20:50:11.133663+00:00",
-        "latency_ms": 2227
+        "checked_at": "2026-11-30T08:52:17.486103+00:00",
+        "latency_ms": 2622
       }
     },
     "s3waas_parbhani": {
@@ -3870,10 +3870,10 @@
       },
       "last_healthcheck": {
         "source": "s3waas_parbhani",
-        "ok": false,
-        "error": "ConnectError: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired (_ssl.c:1011)",
-        "checked_at": "2026-11-29T20:50:09.575744+00:00",
-        "latency_ms": 1555
+        "ok": true,
+        "error": null,
+        "checked_at": "2026-11-30T08:52:15.048689+00:00",
+        "latency_ms": 2434
       }
     },
     "s3waas_palghar": {
@@ -3931,8 +3931,8 @@
         "source": "s3waas_palghar",
         "ok": true,
         "error": null,
-        "checked_at": "2026-11-29T20:50:07.302054+00:00",
-        "latency_ms": 2270
+        "checked_at": "2026-11-30T08:52:11.986697+00:00",
+        "latency_ms": 3058
       }
     },
     "s3waas_raigad": {
@@ -3990,8 +3990,8 @@
         "source": "s3waas_raigad",
         "ok": true,
         "error": null,
-        "checked_at": "2026-11-29T20:50:13.364288+00:00",
-        "latency_ms": 3567
+        "checked_at": "2026-11-30T08:52:20.112732+00:00",
+        "latency_ms": 2385
       }
     },
     "s3waas_solapur": {
@@ -4016,8 +4016,8 @@
         "source": "s3waas_solapur",
         "ok": true,
         "error": null,
-        "checked_at": "2026-11-29T20:50:19.382341+00:00",
-        "latency_ms": 3565
+        "checked_at": "2026-11-30T08:52:25.450590+00:00",
+        "latency_ms": 3049
       }
     },
     "gepnic_gsl": {
@@ -4075,8 +4075,8 @@
         "source": "gepnic_gsl",
         "ok": false,
         "error": "ConnectError: [Errno 104] Connection reset by peer",
-        "checked_at": "2026-11-29T20:46:32.092617+00:00",
-        "latency_ms": 8431
+        "checked_at": "2026-11-30T08:48:31.376299+00:00",
+        "latency_ms": 8525
       }
     },
     "s3waas_thane": {
@@ -4134,8 +4134,8 @@
         "source": "s3waas_thane",
         "ok": true,
         "error": null,
-        "checked_at": "2026-11-29T20:50:22.950867+00:00",
-        "latency_ms": 2803
+        "checked_at": "2026-11-30T08:52:28.503615+00:00",
+        "latency_ms": 4022
       }
     },
     "s3waas_washim": {
@@ -4193,8 +4193,8 @@
         "source": "s3waas_washim",
         "ok": true,
         "error": null,
-        "checked_at": "2026-11-29T20:50:28.035716+00:00",
-        "latency_ms": 3329
+        "checked_at": "2026-11-30T08:52:35.900590+00:00",
+        "latency_ms": 2469
       }
     },
     "s3waas_ratnagiri": {
@@ -4252,8 +4252,8 @@
         "source": "s3waas_ratnagiri",
         "ok": true,
         "error": null,
-        "checked_at": "2026-11-29T20:50:16.934373+00:00",
-        "latency_ms": 2444
+        "checked_at": "2026-11-30T08:52:22.501980+00:00",
+        "latency_ms": 2945
       }
     },
     "s3waas_yavatmal": {
@@ -4311,8 +4311,8 @@
         "source": "s3waas_yavatmal",
         "ok": true,
         "error": null,
-        "checked_at": "2026-11-29T20:50:31.368581+00:00",
-        "latency_ms": 3344
+        "checked_at": "2026-11-30T08:52:38.373034+00:00",
+        "latency_ms": 3143
       }
     },
     "s3waas_wardha": {
@@ -4370,8 +4370,8 @@
         "source": "s3waas_wardha",
         "ok": true,
         "error": null,
-        "checked_at": "2026-11-29T20:50:25.757020+00:00",
-        "latency_ms": 2275
+        "checked_at": "2026-11-30T08:52:32.530211+00:00",
+        "latency_ms": 3366
       }
     },
     "mahatransco_tenders": {
@@ -4396,8 +4396,8 @@
         "source": "mahatransco_tenders",
         "ok": false,
         "error": "ConnectTimeout: timed out",
-        "checked_at": "2026-11-29T20:46:47.887767+00:00",
-        "latency_ms": 148677
+        "checked_at": "2026-11-30T08:48:48.400124+00:00",
+        "latency_ms": 148340
       }
     },
     "gepnic_west_bengal": {
@@ -4454,9 +4454,9 @@
       "last_healthcheck": {
         "source": "gepnic_west_bengal",
         "ok": false,
-        "error": "expected GePNIC markers missing",
-        "checked_at": "2026-11-29T20:45:08.551387+00:00",
-        "latency_ms": 15775
+        "error": "ConnectTimeout: _ssl.c:994: The handshake operation timed out",
+        "checked_at": "2026-11-30T08:46:38.755639+00:00",
+        "latency_ms": 42786
       }
     },
     "cppp_state": {
@@ -4503,8 +4503,8 @@
         "source": "cppp_state",
         "ok": false,
         "error": "ConnectError: [Errno 104] Connection reset by peer",
-        "checked_at": "2026-11-29T20:42:01.130032+00:00",
-        "latency_ms": 8729
+        "checked_at": "2026-11-30T08:43:43.565244+00:00",
+        "latency_ms": 8629
       }
     },
     "gepnic_central_eprocure": {
@@ -4561,8 +4561,8 @@
         "source": "gepnic_central_eprocure",
         "ok": false,
         "error": "ConnectError: [Errno 104] Connection reset by peer",
-        "checked_at": "2026-11-29T20:42:09.862841+00:00",
-        "latency_ms": 8790
+        "checked_at": "2026-11-30T08:43:52.198164+00:00",
+        "latency_ms": 8557
       },
       "last_success": "2026-11-25T03:51:10.389499+00:00"
     }
