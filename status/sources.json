@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-30T08:54:00.307125+00:00",
+  "generated_at": "2026-12-01T02:48:34.963900+00:00",
   "sources": {
     "cppp_epublish": {
       "status": "DEGRADED",
@@ -874,8 +874,8 @@
         "source": "cppp_epublish",
         "ok": false,
         "error": "ConnectError: [Errno 104] Connection reset by peer",
-        "checked_at": "2026-11-30T08:52:41.520815+00:00",
-        "latency_ms": 8324
+        "checked_at": "2026-12-01T02:47:17.564383+00:00",
+        "latency_ms": 8389
       }
     },
     "gem_bids": {
@@ -901,8 +901,8 @@
         "source": "gem_bids",
         "ok": false,
         "error": "ConnectTimeout: timed out",
-        "checked_at": "2026-11-30T08:52:49.848723+00:00",
-        "latency_ms": 17091
+        "checked_at": "2026-12-01T02:47:25.957083+00:00",
+        "latency_ms": 16466
       }
     },
     "gepnic_bel": {
@@ -960,8 +960,8 @@
         "source": "gepnic_bel",
         "ok": false,
         "error": "ConnectError: [Errno 104] Connection reset by peer",
-        "checked_at": "2026-11-30T08:53:50.630757+00:00",
-        "latency_ms": 8101
+        "checked_at": "2026-12-01T02:48:25.478309+00:00",
+        "latency_ms": 8108
       }
     },
     "gepnic_jammu_kashmir": {
@@ -1019,8 +1019,8 @@
         "source": "gepnic_jammu_kashmir",
         "ok": false,
         "error": "ConnectError: [Errno 104] Connection reset by peer",
-        "checked_at": "2026-11-30T08:53:42.053489+00:00",
-        "latency_ms": 8573
+        "checked_at": "2026-12-01T02:48:17.126644+00:00",
+        "latency_ms": 8347
       }
     },
     "gepnic_kerala": {
@@ -1078,8 +1078,8 @@
         "source": "gepnic_kerala",
         "ok": false,
         "error": "ConnectError: [Errno 104] Connection reset by peer",
-        "checked_at": "2026-11-30T08:53:15.474182+00:00",
-        "latency_ms": 9187
+        "checked_at": "2026-12-01T02:47:50.796781+00:00",
+        "latency_ms": 8924
       }
     },
     "gepnic_madhya_pradesh": {
@@ -1137,8 +1137,8 @@
         "source": "gepnic_madhya_pradesh",
         "ok": false,
         "error": "expected GePNIC markers missing",
-        "checked_at": "2026-11-30T08:53:24.665119+00:00",
-        "latency_ms": 8873
+        "checked_at": "2026-12-01T02:47:59.725489+00:00",
+        "latency_ms": 9010
       }
     },
     "gepnic_rajasthan": {
@@ -1196,8 +1196,8 @@
         "source": "gepnic_rajasthan",
         "ok": false,
         "error": "ConnectError: [Errno 104] Connection reset by peer",
-        "checked_at": "2026-11-30T08:53:06.943570+00:00",
-        "latency_ms": 8526
+        "checked_at": "2026-12-01T02:47:42.426806+00:00",
+        "latency_ms": 8366
       }
     },
     "gepnic_uttarakhand": {
@@ -1255,8 +1255,8 @@
         "source": "gepnic_uttarakhand",
         "ok": false,
         "error": "ConnectError: [Errno 104] Connection reset by peer",
-        "checked_at": "2026-11-30T08:53:33.542146+00:00",
-        "latency_ms": 8507
+        "checked_at": "2026-12-01T02:48:08.739600+00:00",
+        "latency_ms": 8383
       }
     },
     "ireps_works": {
@@ -1282,8 +1282,8 @@
         "source": "ireps_works",
         "ok": false,
         "error": "RobotsDisallowedError: https://www.ireps.gov.in/eps/anonymSearch.do?searchParam=showPage&language=en",
-        "checked_at": "2026-11-30T08:53:58.735492+00:00",
-        "latency_ms": 1571
+        "checked_at": "2026-12-01T02:48:33.590336+00:00",
+        "latency_ms": 1373
       }
     },
     "gepnic_punjab": {
@@ -1341,8 +1341,8 @@
         "source": "gepnic_punjab",
         "ok": false,
         "error": "ConnectError: [Errno 104] Connection reset by peer",
-        "checked_at": "2026-11-30T08:44:45.980424+00:00",
-        "latency_ms": 8545
+        "checked_at": "2026-12-01T02:40:09.508171+00:00",
+        "latency_ms": 8365
       }
     },
     "gepnic_assam": {
@@ -1400,8 +1400,8 @@
         "source": "gepnic_assam",
         "ok": false,
         "error": "ConnectError: [Errno 104] Connection reset by peer",
-        "checked_at": "2026-11-30T08:45:03.004158+00:00",
-        "latency_ms": 8817
+        "checked_at": "2026-12-01T02:40:26.201617+00:00",
+        "latency_ms": 8367
       }
     },
     "gepnic_himachal": {
@@ -1459,8 +1459,8 @@
         "source": "gepnic_himachal",
         "ok": false,
         "error": "ConnectError: [Errno 104] Connection reset by peer",
-        "checked_at": "2026-11-30T08:44:54.530406+00:00",
-        "latency_ms": 8470
+        "checked_at": "2026-12-01T02:40:17.877586+00:00",
+        "latency_ms": 8320
       }
     },
     "gepnic_tamil_nadu": {
@@ -1518,8 +1518,8 @@
         "source": "gepnic_tamil_nadu",
         "ok": false,
         "error": "ConnectError: [Errno 104] Connection reset by peer",
-        "checked_at": "2026-11-30T08:44:35.701090+00:00",
-        "latency_ms": 1833
+        "checked_at": "2026-12-01T02:39:59.872096+00:00",
+        "latency_ms": 1302
       }
     },
     "gepnic_odisha": {
@@ -1577,8 +1577,8 @@
         "source": "gepnic_odisha",
         "ok": false,
         "error": "ConnectError: [Errno 104] Connection reset by peer",
-        "checked_at": "2026-11-30T08:44:37.537682+00:00",
-        "latency_ms": 8439
+        "checked_at": "2026-12-01T02:40:01.178026+00:00",
+        "latency_ms": 8326
       }
     },
     "gepnic_central_etenders": {
@@ -1636,8 +1636,8 @@
         "source": "gepnic_central_etenders",
         "ok": false,
         "error": "ConnectError: [Errno 104] Connection reset by peer",
-        "checked_at": "2026-11-30T08:44:00.759425+00:00",
-        "latency_ms": 8554
+        "checked_at": "2026-12-01T02:39:22.547200+00:00",
+        "latency_ms": 8374
       }
     },
     "gepnic_up": {
@@ -1695,8 +1695,8 @@
         "source": "gepnic_up",
         "ok": false,
         "error": "expected GePNIC markers missing",
-        "checked_at": "2026-11-30T08:44:09.317694+00:00",
-        "latency_ms": 26380
+        "checked_at": "2026-12-01T02:39:30.925700+00:00",
+        "latency_ms": 28942
       }
     },
     "gepnic_meghalaya": {
@@ -1754,8 +1754,8 @@
         "source": "gepnic_meghalaya",
         "ok": false,
         "error": "ConnectError: [Errno 104] Connection reset by peer",
-        "checked_at": "2026-11-30T08:45:29.345677+00:00",
-        "latency_ms": 8850
+        "checked_at": "2026-12-01T02:40:51.231074+00:00",
+        "latency_ms": 8356
       }
     },
     "gepnic_nagaland": {
@@ -1813,8 +1813,8 @@
         "source": "gepnic_nagaland",
         "ok": false,
         "error": "ConnectError: [Errno 104] Connection reset by peer",
-        "checked_at": "2026-11-30T08:45:38.199438+00:00",
-        "latency_ms": 8834
+        "checked_at": "2026-12-01T02:40:59.590888+00:00",
+        "latency_ms": 8361
       }
     },
     "gepnic_manipur": {
@@ -1854,8 +1854,8 @@
         "source": "gepnic_manipur",
         "ok": false,
         "error": "ConnectError: [Errno 104] Connection reset by peer",
-        "checked_at": "2026-11-30T08:45:20.542174+00:00",
-        "latency_ms": 8800
+        "checked_at": "2026-12-01T02:40:42.909284+00:00",
+        "latency_ms": 8318
       }
     },
     "gepnic_arunachal": {
@@ -1913,8 +1913,8 @@
         "source": "gepnic_arunachal",
         "ok": false,
         "error": "ConnectError: [Errno 104] Connection reset by peer",
-        "checked_at": "2026-11-30T08:45:47.037347+00:00",
-        "latency_ms": 8448
+        "checked_at": "2026-12-01T02:41:07.955881+00:00",
+        "latency_ms": 8316
       }
     },
     "gepnic_chandigarh": {
@@ -1972,8 +1972,8 @@
         "source": "gepnic_chandigarh",
         "ok": false,
         "error": "ConnectError: [Errno 104] Connection reset by peer",
-        "checked_at": "2026-11-30T08:45:55.489250+00:00",
-        "latency_ms": 8571
+        "checked_at": "2026-12-01T02:41:16.275889+00:00",
+        "latency_ms": 8579
       }
     },
     "gepnic_lakshadweep": {
@@ -2031,8 +2031,8 @@
         "source": "gepnic_lakshadweep",
         "ok": false,
         "error": "ConnectError: [Errno 104] Connection reset by peer",
-        "checked_at": "2026-11-30T08:46:12.553924+00:00",
-        "latency_ms": 8717
+        "checked_at": "2026-12-01T02:41:33.244257+00:00",
+        "latency_ms": 8346
       }
     },
     "gepnic_puducherry": {
@@ -2090,8 +2090,8 @@
         "source": "gepnic_puducherry",
         "ok": false,
         "error": "ConnectError: [Errno 104] Connection reset by peer",
-        "checked_at": "2026-11-30T08:46:04.064377+00:00",
-        "latency_ms": 8486
+        "checked_at": "2026-12-01T02:41:24.859341+00:00",
+        "latency_ms": 8381
       }
     },
     "gepnic_tripura": {
@@ -2149,8 +2149,8 @@
         "source": "gepnic_tripura",
         "ok": false,
         "error": "ConnectError: [Errno 104] Connection reset by peer",
-        "checked_at": "2026-11-30T08:45:11.825193+00:00",
-        "latency_ms": 8713
+        "checked_at": "2026-12-01T02:40:34.573018+00:00",
+        "latency_ms": 8332
       }
     },
     "gepnic_dnhdd": {
@@ -2208,8 +2208,8 @@
         "source": "gepnic_dnhdd",
         "ok": false,
         "error": "ConnectError: [Errno 104] Connection reset by peer",
-        "checked_at": "2026-11-30T08:47:21.547015+00:00",
-        "latency_ms": 8509
+        "checked_at": "2026-12-01T02:42:11.072777+00:00",
+        "latency_ms": 8369
       }
     },
     "gepnic_delhi": {
@@ -2267,8 +2267,8 @@
         "source": "gepnic_delhi",
         "ok": false,
         "error": "ConnectError: [Errno 104] Connection reset by peer",
-        "checked_at": "2026-11-30T08:46:21.274783+00:00",
-        "latency_ms": 8710
+        "checked_at": "2026-12-01T02:41:41.594308+00:00",
+        "latency_ms": 8325
       }
     },
     "gepnic_iocl": {
@@ -2326,8 +2326,8 @@
         "source": "gepnic_iocl",
         "ok": false,
         "error": "ConnectError: [Errno 104] Connection reset by peer",
-        "checked_at": "2026-11-30T08:47:46.575401+00:00",
-        "latency_ms": 8563
+        "checked_at": "2026-12-01T02:42:36.930282+00:00",
+        "latency_ms": 8368
       }
     },
     "gepnic_defproc": {
@@ -2385,8 +2385,8 @@
         "source": "gepnic_defproc",
         "ok": false,
         "error": "ConnectError: [Errno 104] Connection reset by peer",
-        "checked_at": "2026-11-30T08:47:38.049786+00:00",
-        "latency_ms": 8522
+        "checked_at": "2026-12-01T02:42:28.549123+00:00",
+        "latency_ms": 8377
       }
     },
     "gepnic_pmgsy": {
@@ -2444,8 +2444,8 @@
         "source": "gepnic_pmgsy",
         "ok": false,
         "error": "expected GePNIC markers missing",
-        "checked_at": "2026-11-30T08:47:30.060041+00:00",
-        "latency_ms": 7985
+        "checked_at": "2026-12-01T02:42:19.445567+00:00",
+        "latency_ms": 9099
       }
     },
     "gepnic_cpcl": {
@@ -2503,8 +2503,8 @@
         "source": "gepnic_cpcl",
         "ok": false,
         "error": "ConnectError: [Errno 104] Connection reset by peer",
-        "checked_at": "2026-11-30T08:48:22.854835+00:00",
-        "latency_ms": 8517
+        "checked_at": "2026-12-01T02:43:11.644422+00:00",
+        "latency_ms": 8315
       }
     },
     "gepnic_bhel": {
@@ -2562,8 +2562,8 @@
         "source": "gepnic_bhel",
         "ok": false,
         "error": "expected GePNIC markers missing",
-        "checked_at": "2026-11-30T08:48:12.136920+00:00",
-        "latency_ms": 10714
+        "checked_at": "2026-12-01T02:43:01.526805+00:00",
+        "latency_ms": 10113
       }
     },
     "mahagenco_notices": {
@@ -2621,8 +2621,8 @@
         "source": "mahagenco_notices",
         "ok": true,
         "error": null,
-        "checked_at": "2026-11-30T08:48:39.910262+00:00",
-        "latency_ms": 8485
+        "checked_at": "2026-12-01T02:43:28.327366+00:00",
+        "latency_ms": 6771
       }
     },
     "gepnic_ntpc": {
@@ -2680,8 +2680,8 @@
         "source": "gepnic_ntpc",
         "ok": false,
         "error": "ConnectError: [Errno 104] Connection reset by peer",
-        "checked_at": "2026-11-30T08:48:03.622991+00:00",
-        "latency_ms": 8510
+        "checked_at": "2026-12-01T02:42:53.169385+00:00",
+        "latency_ms": 8353
       }
     },
     "s3waas_akola": {
@@ -2739,8 +2739,8 @@
         "source": "s3waas_akola",
         "ok": true,
         "error": null,
-        "checked_at": "2026-11-30T08:51:23.579071+00:00",
-        "latency_ms": 2435
+        "checked_at": "2026-12-01T02:46:12.416428+00:00",
+        "latency_ms": 1829
       }
     },
     "msedcl_tenders": {
@@ -2798,8 +2798,8 @@
         "source": "msedcl_tenders",
         "ok": true,
         "error": null,
-        "checked_at": "2026-11-30T08:51:16.744732+00:00",
-        "latency_ms": 6828
+        "checked_at": "2026-12-01T02:46:06.395734+00:00",
+        "latency_ms": 6015
       }
     },
     "gepnic_coal_india": {
@@ -2857,8 +2857,8 @@
         "source": "gepnic_coal_india",
         "ok": false,
         "error": "expected GePNIC markers missing",
-        "checked_at": "2026-11-30T08:47:55.141794+00:00",
-        "latency_ms": 8477
+        "checked_at": "2026-12-01T02:42:45.302884+00:00",
+        "latency_ms": 7862
       }
     },
     "s3waas_beed": {
@@ -2916,8 +2916,8 @@
         "source": "s3waas_beed",
         "ok": true,
         "error": null,
-        "checked_at": "2026-11-30T08:51:28.401210+00:00",
-        "latency_ms": 3013
+        "checked_at": "2026-12-01T02:46:17.250320+00:00",
+        "latency_ms": 2459
       }
     },
     "s3waas_amravati": {
@@ -2975,8 +2975,8 @@
         "source": "s3waas_amravati",
         "ok": true,
         "error": null,
-        "checked_at": "2026-11-30T08:51:26.018286+00:00",
-        "latency_ms": 2379
+        "checked_at": "2026-12-01T02:46:14.249426+00:00",
+        "latency_ms": 2997
       }
     },
     "s3waas_bhandara": {
@@ -3034,8 +3034,8 @@
         "source": "s3waas_bhandara",
         "ok": true,
         "error": null,
-        "checked_at": "2026-11-30T08:51:31.417923+00:00",
-        "latency_ms": 3745
+        "checked_at": "2026-12-01T02:46:19.713933+00:00",
+        "latency_ms": 3434
       }
     },
     "s3waas_gondia": {
@@ -3060,8 +3060,8 @@
         "source": "s3waas_gondia",
         "ok": true,
         "error": null,
-        "checked_at": "2026-11-30T08:51:41.318285+00:00",
-        "latency_ms": 3697
+        "checked_at": "2026-12-01T02:46:28.045816+00:00",
+        "latency_ms": 2853
       }
     },
     "s3waas_gadchiroli": {
@@ -3119,8 +3119,8 @@
         "source": "s3waas_gadchiroli",
         "ok": true,
         "error": null,
-        "checked_at": "2026-11-30T08:51:37.521823+00:00",
-        "latency_ms": 3793
+        "checked_at": "2026-12-01T02:46:26.066202+00:00",
+        "latency_ms": 1975
       }
     },
     "s3waas_dhule": {
@@ -3178,8 +3178,8 @@
         "source": "s3waas_dhule",
         "ok": true,
         "error": null,
-        "checked_at": "2026-11-30T08:51:35.167233+00:00",
-        "latency_ms": 2351
+        "checked_at": "2026-12-01T02:46:23.151848+00:00",
+        "latency_ms": 2910
       }
     },
     "s3waas_jalgaon": {
@@ -3237,8 +3237,8 @@
         "source": "s3waas_jalgaon",
         "ok": true,
         "error": null,
-        "checked_at": "2026-11-30T08:51:45.019337+00:00",
-        "latency_ms": 2449
+        "checked_at": "2026-12-01T02:46:30.902538+00:00",
+        "latency_ms": 1848
       }
     },
     "s3waas_jalna": {
@@ -3296,8 +3296,8 @@
         "source": "s3waas_jalna",
         "ok": true,
         "error": null,
-        "checked_at": "2026-11-30T08:51:47.471964+00:00",
-        "latency_ms": 2621
+        "checked_at": "2026-12-01T02:46:32.755274+00:00",
+        "latency_ms": 1838
       }
     },
     "s3waas_kolhapur": {
@@ -3355,8 +3355,8 @@
         "source": "s3waas_kolhapur",
         "ok": true,
         "error": null,
-        "checked_at": "2026-11-30T08:51:50.097128+00:00",
-        "latency_ms": 2209
+        "checked_at": "2026-12-01T02:46:34.597772+00:00",
+        "latency_ms": 2074
       }
     },
     "s3waas_latur": {
@@ -3414,8 +3414,8 @@
         "source": "s3waas_latur",
         "ok": true,
         "error": null,
-        "checked_at": "2026-11-30T08:51:52.310928+00:00",
-        "latency_ms": 2596
+        "checked_at": "2026-12-01T02:46:36.676288+00:00",
+        "latency_ms": 1995
       }
     },
     "s3waas_mumbaisuburban": {
@@ -3440,8 +3440,8 @@
         "source": "s3waas_mumbaisuburban",
         "ok": true,
         "error": null,
-        "checked_at": "2026-11-30T08:51:58.710275+00:00",
-        "latency_ms": 2506
+        "checked_at": "2026-12-01T02:46:40.721557+00:00",
+        "latency_ms": 2821
       }
     },
     "s3waas_mumbaicity": {
@@ -3499,8 +3499,8 @@
         "source": "s3waas_mumbaicity",
         "ok": true,
         "error": null,
-        "checked_at": "2026-11-30T08:51:54.910614+00:00",
-        "latency_ms": 3795
+        "checked_at": "2026-12-01T02:46:38.675277+00:00",
+        "latency_ms": 2042
       }
     },
     "gepnic_jharkhand": {
@@ -3558,8 +3558,8 @@
         "source": "gepnic_jharkhand",
         "ok": false,
         "error": "ConnectError: [Errno 104] Connection reset by peer",
-        "checked_at": "2026-11-30T08:46:29.988372+00:00",
-        "latency_ms": 8764
+        "checked_at": "2026-12-01T02:41:49.923996+00:00",
+        "latency_ms": 8326
       }
     },
     "s3waas_nagpur": {
@@ -3610,8 +3610,8 @@
         "source": "s3waas_nagpur",
         "ok": true,
         "error": null,
-        "checked_at": "2026-11-30T08:52:01.220057+00:00",
-        "latency_ms": 2339
+        "checked_at": "2026-12-01T02:46:43.546354+00:00",
+        "latency_ms": 3062
       }
     },
     "s3waas_nanded": {
@@ -3669,8 +3669,8 @@
         "source": "s3waas_nanded",
         "ok": true,
         "error": null,
-        "checked_at": "2026-11-30T08:52:03.562401+00:00",
-        "latency_ms": 2701
+        "checked_at": "2026-12-01T02:46:46.612619+00:00",
+        "latency_ms": 1896
       }
     },
     "s3waas_nandurbar": {
@@ -3728,8 +3728,8 @@
         "source": "s3waas_nandurbar",
         "ok": true,
         "error": null,
-        "checked_at": "2026-11-30T08:52:06.266812+00:00",
-        "latency_ms": 3318
+        "checked_at": "2026-12-01T02:46:48.512976+00:00",
+        "latency_ms": 2879
       }
     },
     "s3waas_nashik": {
@@ -3787,8 +3787,8 @@
         "source": "s3waas_nashik",
         "ok": true,
         "error": null,
-        "checked_at": "2026-11-30T08:52:09.588280+00:00",
-        "latency_ms": 2395
+        "checked_at": "2026-12-01T02:46:51.396383+00:00",
+        "latency_ms": 1924
       }
     },
     "s3waas_pune": {
@@ -3813,8 +3813,8 @@
         "source": "s3waas_pune",
         "ok": true,
         "error": null,
-        "checked_at": "2026-11-30T08:52:17.486103+00:00",
-        "latency_ms": 2622
+        "checked_at": "2026-12-01T02:46:59.326864+00:00",
+        "latency_ms": 1987
       }
     },
     "s3waas_parbhani": {
@@ -3872,8 +3872,8 @@
         "source": "s3waas_parbhani",
         "ok": true,
         "error": null,
-        "checked_at": "2026-11-30T08:52:15.048689+00:00",
-        "latency_ms": 2434
+        "checked_at": "2026-12-01T02:46:56.240209+00:00",
+        "latency_ms": 3082
       }
     },
     "s3waas_palghar": {
@@ -3931,8 +3931,8 @@
         "source": "s3waas_palghar",
         "ok": true,
         "error": null,
-        "checked_at": "2026-11-30T08:52:11.986697+00:00",
-        "latency_ms": 3058
+        "checked_at": "2026-12-01T02:46:53.324334+00:00",
+        "latency_ms": 2912
       }
     },
     "s3waas_raigad": {
@@ -3990,8 +3990,8 @@
         "source": "s3waas_raigad",
         "ok": true,
         "error": null,
-        "checked_at": "2026-11-30T08:52:20.112732+00:00",
-        "latency_ms": 2385
+        "checked_at": "2026-12-01T02:47:01.317946+00:00",
+        "latency_ms": 1977
       }
     },
     "s3waas_solapur": {
@@ -4016,8 +4016,8 @@
         "source": "s3waas_solapur",
         "ok": true,
         "error": null,
-        "checked_at": "2026-11-30T08:52:25.450590+00:00",
-        "latency_ms": 3049
+        "checked_at": "2026-12-01T02:47:05.346678+00:00",
+        "latency_ms": 3199
       }
     },
     "gepnic_gsl": {
@@ -4075,8 +4075,8 @@
         "source": "gepnic_gsl",
         "ok": false,
         "error": "ConnectError: [Errno 104] Connection reset by peer",
-        "checked_at": "2026-11-30T08:48:31.376299+00:00",
-        "latency_ms": 8525
+        "checked_at": "2026-12-01T02:43:19.964203+00:00",
+        "latency_ms": 8354
       }
     },
     "s3waas_thane": {
@@ -4134,8 +4134,8 @@
         "source": "s3waas_thane",
         "ok": true,
         "error": null,
-        "checked_at": "2026-11-30T08:52:28.503615+00:00",
-        "latency_ms": 4022
+        "checked_at": "2026-12-01T02:47:08.549955+00:00",
+        "latency_ms": 2132
       }
     },
     "s3waas_washim": {
@@ -4193,8 +4193,8 @@
         "source": "s3waas_washim",
         "ok": true,
         "error": null,
-        "checked_at": "2026-11-30T08:52:35.900590+00:00",
-        "latency_ms": 2469
+        "checked_at": "2026-12-01T02:47:12.749404+00:00",
+        "latency_ms": 3059
       }
     },
     "s3waas_ratnagiri": {
@@ -4252,8 +4252,8 @@
         "source": "s3waas_ratnagiri",
         "ok": true,
         "error": null,
-        "checked_at": "2026-11-30T08:52:22.501980+00:00",
-        "latency_ms": 2945
+        "checked_at": "2026-12-01T02:47:03.299794+00:00",
+        "latency_ms": 2043
       }
     },
     "s3waas_yavatmal": {
@@ -4311,8 +4311,8 @@
         "source": "s3waas_yavatmal",
         "ok": true,
         "error": null,
-        "checked_at": "2026-11-30T08:52:38.373034+00:00",
-        "latency_ms": 3143
+        "checked_at": "2026-12-01T02:47:15.812167+00:00",
+        "latency_ms": 1748
       }
     },
     "s3waas_wardha": {
@@ -4370,8 +4370,8 @@
         "source": "s3waas_wardha",
         "ok": true,
         "error": null,
-        "checked_at": "2026-11-30T08:52:32.530211+00:00",
-        "latency_ms": 3366
+        "checked_at": "2026-12-01T02:47:10.686257+00:00",
+        "latency_ms": 2059
       }
     },
     "mahatransco_tenders": {
@@ -4396,8 +4396,8 @@
         "source": "mahatransco_tenders",
         "ok": false,
         "error": "ConnectTimeout: timed out",
-        "checked_at": "2026-11-30T08:48:48.400124+00:00",
-        "latency_ms": 148340
+        "checked_at": "2026-12-01T02:43:35.103618+00:00",
+        "latency_ms": 151288
       }
     },
     "gepnic_west_bengal": {
@@ -4454,9 +4454,9 @@
       "last_healthcheck": {
         "source": "gepnic_west_bengal",
         "ok": false,
-        "error": "ConnectTimeout: _ssl.c:994: The handshake operation timed out",
-        "checked_at": "2026-11-30T08:46:38.755639+00:00",
-        "latency_ms": 42786
+        "error": "expected GePNIC markers missing",
+        "checked_at": "2026-12-01T02:41:58.253832+00:00",
+        "latency_ms": 12815
       }
     },
     "cppp_state": {
@@ -4502,9 +4502,9 @@
       "last_healthcheck": {
         "source": "cppp_state",
         "ok": false,
-        "error": "ConnectError: [Errno 104] Connection reset by peer",
-        "checked_at": "2026-11-30T08:43:43.565244+00:00",
-        "latency_ms": 8629
+        "error": "ConnectTimeout: _ssl.c:994: The handshake operation timed out",
+        "checked_at": "2026-12-01T02:38:54.862272+00:00",
+        "latency_ms": 19618
       }
     },
     "gepnic_central_eprocure": {
@@ -4561,8 +4561,8 @@
         "source": "gepnic_central_eprocure",
         "ok": false,
         "error": "ConnectError: [Errno 104] Connection reset by peer",
-        "checked_at": "2026-11-30T08:43:52.198164+00:00",
-        "latency_ms": 8557
+        "checked_at": "2026-12-01T02:39:14.485071+00:00",
+        "latency_ms": 8058
       },
       "last_success": "2026-11-25T03:51:10.389499+00:00"
     }
