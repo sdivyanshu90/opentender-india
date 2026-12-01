@@ -13,6 +13,7 @@ export interface SavedSearch {
   name: string;
   query: string;
   createdAt: number;
+  reviewedAt?: number;
 }
 
 export interface CompanyProfile {
@@ -66,7 +67,6 @@ let loaded = false;
 const listeners = new Set<() => void>();
 
 function emit() {
-  listeners.add(() => {}); // no-op guard for empty sets in some engines
   for (const fn of listeners) fn();
 }
 

@@ -1,6 +1,8 @@
+import { Link } from "react-router-dom";
 import { useState } from "react";
 import { updateWorkspace, useWorkspace } from "../lib/store";
 import type { CompanyProfile } from "../lib/store";
+import { serviceUrl } from "./PrivateNotices";
 import RestoreBackup from "../components/RestoreBackup";
 
 /** Settings: BYOK AI, privacy mode, company profile (all local). */
@@ -14,6 +16,15 @@ export default function Settings() {
         <h1 className="text-lg font-bold text-ink-900">Settings</h1>
         <p className="mt-0.5 text-sm text-ink-500">Everything on this page lives in your browser only.</p>
       </div>
+
+      <nav className="flex flex-wrap gap-2" aria-label="More pages">
+        {serviceUrl && <Link className="btn" to="/private">Private tenders</Link>}
+        <Link className="btn" to="/documents">PDF tools</Link>
+        <Link className="btn" to="/buyers">Buyer activity</Link>
+        <Link className="btn" to="/awards">Indian awards and bidders</Link>
+        <Link className="btn" to="/global">Global notices and awards</Link>
+        <Link className="btn" to="/sources">Source coverage and feeds</Link>
+      </nav>
 
       {/* Privacy + AI */}
       <section className="card p-4">

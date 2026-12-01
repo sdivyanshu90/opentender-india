@@ -85,3 +85,12 @@ class TestChunking:
         pages = [{"page": i + 1, "text": f"Clause {i}.1 filler text. " * 40} for i in range(100)]
         chunks = chunk_extracted_text(pages, max_chunks=10)
         assert len(chunks) <= 10
+
+
+def test_long_single_cell_keeps_tail_and_worksheet_in_each_excerpt():
+    from scrapers.core.parsers.documents import chunk_extracted_text
+
+    text = "A" * 6200 + " priced per metre"
+    chunks = chunk_extracted_text([{"page": None, "doc": "Rates.xlsx", "sheet": "Cables", "text": text}])
+    assert "".join(c["text"] for c in chunks) == text
+    assert all(c["doc"] == "Rates.xlsx — Cables" and c["page"] is None for c in chunks)

@@ -21,7 +21,7 @@ import httpx
 log = logging.getLogger("opentender.http")
 
 USER_AGENT = (
-    "OpenTenderIndiaBot/0.1 (+https://github.com/opentender-india/opentender-india; "
+    "OpenTenderIndiaBot/0.1 (+https://github.com/sdivyanshu90/opentender-india; "
     "open-source tender intelligence; contact: repository issues)"
 )
 
@@ -109,36 +109,57 @@ class HttpClient:
         headers: dict[str, str] | None = None,
     ) -> FetchResult:
         host = urlparse(url).netloc
-        self._policy.wait(host)
         allowed = self.url_allowed(url)
         if not allowed:
             raise RobotsDisallowedError(url)
+        self._policy.wait(host)
         started = time.monotonic()
-        resp = self._client.request(method, url, data=data, json=json, headers=headers)
+        try:
+            resp = self._client.request(method, url, data=data, json=json, headers=headers)
+        except httpx.RemoteProtocolError:
+            # Some portals close the idle connection between the listing and robots requests.
+            if method != "GET":
+                raise
+            self._policy.wait(host)
+            resp = self._client.get(url, headers=headers)
         elapsed = int((time.monotonic() - started) * 1000)
         log.debug("fetch %s %s -> %s (%dms)", method, url, resp.status_code, elapsed)
         return FetchResult(url=str(resp.url), status_code=resp.status_code, content=resp.content, elapsed_ms=elapsed)
 
+    def download(self, url: str, *, max_bytes: int) -> bytes:
+        """Stream one permitted document within the extraction budget."""
+        if not self.url_allowed(url):
+            raise RobotsDisallowedError(url)
+        self._policy.wait(urlparse(url).netloc)
+        with self._client.stream("GET", url, follow_redirects=False) as response:
+            response.raise_for_status()
+            data = bytearray()
+            for block in response.iter_bytes(65536):
+                if len(data) + len(block) > max_bytes:
+                    raise ValueError(f"Document exceeds {max_bytes} bytes")
+                data.extend(block)
+        return bytes(data)
+
     def url_allowed(self, url: str) -> bool:
-        """Consult robots.txt when enabled. Network failures on robots.txt are
-        treated conservatively (allow) so that a broken robots endpoint does
-        not take down ingestion; portal outages surface elsewhere."""
+        """Fetch rules with the crawler identity and the same bounded transport as portal requests."""
         if not self.respect_robots:
             return True
         parsed = urlparse(url)
         base = f"{parsed.scheme}://{parsed.netloc}"
         rp = self._robots.get(base)
         if rp is None:
+            self._policy.wait(parsed.netloc)
+            rules = self._client.get(f"{base}/robots.txt")
             rp = urllib.robotparser.RobotFileParser()
-            rp.set_url(f"{base}/robots.txt")
-            try:
-                rp.read()
-            except Exception:
-                log.warning("robots.txt unreadable for %s; allowing with caution", base)
-                self._robots[base] = rp
-                return True
+            if rules.status_code in (401, 403):
+                rp.disallow_all = True
+            elif rules.status_code in (404, 410):
+                rp.allow_all = True
+            else:
+                rules.raise_for_status()
+                rp.parse(rules.text.splitlines())
             self._robots[base] = rp
-        return rp.can_fetch(USER_AGENT, url) or rp.can_fetch("*", url)
+        return rp.can_fetch(USER_AGENT, url)
 
     def close(self) -> None:
         if self._client is not None:

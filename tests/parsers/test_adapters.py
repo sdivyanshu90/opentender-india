@@ -129,6 +129,7 @@ class TestOrgWalk:
     def test_walk_visits_largest_orgs_first_and_respects_cap(self, monkeypatch):
         from types import SimpleNamespace
 
+        monkeypatch.delenv("OPEN_TENDER_MAX_ORGS", raising=False)
         adapter = make_adapter(max_orgs=1)
         visited = []
 
@@ -142,7 +143,7 @@ class TestOrgWalk:
         from scrapers.core.adapter import FetchOutcome
 
         outcome = FetchOutcome()
-        rows = adapter._fetch_org_walk(outcome)
+        rows = list(adapter._fetch_org_walk(outcome))
         assert len(visited) == 1  # capped
         assert len(rows) == 3
         # the org list's own CAPTCHA search form must not stop the walk
@@ -167,7 +168,7 @@ class TestOrgWalk:
 
         monkeypatch.setattr(adapter._http, "get", fake_get)
         outcome = FetchOutcome()
-        rows = adapter._fetch_org_walk(outcome)
+        rows = list(adapter._fetch_org_walk(outcome))
         assert len(rows) == 6  # orgs 2 and 3 still harvested
         assert any("skipped" in n for n in outcome.notes)
 
@@ -186,7 +187,7 @@ class TestOrgWalk:
 
         monkeypatch.setattr(adapter._http, "get", fake_get)
         outcome = FetchOutcome()
-        assert adapter._fetch_org_walk(outcome) == []
+        assert list(adapter._fetch_org_walk(outcome)) == []
         assert outcome.captcha_hit is True
 
     def test_state_and_org_chain_on_tender(self):
@@ -202,6 +203,19 @@ class TestDetailParsing:
         from selectolax.lexbor import LexborHTMLParser as HTMLParser
 
         return HTMLParser((FIXTURES / "gepnic" / "detail.html").read_text())
+
+    def test_four_cell_row_keeps_both_amounts(self, monkeypatch):
+        from types import SimpleNamespace
+
+        from scrapers.core.amounts import parse_amount
+
+        adapter = make_adapter()
+        tender = adapter._row_to_tender({"title": "Repairs", "tender_id": "2026_ADAK_868218_2"})
+        html = "<table><tr><td>EMD Amount in ₹</td><td>9,000</td><td>Tender Value in ₹</td><td>1234567</td></tr></table>"
+        monkeypatch.setattr(adapter._http, "get", lambda url: SimpleNamespace(status_code=200, text=html))
+        result = adapter._fetch_detail("https://tenders.example.gov.in/x", tender)
+        assert result.financial.emd_amount == 9000 and result.financial.estimated_value == 1234567
+        assert parse_amount("INR 1234567") == 1234567
 
     def test_detail_hydration(self):
         adapter = make_adapter()
@@ -383,3 +397,56 @@ class TestDedupe:
         deduplicate([a, b, same_src, far])
         assert a.possible_duplicate_group == b.possible_duplicate_group is not None
         assert far.possible_duplicate_group is None
+
+
+def test_robots_rules_use_crawler_identity_and_cache_only_success(monkeypatch):
+    import httpx
+
+    from scrapers.core.http import USER_AGENT, HttpClient
+
+    client = HttpClient(min_delay=0, jitter=0)
+    client.close()
+    responses = [503, 200]
+    requests = []
+
+    def reply(request):
+        requests.append(request)
+        return httpx.Response(responses.pop(0), text="User-agent: OpenTenderIndiaBot\nDisallow: /closed\n")
+
+    client._client = httpx.Client(transport=httpx.MockTransport(reply), headers={"User-Agent": USER_AGENT})
+    try:
+        with pytest.raises(httpx.HTTPStatusError):
+            client.url_allowed("https://example.org/open")
+        assert client.url_allowed("https://example.org/open")
+        assert not client.url_allowed("https://example.org/closed")
+        assert len(requests) == 2 and requests[0].headers["User-Agent"] == USER_AGENT
+    finally:
+        client.close()
+
+
+@pytest.mark.parametrize(("method", "expected"), [("GET", 2), ("POST", 1)])
+def test_interrupted_listing_retry_is_read_only(method, expected):
+    import httpx
+
+    from scrapers.core.http import HttpClient
+
+    client = HttpClient(min_delay=0, jitter=0, respect_robots=False)
+    client.close()
+    attempts = []
+
+    def reply(request):
+        attempts.append(request.method)
+        if len(attempts) == 1:
+            raise httpx.RemoteProtocolError("Disconnected", request=request)
+        return httpx.Response(200, text="listing")
+
+    client._client = httpx.Client(transport=httpx.MockTransport(reply))
+    try:
+        if method == "GET":
+            assert client.get("https://example.org/list").text == "listing"
+        else:
+            with pytest.raises(httpx.RemoteProtocolError):
+                client.post("https://example.org/list", data={})
+        assert len(attempts) == expected
+    finally:
+        client.close()

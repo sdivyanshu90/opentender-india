@@ -8,6 +8,8 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
+from scrapers.core.registry import SourceConfig
+
 STATUSES = (
     "ACTIVE",
     "EXPERIMENTAL",
@@ -59,7 +61,9 @@ def _strip_volatile(obj: Any) -> Any:
 class SourceHealthTracker:
     """Persists per-run outcomes to status/sources.json history."""
 
-    def __init__(self, status_file: Path, *, baseline_window: int = 30, public_file: Path | None = None):
+    def __init__(self, status_file: Path, *, baseline_window: int = 30, public_file: Path | None = None,
+                 configs: list[SourceConfig] | None = None):
+        self.configs = configs or []
         self.status_file = Path(status_file)
         self.public_file = Path(public_file) if public_file else None
         self.baseline_window = baseline_window
@@ -80,6 +84,7 @@ class SourceHealthTracker:
         changed_tenders: int,
         http_errors: int = 0,
         parser_errors: int = 0,
+        issue: str | None = None,
         captcha_hit: bool = False,
         latency_ms: int | None = None,
         parser_version: str | None = None,
@@ -106,7 +111,7 @@ class SourceHealthTracker:
         if ok and discovered > 0:
             rec["last_success"] = now.isoformat()
             rec["consecutive_failures"] = 0
-            rec["discovered_baseline"] = list(rec["discovered_baseline"])[-self.baseline_window :] + [discovered]
+            rec["discovered_baseline"] = (list(rec["discovered_baseline"]) + [discovered])[-self.baseline_window :]
         else:
             rec["consecutive_failures"] = int(rec.get("consecutive_failures", 0)) + 1
         rec["last_run"] = {
@@ -116,6 +121,7 @@ class SourceHealthTracker:
             "new": new_tenders,
             "changed": changed_tenders,
             "captcha_hit": captcha_hit,
+            "issue": issue,
         }
         degraded = False
         if ok and discovered == 0 and len(prior) >= 3:
@@ -142,6 +148,7 @@ class SourceHealthTracker:
             last_run = rec.get("last_run") or {}
             out["sources"][source] = {
                 "status": rec.get("status", "RESEARCHING"),
+                "last_issue": last_run.get("issue"),
                 "last_success": rec.get("last_success"),
                 "last_attempt": rec.get("last_attempt"),
                 "discovered_last_run": last_run.get("discovered"),
@@ -152,6 +159,13 @@ class SourceHealthTracker:
                 "latency_ms": rec.get("last_latency_ms"),
                 "parser_version": rec.get("parser_version"),
             }
+        for cfg in self.configs:
+            row = out["sources"].setdefault(cfg.id, {"status": "PENDING"})
+            row.update(name=cfg.name, region=cfg.region, policy_notes=cfg.policy_notes)
+            if not cfg.enabled:
+                row["status"] = "DISABLED"
+            elif cfg.declared_status == "POLICY_RESTRICTED" and not row.get("last_attempt"):
+                row["status"] = cfg.declared_status
         return out
 
     def write(self) -> bool:

@@ -11,7 +11,7 @@ import re
 LAKH = 100_000.0
 CRORE = 10_000_000.0
 
-_NUM = r"(?:\d{1,3}(?:,\d{2,3})*(?:\.\d+)?|\d+(?:\.\d+)?)"
+_NUM = r"(?:\d{1,3}(?:,\d{2,3})+|\d+)(?:\.\d+)?"
 
 _PATTERNS: tuple[tuple[re.Pattern[str], float], ...] = (
     # "Rs 2.45 Cr", "₹ 5 crore", "INR 1.2 crores"

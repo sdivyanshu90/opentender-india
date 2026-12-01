@@ -54,7 +54,7 @@ const STATE_RES: [RegExp, string][] = STATE_PATTERNS.map(([src, name]) => [
 const SOURCES: [RegExp, string][] = [
   [/(^|\s)(?:gem|ge\s?marketplace)(?=\s|$)/i, "gem_bids"],
   [/(^|\s)(?:cppp|epublish|central\s+public\s+procurement)(?=\s|$)/i, "cppp_epublish"],
-  [/(^|\s)ireps(?=\s|$)/i, "ireps"],
+  [/(^|\s)ireps(?=\s|$)/i, "ireps_works"],
 ];
 
 /** Canonical comparison key so "J&K", "Jammu and Kashmir" and case variants agree. */
@@ -77,7 +77,7 @@ function amount(m: RegExpMatchArray): number {
   return /^cr/i.test(m[2]) ? n * 1e7 : n * 1e5;
 }
 
-const FILLER = /(^|\s)(?:closing|open|with|for|from|the|and|of|in)(?=\s|$)/gi;
+const FILLER = /(^|\s)(?:tenders?|closing|open|with|for|from|the|and|of|in)(?=\s|$)/gi;
 
 export function parseQuery(input: string): ParsedQuery {
   const q: ParsedQuery = { keywords: "" };

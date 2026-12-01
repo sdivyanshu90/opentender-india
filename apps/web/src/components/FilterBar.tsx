@@ -26,6 +26,8 @@ export default function FilterBar({ filters, onChange }: { filters: Filters; onC
   const [, setSearchParams] = useSearchParams();
 
   const activeChips: { label: string; clear: () => void }[] = [];
+  if (filters.exclude) activeChips.push({ label: `Exclude: ${filters.exclude}`, clear: () => set({ exclude: undefined }) });
+  if (filters.buyer) activeChips.push({ label: filters.buyer, clear: () => set({ buyer: undefined }) });
   if (filters.state) activeChips.push({ label: `State: ${filters.state}`, clear: () => set({ state: undefined }) });
   if (filters.category) activeChips.push({ label: `Category: ${filters.category}`, clear: () => set({ category: undefined }) });
   if (filters.minValue != null) activeChips.push({ label: `Min ${formatINRCompact(filters.minValue)}`, clear: () => set({ minValue: undefined }) });
@@ -82,6 +84,11 @@ export default function FilterBar({ filters, onChange }: { filters: Filters; onC
       {expanded && (
         <div className="card grid grid-cols-2 gap-3 p-3 sm:grid-cols-4">
           <label className="text-xs font-medium text-ink-500">
+            Exclude keywords
+            <input value={filters.exclude ?? ""} onChange={e => set({ exclude: e.target.value || undefined })}
+              placeholder="e.g. repair, rental" className="input mt-1 w-full" />
+          </label>
+          <label className="text-xs font-medium text-ink-500">
             Category
             <input
               value={filters.category ?? ""}
@@ -114,7 +121,7 @@ export default function FilterBar({ filters, onChange }: { filters: Filters; onC
             Source
             <select value={filters.source ?? ""} onChange={(e) => set({ source: e.target.value || undefined })} className="input mt-1 w-full">
               <option value="">All sources</option>
-              {sources.map((s) => (
+              {(filters.source && !sources.includes(filters.source) ? [...sources, filters.source] : sources).map((s) => (
                 <option key={s}>{s}</option>
               ))}
             </select>

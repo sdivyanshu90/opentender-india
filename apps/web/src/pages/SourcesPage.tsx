@@ -1,24 +1,13 @@
 import { useEffect, useState } from "react";
-import { assetUrl } from "../lib/data";
+import { loadSourceStatus } from "../lib/data";
 import { loadFeeds, type FeedLink } from "../lib/feeds";
 import { FeedList } from "../components/FeedList";
 
-interface SourceRow {
-  status: string;
-  last_success?: string | null;
-  last_attempt?: string | null;
-  discovered_last_run?: number | null;
-  new_last_run?: number | null;
-  changed_last_run?: number | null;
-  http_failures_total?: number;
-  parser_failures_total?: number;
-  latency_ms?: number | null;
-  parser_version?: string | null;
-}
+import type { SourceHealth } from "../lib/types";
 
 /** Public source-health dashboard (spec #48). Data: status/sources.json. */
 export default function SourcesPage() {
-  const [sources, setSources] = useState<Record<string, SourceRow> | null>(null);
+  const [sources, setSources] = useState<Record<string, SourceHealth> | null>();
   const [generatedAt, setGeneratedAt] = useState<string | null>(null);
   const [feeds, setFeeds] = useState<FeedLink[] | null | undefined>(undefined);
 
@@ -27,26 +16,11 @@ export default function SourcesPage() {
   }, []);
 
   useEffect(() => {
-    fetch(assetUrl("data/status-sources.json"))
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error("no status file"))))
-      .then((j) => {
-        setSources(j.sources);
-        setGeneratedAt(j.generated_at);
-      })
-      .catch(() => setSources(null));
+    void loadSourceStatus().then((snapshot) => {
+      setSources(snapshot?.sources ?? null);
+      setGeneratedAt(snapshot?.generated_at ?? null);
+    });
   }, []);
-
-  const declared = [
-    { id: "cppp_epublish", name: "CPPP ePublishing", region: "Central", note: "CAPTCHA-free closing-date window; listings gated" },
-    { id: "gem_bids", name: "GeM BidPlus", region: "All-India", note: "Public bid JSON + public documents; no official API" },
-    { id: "gepnic_rajasthan", name: "Rajasthan eProcurement", region: "Rajasthan", note: "" },
-    { id: "gepnic_kerala", name: "Kerala eTenders", region: "Kerala", note: "" },
-    { id: "gepnic_madhya_pradesh", name: "MP Tenders", region: "Madhya Pradesh", note: "" },
-    { id: "gepnic_uttarakhand", name: "Uttarakhand eProcurement", region: "Uttarakhand", note: "" },
-    { id: "gepnic_jammu_kashmir", name: "J&K eTenders", region: "Jammu & Kashmir", note: "" },
-    { id: "gepnic_bel", name: "BEL eProcurement", region: "PSU (MoD)", note: "" },
-    { id: "mahatenders", name: "MahaTenders", region: "Maharashtra", note: "robots.txt disallows crawling — adapter disabled by default" },
-  ];
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-6">
@@ -56,6 +30,8 @@ export default function SourcesPage() {
         {generatedAt && ` Status generated ${new Date(generatedAt).toLocaleString("en-IN")}.`}
       </p>
 
+      {sources === undefined && <p role="status" className="mt-4 text-sm">Loading source coverage…</p>}
+      {sources === null && <p role="status" className="mt-4 text-sm">The latest source report could not be loaded.</p>}
       <div className="card mt-4 overflow-x-auto">
         <table className="w-full min-w-[720px] text-sm">
           <thead>
@@ -69,19 +45,18 @@ export default function SourcesPage() {
             </tr>
           </thead>
           <tbody className="divide-y divide-ink-100">
-            {declared.map((s) => {
-              const health = sources?.[s.id];
-              const status = health?.status ?? "PENDING";
+            {Object.entries(sources ?? {}).sort(([a], [b]) => a.localeCompare(b)).map(([id, health]) => {
+              const status = health.status;
               return (
-                <tr key={s.id}>
-                  <td className="px-4 py-2.5 font-medium text-ink-800">{s.name}</td>
-                  <td className="px-3 py-2.5 text-ink-600">{s.region}</td>
+                <tr key={id}>
+                  <td className="px-4 py-2.5 font-medium text-ink-800">{health.name ?? id}</td>
+                  <td className="px-3 py-2.5 text-ink-600">{health.region ?? "—"}</td>
                   <td className="px-3 py-2.5"><StatusChip status={status} /></td>
                   <td className="px-3 py-2.5 text-xs text-ink-500">
                     {health?.last_success ? new Date(health.last_success).toLocaleString("en-IN") : "—"}
                   </td>
                   <td className="px-3 py-2.5 text-right tabular-nums text-ink-700">{health?.discovered_last_run ?? "—"}</td>
-                  <td className="hidden px-3 py-2.5 text-xs text-ink-400 md:table-cell">{s.note}</td>
+                  <td className="hidden px-3 py-2.5 text-xs text-ink-400 md:table-cell">{health.last_issue ?? health.policy_notes ?? "—"}</td>
                 </tr>
               );
             })}

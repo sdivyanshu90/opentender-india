@@ -8,7 +8,7 @@ import type { TenderDoc } from "./types";
 function createIndex(): MiniSearch<TenderDoc> {
   return new MiniSearch<TenderDoc>({
     idField: "id",
-    fields: ["tender_number", "ref", "title", "category", "authority", "state", "city"],
+    fields: ["tender_number", "ref", "title", "category", "authority", "state", "city", "district", "source"],
     storeFields: ["id"],
     searchOptions: {
       boost: { tender_number: 8, ref: 6, title: 3.5, category: 2, authority: 1.5 },
@@ -20,6 +20,7 @@ function createIndex(): MiniSearch<TenderDoc> {
     extractField: (doc, field) => {
       const v = String((doc as unknown as Record<string, unknown>)[field] ?? "");
       // "Dept › District › Office" and legacy "||" separators must tokenise as words
+      if (field === "source") return v.replace(/_/g, " ");
       return field === "authority" ? v.replace(/[|›]+/g, " ") : v;
     },
   });
@@ -107,13 +108,18 @@ export function searchDocs(
   return strict.length > 0 ? strict : searchHits(index, docsById, query, "OR");
 }
 
+export function searchableText(d: TenderDoc): string {
+  return [d.title, d.authority, d.category, d.ref, d.tender_number, d.id, d.state, d.city, d.district,
+    d.source?.replace(/_/g, " ")].join(" ").toLowerCase();
+}
+
 /** Cheap substring search used while the index is still being built. */
 export function quickSearch(docs: TenderDoc[], query: string, limit = 50): TenderDoc[] {
   const terms = norm(query).split(/\s+/).filter(Boolean);
   if (terms.length === 0) return [];
   const out: TenderDoc[] = [];
   for (const d of docs) {
-    const hay = `${d.title ?? ""} ${d.authority ?? ""} ${d.category ?? ""} ${d.ref ?? ""} ${d.tender_number ?? ""} ${d.id}`.toLowerCase();
+    const hay = searchableText(d);
     if (terms.every((t) => hay.includes(t))) {
       out.push(d);
       if (out.length >= limit) break;

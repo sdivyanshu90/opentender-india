@@ -182,7 +182,7 @@ def test_build_index_marks_inferred_state_only(tmp_path, monkeypatch):
     monkeypatch.setattr(cli, "STATUS_DIR", tmp_path / "status")
     store = TenderStore(tmp_path / "data")
     inferred = _tender()
-    kept = _tender(state="Kerala", city="x")
+    kept = _tender(state="Kerala", city="Kochi", district="Ernakulam")
     kept.canonical_id = f"{7:024x}"
     inferred.canonical_id = f"{8:024x}"
     for t in (inferred, kept):
@@ -192,5 +192,6 @@ def test_build_index_marks_inferred_state_only(tmp_path, monkeypatch):
     docs = {d["id"]: d for d in json.loads(gzip.decompress((tmp_path / "data/indexes/search-docs.json.gz").read_bytes()))}
     assert docs[f"{8:024x}"]["state"] == "Maharashtra" and docs[f"{8:024x}"]["state_inferred"] is True
     assert docs[f"{7:024x}"]["state"] == "Kerala" and "state_inferred" not in docs[f"{7:024x}"]
+    assert docs[f"{7:024x}"]["city"] == "Kochi" and docs[f"{7:024x}"]["district"] == "Ernakulam"
     # the stored record itself is untouched
     assert TenderStore(tmp_path / "data").existing(f"{8:024x}").geography.state is None

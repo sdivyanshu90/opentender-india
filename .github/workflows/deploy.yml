@@ -37,6 +37,7 @@ jobs:
         working-directory: apps/web
         env:
           # project site is served from https://<owner>.github.io/<repo>/
+          VITE_OPENTENDER_API_URL: ${{ vars.OPENTENDER_API_URL }}
           BASE_PATH: /${{ github.event.repository.name }}/
         run: |
           npm ci || npm install
@@ -61,7 +62,23 @@ jobs:
           fi
           if [ -n "$run" ] && gh run download "$run" --repo "$GITHUB_REPOSITORY" -n site-data -D site-data; then
             mkdir -p apps/web/dist/data/index
-            cp site-data/data/indexes/search-docs.json.gz site-data/data/index/manifest.json apps/web/dist/data/index/
+            cp site-data/data/indexes/search-docs.json.gz apps/web/dist/data/index/
+            if [ -f site-data/data/indexes/manifest.json ]; then
+              cp site-data/data/indexes/manifest.json apps/web/dist/data/index/
+            else
+              # Older artifacts kept the store manifest and search index count separately.
+              jq -s '.[0] as $store | .[1] + {generated_at: $store.generated_at, stored_tenders: $store.total_tenders, total_tenders: .[1].count, file: "search-docs.json.gz"}' \
+                site-data/data/index/manifest.json site-data/data/indexes/search-docs.meta.json > apps/web/dist/data/index/manifest.json
+            fi
+            if [ -d site-data/data/indexes/chunks ]; then
+              cp -r site-data/data/indexes/chunks apps/web/dist/data/index/
+            fi
+            if [ -f site-data/data/public/world-bank.json ]; then
+              cp site-data/data/public/world-bank.json apps/web/dist/data/
+            fi
+            if [ -f site-data/data/public/india-awards.json ]; then
+              cp site-data/data/public/india-awards.json apps/web/dist/data/
+            fi
             # fresh public health snapshot; the committed status/sources.json is only a fallback
             if [ -f site-data/data/public/status-sources.json ]; then
               cp site-data/data/public/status-sources.json apps/web/dist/data/status-sources.json
@@ -79,7 +96,8 @@ jobs:
             fi
             echo "dataset from run $run: $(cat site-data/data/indexes/search-docs.meta.json)" >> "$GITHUB_STEP_SUMMARY"
           else
-            echo "::warning::no ingested dataset available yet; deploying without tender data"
+            echo "::error::Dataset download failed. Keeping the current Pages deployment."
+            exit 1
           fi
       - uses: actions/upload-pages-artifact@v3
         with:

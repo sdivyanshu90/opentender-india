@@ -7,6 +7,10 @@ import { updateWorkspace, useWorkspace } from "./lib/store";
 import { clearCompare, toggleCompare, useCompareIds } from "./lib/compare";
 import CommandPalette from "./components/CommandPalette";
 import AiPanel from "./components/AiPanel";
+import { Buyers, WorldBankNotices } from "./pages/Market";
+import PrivateNotices, { serviceUrl } from "./pages/PrivateNotices";
+import MapViewer from "./pages/MapViewer";
+import DocumentTools from "./pages/DocumentTools";
 import Home from "./pages/Home";
 import Discover from "./pages/Discover";
 import ForYou from "./pages/ForYou";
@@ -112,6 +116,11 @@ export default function App() {
             <NavItem to="/closing-soon" icon="⌛" label="Closing Soon" />
             <NavItem to="/changed" icon="⟳" label="Changed" />
             <NavItem to="/saved" icon="★" label="Saved" />
+            <NavItem to="/buyers" icon="▦" label="Buyers" />
+            {serviceUrl && <NavItem to="/private" icon="▤" label="Private tenders" />}
+            <NavItem to="/documents" icon="▤" label="PDF tools" />
+            <NavItem to="/awards" icon="▤" label="Indian awards" />
+            <NavItem to="/global" icon="◎" label="Global notices" />
             <NavItem to="/sources" icon="⛁" label="Sources" />
             <NavItem to="/settings" icon="⚙" label="Settings" />
           </nav>
@@ -158,6 +167,12 @@ export default function App() {
               />
               <Route path="/saved" element={<Saved />} />
               <Route path="/compare" element={<Compare compareIds={compareIds} toggleCompare={toggleCompare} />} />
+              <Route path="/private" element={<PrivateNotices />} />
+              <Route path="/map" element={<MapViewer />} />
+              <Route path="/documents" element={<DocumentTools />} />
+              <Route path="/buyers" element={<Buyers />} />
+              <Route path="/awards" element={<WorldBankNotices indianAwards />} />
+              <Route path="/global" element={<WorldBankNotices />} />
               <Route path="/sources" element={<SourcesPage />} />
               <Route path="/settings" element={<Settings />} />
               <Route path="/home" element={<Navigate to="/" replace />} />

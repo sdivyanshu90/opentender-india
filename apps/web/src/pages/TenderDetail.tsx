@@ -4,9 +4,9 @@ import { useData } from "../App";
 import { useWorkspace, updateWorkspace } from "../lib/store";
 import { formatAuthority, formatINR, formatINRCompact, formatDateTime, relativeDeadline, timeAgo } from "../lib/format";
 import { useTenderDetails, type DetailsState } from "../lib/details";
-import { buildIcs, downloadBlob } from "../lib/export";
+import { buildCsv, buildIcs, downloadBlob } from "../lib/export";
 import { SourceBadge, StatusBadge, EmptyState } from "../components/Badges";
-import type { TenderDoc, EvidenceField } from "../lib/types";
+import type { TenderDoc, EvidenceField, EligibilityRequirement } from "../lib/types";
 
 const TABS = ["overview", "eligibility", "documents", "corrigenda", "timeline", "ai"] as const;
 type Tab = (typeof TABS)[number];
@@ -62,10 +62,10 @@ export default function TenderDetail({
       return { ...cur, bookmarks };
     });
 
-  const addToCalendar = () => {
+  const addToCalendar = (remind = false) => {
     if (!doc.closing_at) return;
     const blob = buildIcs([
-      { uid: `${doc.id}-closing`, title: `Bid closing: ${doc.title ?? doc.tender_number ?? doc.id}`, start: new Date(doc.closing_at), url: doc.url },
+      { uid: `${doc.id}-closing`, title: `Bid closing: ${doc.title ?? doc.tender_number ?? doc.id}`, start: new Date(doc.closing_at), url: doc.url, remind },
       ...(doc.pre_bid_meeting_at
         ? [{ uid: `${doc.id}-prebid`, title: `Pre-bid meeting: ${doc.title ?? doc.id}`, start: new Date(doc.pre_bid_meeting_at), url: doc.url }]
         : []),
@@ -75,13 +75,8 @@ export default function TenderDetail({
 
   const exportCsv = () => {
     const row = flattenForCsv(doc);
-    const csv = [
-      ["field", "value"],
-      ...Object.entries(row).map(([k, v]) => [k, v] as [string, string]),
-    ]
-      .map((r) => r.map((c) => (/^[=+\-@\t\r]/.test(c) ? `'${c}` : /[",\n]/.test(c) ? `"${c.replace(/"/g, '""')}"` : c)).join(","))
-      .join("\r\n");
-    downloadBlob(new Blob(["\uFEFF" + csv], { type: "text/csv" }), `tender-${doc.tender_number ?? doc.id.slice(0, 8)}.csv`);
+    const values = Object.entries(row).map(([field, value]) => ({ field, value }));
+    downloadBlob(buildCsv(values, ["field", "value"]), `tender-${doc.tender_number ?? doc.id.slice(0, 8)}.csv`);
   };
 
   return (
@@ -108,7 +103,8 @@ export default function TenderDetail({
           <button onClick={() => toggleCompare(doc.id)} disabled={!compareIds.includes(doc.id) && compareIds.length >= 5} className="btn">
             {compareIds.includes(doc.id) ? "✓ In compare list" : "Compare"}
           </button>
-          <button onClick={addToCalendar} disabled={!doc.closing_at} className="btn">Add to calendar</button>
+          <button onClick={() => addToCalendar()} disabled={!doc.closing_at} className="btn">Add to calendar</button>
+          <button className="btn" disabled={!doc.closing_at} onClick={() => addToCalendar(true)}>Remind me 1 day before</button>
           <button onClick={exportCsv} className="btn">Export</button>
           <button onClick={() => setCopilotOpen(!copilotOpen)} className="btn btn-primary">Ask AI about this tender</button>
           {safeHref(doc.url) && (
@@ -223,14 +219,14 @@ function Overview({ doc }: { doc: TenderDoc }) {
     ["Tender number", doc.tender_number, UNK],
     ["Category", doc.category, UNK],
     ["Type", doc.type, UNK],
-    ["Location", [doc.city, doc.state].filter(Boolean).join(", ") || null, UNK],
+    ["Location", [...new Set([doc.city, doc.district, doc.state])].filter(Boolean).join(", ") || null, UNK],
     ["Estimated value", doc.value != null ? money(doc.value) : null, ND],
     ["EMD", doc.emd != null ? money(doc.emd) : null, ND],
     ["Tender fee", doc.fee != null ? money(doc.fee) : null, ND],
     ["Published", dt(doc.published_at), ND],
     ["Bid opening", dt(doc.opening_at ?? null), ND],
     ["Pre-bid meeting", dt(doc.pre_bid_meeting_at ?? null), ND],
-    ["Award", doc.award?.winning_bidder ?? null, "Not awarded"],
+    ["Award", doc.award?.winning_bidder ?? null, "No published award in this record"],
   ];
   return (
     <div className="card divide-y divide-ink-100">
@@ -340,6 +336,10 @@ function DetailGate({ detail, what }: { detail: DetailsState; what: string }) {
 }
 
 function Eligibility({ doc, detail }: { doc: TenderDoc; detail: DetailsState }) {
+  const ws = useWorkspace();
+  const checklist = ws.compliance[doc.id] ?? {};
+  const keyFor = (r: EligibilityRequirement) =>
+    JSON.stringify([r.requirement, r.operator, r.value, r.period, r.source_page, r.source_clause]);
   const reqs = doc.ai?.eligibility?.requirements;
   if (doc.ai === undefined && detail !== "ready") return <DetailGate detail={detail} what="eligibility details" />;
   if (!reqs || reqs.length === 0) {
@@ -352,6 +352,10 @@ function Eligibility({ doc, detail }: { doc: TenderDoc; detail: DetailsState }) 
   }
   return (
     <div className="card overflow-hidden">
+      <button className="btn m-3" onClick={() => downloadBlob(buildCsv(reqs.map(r => ({
+        requirement: r.requirement, value: r.value, page: r.source_page,
+        clause: r.source_clause, reviewed: checklist[keyFor(r)]?.status === "reviewed",
+      })), ["requirement", "value", "page", "clause", "reviewed"]), `eligibility-${doc.id}.csv`)}>Export checklist</button>
       <table className="w-full text-sm">
         <thead>
           <tr className="border-b border-ink-200 bg-ink-100/60 text-left text-xs font-semibold uppercase tracking-wide text-ink-500">
@@ -365,7 +369,15 @@ function Eligibility({ doc, detail }: { doc: TenderDoc; detail: DetailsState }) 
         <tbody className="divide-y divide-ink-100">
           {reqs.map((r, i) => (
             <tr key={i}>
-              <td className="px-4 py-2.5 text-ink-800">{r.requirement}</td>
+              <td className="px-4 py-2.5 text-ink-800">
+                <label><input type="checkbox" className="mr-2" aria-label={`Mark reviewed: ${r.requirement}`}
+                  checked={checklist[keyFor(r)]?.status === "reviewed"} onChange={e => {
+                    const status = e.target.checked ? "reviewed" : "pending";
+                    updateWorkspace(cur => ({ ...cur, compliance: { ...cur.compliance, [doc.id]: {
+                      ...cur.compliance[doc.id], [keyFor(r)]: { status },
+                    } } }));
+                  }} />{r.requirement}</label>
+              </td>
               <td className="px-3 py-2.5 font-medium tabular-nums text-ink-700">{r.operator ? `${r.operator} ` : ""}{r.value ?? "—"}</td>
               <td className="hidden px-3 py-2.5 text-ink-600 sm:table-cell">{r.period ?? "—"}</td>
               <td className="px-3 py-2.5">{r.mandatory !== false ? <span className="chip border-red-200 bg-red-50 text-red-600">Yes</span> : <span className="chip">No</span>}</td>
@@ -436,7 +448,7 @@ function Timeline({ doc }: { doc: TenderDoc }) {
     { when: doc.published_at, what: "Published" },
     { when: doc.pre_bid_meeting_at ?? null, what: "Pre-bid meeting" },
     { when: doc.first_seen_at, what: "Discovered by OpenTender", tone: "accent" },
-    ...(doc.corrigenda_count > 0 ? [{ when: null as string | null, what: `${doc.corrigenda_count} corrigendum revision(s) recorded`, tone: "amber" }] : []),
+    ...(doc.changes ?? []).map(c => ({ when: c.detected_at, what: c.summary, tone: "amber" })),
     { when: doc.closing_at, what: "Bid submission closes", tone: "red" },
     { when: doc.opening_at ?? null, what: "Bids opened" },
   ].filter((e) => e.when);

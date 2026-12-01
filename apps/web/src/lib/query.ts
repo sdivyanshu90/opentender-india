@@ -65,8 +65,8 @@ export function runQuery(docs: TenderDoc[], f: Filters, ctx: QueryCtx, now = new
 }
 
 /** Layer NLQ-parsed hints under explicit URL filters (explicit always wins). */
-export function mergeParsed(f: Filters, parsed: ParsedQuery, knownSources?: ReadonlySet<string>): Filters {
-  const hint = parsed.sourceHint && (!knownSources || knownSources.has(parsed.sourceHint)) ? parsed.sourceHint : undefined;
+export function mergeParsed(f: Filters, parsed: ParsedQuery): Filters {
+
   return {
     ...f,
     keywords: parsed.keywords,
@@ -76,23 +76,23 @@ export function mergeParsed(f: Filters, parsed: ParsedQuery, knownSources?: Read
     maxValue: f.maxValue ?? parsed.maxValue,
     closingWithinDays: f.closingWithinDays ?? parsed.closingWithinDays,
     closingThisMonth: f.closingThisMonth || parsed.closingThisMonth === true,
-    source: f.source ?? hint,
+    source: f.source ?? parsed.sourceHint,
   };
 }
 
 /** Raw search text -> URL params (structured hints become real, visible filters). */
-export function queryToParams(raw: string, base?: URLSearchParams, knownSources?: ReadonlySet<string>): URLSearchParams {
+export function queryToParams(raw: string, base?: URLSearchParams): URLSearchParams {
   const parsed = parseQuery(raw);
   const sp = new URLSearchParams(base);
   sp.delete("q");
   if (parsed.keywords) sp.set("q", parsed.keywords);
   if (parsed.state) sp.set("state", parsed.state);
   if (parsed.category) sp.set("category", parsed.category);
-  if (parsed.minValue) sp.set("min", String(Math.round(parsed.minValue)));
-  if (parsed.maxValue) sp.set("max", String(Math.round(parsed.maxValue)));
-  if (parsed.closingWithinDays) sp.set("within", String(parsed.closingWithinDays));
+  if (parsed.minValue != null) sp.set("min", String(Math.round(parsed.minValue)));
+  if (parsed.maxValue != null) sp.set("max", String(Math.round(parsed.maxValue)));
+  if (parsed.closingWithinDays != null) sp.set("within", String(parsed.closingWithinDays));
   if (parsed.closingThisMonth) sp.set("month", "1");
-  if (parsed.sourceHint && (!knownSources || knownSources.has(parsed.sourceHint))) sp.set("source", parsed.sourceHint);
+  if (parsed.sourceHint) sp.set("source", parsed.sourceHint);
   return sp;
 }
 

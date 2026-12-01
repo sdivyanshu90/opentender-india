@@ -12,8 +12,10 @@ from __future__ import annotations
 
 import gzip
 import hashlib
+import io
 import json
 import re
+import zipfile
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -52,13 +54,23 @@ def validate_document(data: bytes) -> str:
         if data.startswith(magic):
             if kind == "ole":
                 raise DocumentRejected("legacy OLE office documents rejected (macro risk)")
+            if kind == "zip":
+                try:
+                    with zipfile.ZipFile(io.BytesIO(data)) as archive:
+                        files = archive.infolist()
+                        if (len(files) > MAX_ZIP_ENTRIES or sum(f.file_size for f in files) > 4 * MAX_DOCUMENT_BYTES
+                                or any(f.file_size > MAX_ZIP_RATIO * max(1, f.compress_size) for f in files)):
+                            raise DocumentRejected("Workbook exceeds archive expansion limits")
+                except zipfile.BadZipFile as exc:
+                    raise DocumentRejected("Malformed workbook archive") from exc
             return kind
     raise DocumentRejected("unrecognized/unsupported document type")
 
 
 def extract_text(path: Path) -> dict:
     """CLI-facing helper. Returns extraction summary; never executes content."""
-    data = path.read_bytes()
+    with path.open("rb") as file:
+        data = file.read(MAX_DOCUMENT_BYTES + 1)
     kind = validate_document(data)
     digest = hashlib.sha256(data).hexdigest()
     warnings: list[str] = []
@@ -68,8 +80,8 @@ def extract_text(path: Path) -> dict:
         pages, warnings = _extract_pdf(data)
         text = "\n\n".join(p["text"] for p in pages or [])
     elif kind == "zip":
-        sheets = _extract_xlsx(data, warnings)
-        text = sheets
+        pages = _extract_xlsx(data, warnings)
+        text = "\n".join(p["text"] for p in pages)
     return {
         "kind": kind,
         "sha256": f"sha256:{digest}",
@@ -103,7 +115,7 @@ def _extract_pdf(data: bytes) -> tuple[list[dict], list[str]]:
     return pages_out, warnings
 
 
-def _extract_xlsx(data: bytes, warnings: list[str]) -> str:
+def _extract_xlsx(data: bytes, warnings: list[str]) -> list[dict]:
     """XLSX via openpyxl read-only. Formulas are NEVER evaluated."""
     import io
 
@@ -119,18 +131,22 @@ def _extract_xlsx(data: bytes, warnings: list[str]) -> str:
         )
     except Exception as exc:  # noqa: BLE001
         raise DocumentRejected(f"unreadable workbook: {exc}") from exc
-    out: list[str] = []
-    total_rows = 0
-    for ws in wb.worksheets:
-        out.append(f"## Sheet: {ws.title}")
-        for row in ws.iter_rows(max_row=5000, max_col=30, values_only=True):
-            total_rows += 1
-            cells = ["" if v is None else str(v) for v in row]
-            if any(c.strip() for c in cells):
-                out.append(" | ".join(cells))
-        if total_rows > 5000:
-            warnings.append("truncated at 5000 rows/sheet")
-    return "\n".join(out)
+    sheets = []
+    try:
+        for ws in wb.worksheets:
+            lines = []
+            for row in ws.iter_rows(max_row=min(ws.max_row or 5000, 5000), max_col=min(ws.max_column or 30, 30),
+                                    values_only=True):
+                cells = ["" if v is None else str(v) for v in row]
+                if any(c.strip() for c in cells):
+                    lines.append(" | ".join(cells))
+            if lines:
+                sheets.append({"page": None, "sheet": ws.title, "text": "\n".join(lines)})
+            if ws.max_row and ws.max_row > 5000:
+                warnings.append(f"Truncated worksheet {ws.title} at row 5000")
+    finally:
+        wb.close()
+    return sheets
 
 
 # ---------------------------------------------------------------- chunking
@@ -149,19 +165,27 @@ def chunk_extracted_text(pages: list[dict], *, target_chars: int = 1400, max_chu
     paragraph budget. Each chunk keeps {doc, page, heading, text}.
     """
     chunks: list[dict] = []
+    current_doc = "tender-document"
     current_heading = ""
-    buffer: list[tuple[int, str]] = []  # (page, paragraph)
+    buffer: list[tuple[int | None, str]] = []  # (page, paragraph)
 
     def flush():
         nonlocal buffer
         if not buffer:
             return
         text = "\n".join(t for _, t in buffer)
-        page = min(p for p, _ in buffer)
-        chunks.append({"doc": "tender-document", "page": page, "heading": current_heading, "text": text[: target_chars * 2]})
+        page = buffer[0][0]
+        chunks.append({"doc": current_doc, "page": page, "heading": current_heading, "text": text})
         buffer = []
 
     for entry in pages:
+        flush()
+        name = entry.get("doc", "tender-document")
+        if entry.get("sheet"):
+            name += f" — {entry['sheet']}"
+        if name != current_doc:
+            current_heading = ""
+        current_doc = name
         page_num = entry.get("page")
         body = entry.get("text") or ""
         if len(chunks) >= max_chunks:
@@ -173,12 +197,13 @@ def chunk_extracted_text(pages: list[dict], *, target_chars: int = 1400, max_chu
             if _HEADING_RE.match(para.split("\n")[0]):
                 flush()
                 current_heading = para.split("\n")[0][:120]
-            buffer.append((page_num, para))
-            size = sum(len(t) for _, t in buffer)
-            if size >= target_chars:
-                flush()
-            if len(chunks) >= max_chunks:
-                return chunks
+            # A long PDF text run or spreadsheet cell can have no paragraph breaks.
+            for offset in range(0, len(para), target_chars):
+                buffer.append((page_num, para[offset : offset + target_chars]))
+                if sum(len(t) for _, t in buffer) >= target_chars:
+                    flush()
+                if len(chunks) >= max_chunks:
+                    return chunks
     if len(chunks) < max_chunks:
         flush()
     return chunks

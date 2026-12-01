@@ -26,6 +26,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+services = ["fastapi>=0.115", "uvicorn>=0.30", "mcp>=1.12,<2"]
 dev = [
     "pytest>=8.2",
     "pytest-cov>=5.0",
@@ -39,7 +40,7 @@ dev = [
 opentender = "cli:app_main"
 
 [tool.setuptools]
-packages = ["scrapers", "scrapers.core", "scrapers.core.parsers", "scrapers.adapters", "opentender_ai"]
+packages = ["scrapers", "scrapers.core", "scrapers.core.parsers", "scrapers.adapters", "opentender_ai", "opentender_services"]
 py-modules = ["cli"]
 
 [tool.setuptools.package-dir]
@@ -47,6 +48,7 @@ scrapers = "scrapers"
 "scrapers.core" = "scrapers/core"
 "scrapers.adapters" = "scrapers/adapters"
 opentender_ai = "packages/ai/opentender_ai"
+opentender_services = "packages/services/opentender_services"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

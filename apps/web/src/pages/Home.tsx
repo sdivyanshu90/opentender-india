@@ -151,8 +151,8 @@ export default function Home() {
       ) : (
         ready && (
           <p className="mt-6 rounded-lg border border-ink-200 bg-white p-3 text-xs leading-relaxed text-ink-500" data-testid="values-note">
-            Tender values are rarely disclosed on procurement portals: {sections.disclosedCount} of {sections.activeCount} active
-            tenders state one, and none is above ₹10 Cr, so there is no high-value list today. A missing value means
+            The index contains estimates for {sections.disclosedCount} of {sections.activeCount} active
+            tenders. None of those estimates reaches ₹10 Cr. A missing value means
             “not disclosed”, never zero.
           </p>
         )

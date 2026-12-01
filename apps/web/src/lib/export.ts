@@ -5,15 +5,10 @@ function icsEscape(s: string): string {
 }
 
 function toIcsStamp(d: Date): string {
-  // floating local time is acceptable; portals publish IST times
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return (
-    `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}` +
-    `T${pad(d.getHours())}${pad(d.getMinutes())}00`
-  );
+  return d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
 }
 
-export function buildIcs(events: { uid: string; title: string; start: Date; url?: string }[]): Blob {
+export function buildIcs(events: { uid: string; title: string; start: Date; url?: string; remind?: boolean }[]): Blob {
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
@@ -29,6 +24,8 @@ export function buildIcs(events: { uid: string; title: string; start: Date; url?
       `DTSTART:${toIcsStamp(ev.start)}`,
       `SUMMARY:${icsEscape(ev.title)}`,
       ...(ev.url ? [`URL:${ev.url}`] : []),
+      ...(ev.remind ? ["BEGIN:VALARM", "ACTION:DISPLAY", "TRIGGER:-P1D",
+        `DESCRIPTION:${icsEscape(ev.title)}`, "END:VALARM"] : []),
       "END:VEVENT",
     );
   }

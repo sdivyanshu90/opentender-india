@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import { useData } from "../App";
 import { parseQuery } from "../lib/nlq";
 import { mergeParsed, queryToParams, runQuery } from "../lib/query";
-import { uniqueValues } from "../lib/data";
 import { formatAuthority, formatINRCompact } from "../lib/format";
 
 const SUGGESTIONS = [
@@ -26,15 +25,14 @@ export default function CommandPalette({ onClose }: { onClose: () => void }) {
 
   const parsed = useMemo(() => (query.trim() ? parseQuery(query) : null), [query]);
 
-  const sources = useMemo(() => new Set(uniqueValues(docs, "source")), [docs]);
 
   // Same pipeline as the Discover page (relevance first, then structured filters),
   // so the palette and the results page never disagree.
   const hits = useMemo(() => {
-    if (!parsed?.keywords) return [];
-    const f = mergeParsed({ keywords: "" }, parsed, sources);
+    if (!parsed) return [];
+    const f = mergeParsed({ keywords: "" }, parsed);
     return runQuery(docs, f, { index, byId }).docs.slice(0, 6).map((doc) => ({ doc }));
-  }, [docs, index, byId, parsed, sources]);
+  }, [docs, index, byId, parsed]);
 
   const commands = useMemo(
     () =>
@@ -49,7 +47,7 @@ export default function CommandPalette({ onClose }: { onClose: () => void }) {
   );
 
   const go = (rawQuery: string) => {
-    navigate(`/discover?${queryToParams(rawQuery, undefined, sources).toString()}`);
+    navigate(`/discover?${queryToParams(rawQuery).toString()}`);
     onClose();
   };
 

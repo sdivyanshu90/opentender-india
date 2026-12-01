@@ -45,7 +45,7 @@ export interface TenderDoc {
   title: string | null;
   authority: string | null;
   state: string | null;
-  /** detail field: lives in data/details shards in production (see lib/details.ts) */
+  district?: string | null;
   city?: string | null;
   category: string | null;
   type: string | null;
@@ -68,6 +68,7 @@ export interface TenderDoc {
   last_seen_at?: string | null;
   /** pipeline emits `source_url`; legacy/dev fixtures used `url` */
   documents?: { title: string; source_url?: string | null; url?: string | null; type?: string | null }[];
+  changes?: { detected_at: string; field: string; summary: string }[];
   corrigenda_count: number;
   award?: { winning_bidder?: string | null; award_value?: number | null } | null;
   ai?: {
@@ -80,6 +81,10 @@ export interface TenderDoc {
 }
 
 export interface SourceHealth {
+  name?: string;
+  region?: string;
+  policy_notes?: string | null;
+  last_issue?: string | null;
   status: string;
   last_success?: string | null;
   last_attempt?: string | null;

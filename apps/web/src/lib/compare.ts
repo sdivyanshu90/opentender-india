@@ -4,10 +4,22 @@ import { useSyncExternalStore } from "react";
 
 const MAX_COMPARE = 5;
 
-let ids: string[] = [];
+const KEY = "opentender-compare";
+
+function readSelection(): string[] {
+  try {
+    const saved: unknown = JSON.parse(sessionStorage.getItem(KEY) ?? "[]");
+    return Array.isArray(saved) ? [...new Set(saved.filter((id): id is string => typeof id === "string"))].slice(0, MAX_COMPARE) : [];
+  } catch {
+    return [];
+  }
+}
+
+let ids = readSelection();
 const listeners = new Set<() => void>();
 
 function emit() {
+  try { sessionStorage.setItem(KEY, JSON.stringify(ids)); } catch { /* restricted browser storage */ }
   for (const fn of listeners) fn();
 }
 

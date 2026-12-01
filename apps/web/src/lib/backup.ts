@@ -51,7 +51,7 @@ export function parseBackup(text: string): ParsedBackup {
       const name = str(s.name, 200);
       const query = str(s.query, 2000);
       if (!id || !name || query == null) continue;
-      savedSearches.push({ id, name, query, createdAt: num(s.createdAt) ?? Date.now() });
+      savedSearches.push({ id, name, query, createdAt: num(s.createdAt) ?? Date.now(), reviewedAt: num(s.reviewedAt) });
     }
   }
 

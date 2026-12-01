@@ -24,30 +24,24 @@ test("journey 1: homepage → search → filter → open tender → official lin
   await expect(palette).toBeHidden();
   await page.goto("/discover?q=solar");
   await expect(page.getByRole("status")).toContainText(/tenders/i);
-  const firstResult = page.locator("tbody tr").first();
-  if (await firstResult.count()) {
-    await firstResult.locator("a").first().click();
-    await expect(page.getByRole("link", { name: /view official tender/i })).toBeVisible();
-  }
+  await page.locator('main a[href*="/tender/"]').first().click();
+  await expect(page.getByRole("link", { name: /view official tender|open official portal/i }).first()).toBeVisible();
 });
 
 test("journey 2: bookmark → saved → export", async ({ page }) => {
   await page.goto("/discover");
   const bookmark = page.locator('button[aria-label^="Bookmark"]').first();
-  if (await bookmark.count()) {
-    await bookmark.click();
-    await expect(page.locator('button[aria-label="Remove bookmark"]').first()).toBeVisible();
-    await page.getByRole("link", { name: /saved/i }).first().click();
-    await expect(page.getByRole("heading", { name: /saved/i })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Export CSV" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Backup JSON" })).toBeVisible();
-  }
+  await bookmark.click();
+  await expect(page.locator('button[aria-label="Remove bookmark"]').first()).toBeVisible();
+  await page.getByRole("link", { name: /saved/i }).first().click();
+  await expect(page.getByRole("heading", { name: /saved/i })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Export CSV" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Backup JSON" })).toBeVisible();
 });
 
 test("journey 3: tender detail shows AI tab + evidence discipline", async ({ page }) => {
   await page.goto("/discover?sort=value");
-  const first = page.locator("tbody tr a").first();
-  test.skip(!(await first.count()), "no dataset");
+  const first = page.locator('main a[href*="/tender/"]').first();
   await first.click();
   await page.getByRole("tab", { name: "AI Analysis" }).click();
   // either precomputed evidence or the honest pending state - never fabricated numbers
@@ -58,11 +52,14 @@ test("journey 3: tender detail shows AI tab + evidence discipline", async ({ pag
 
 test("journey 4: compare two tenders", async ({ page }) => {
   await page.goto("/discover");
-  const boxes = page.locator('input[type="checkbox"][aria-label*="comparison"]');
-  const n = Math.min(2, await boxes.count());
-  test.skip(n < 2, "need at least two tenders");
-  for (let i = 0; i < n; i++) await boxes.nth(i).check();
-  await page.getByRole("link", { name: /compare/i }).first().click();
+  const results = page.locator('main a[href*="/tender/"]');
+  await expect(results.nth(1)).toBeVisible();
+  const hrefs = await Promise.all([results.nth(0).getAttribute("href"), results.nth(1).getAttribute("href")]);
+  for (const href of hrefs) {
+    await page.goto(href!);
+    await page.getByRole("button", { name: /^Compare$/ }).click();
+  }
+  await page.getByRole("link", { name: /compare \(2\)/i }).first().click();
   await expect(page.getByRole("columnheader", { name: "Attribute" })).toBeVisible();
 });
 

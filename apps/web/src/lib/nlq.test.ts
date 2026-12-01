@@ -61,7 +61,7 @@ describe("parseQuery (spec #14)", () => {
   it("recognises standalone portal words only", () => {
     expect(parseQuery("GeM laptop").sourceHint).toBe("gem_bids");
     expect(parseQuery("GeM laptop").keywords).toBe("laptop");
-    expect(parseQuery("IREPS signalling tenders").sourceHint).toBe("ireps");
+    expect(parseQuery("IREPS signalling tenders").sourceHint).toBe("ireps_works");
     expect(parseQuery("railway track").sourceHint).toBeUndefined();
   });
 

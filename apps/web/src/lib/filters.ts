@@ -1,4 +1,5 @@
 import { stateKey, type ParsedQuery } from "./nlq";
+import { searchableText } from "./search";
 import { istMonthEnd } from "./format";
 import type { TenderDoc } from "./types";
 
@@ -8,6 +9,8 @@ import type { TenderDoc } from "./types";
  */
 
 export interface Filters extends ParsedQuery {
+  buyer?: string;
+  exclude?: string;
   status?: string;
   source?: string;
   sort?: "relevance" | "closing" | "value" | "newest";
@@ -17,6 +20,8 @@ export interface Filters extends ParsedQuery {
 
 export function filtersFromSearchParams(sp: URLSearchParams): Filters {
   const f: Filters = { keywords: sp.get("q") ?? "" };
+  if (sp.get("exclude")) f.exclude = sp.get("exclude")!;
+  if (sp.get("buyer")) f.buyer = sp.get("buyer")!;
   if (sp.get("state")) f.state = sp.get("state")!;
   if (sp.get("category")) f.category = sp.get("category")!;
   const min = parseFloatSafe(sp.get("min"));
@@ -36,11 +41,13 @@ export function filtersFromSearchParams(sp: URLSearchParams): Filters {
 export function filtersToSearchParams(f: Filters): URLSearchParams {
   const sp = new URLSearchParams();
   if (f.keywords) sp.set("q", f.keywords);
+  if (f.exclude) sp.set("exclude", f.exclude);
+  if (f.buyer) sp.set("buyer", f.buyer);
   if (f.state) sp.set("state", f.state);
   if (f.category) sp.set("category", f.category);
-  if (f.minValue) sp.set("min", String(Math.round(f.minValue)));
-  if (f.maxValue) sp.set("max", String(Math.round(f.maxValue)));
-  if (f.closingWithinDays) sp.set("within", String(f.closingWithinDays));
+  if (f.minValue != null) sp.set("min", String(Math.round(f.minValue)));
+  if (f.maxValue != null) sp.set("max", String(Math.round(f.maxValue)));
+  if (f.closingWithinDays != null) sp.set("within", String(f.closingWithinDays));
   if (f.closingThisMonth) sp.set("month", "1");
   if (f.source) sp.set("source", f.source);
   if (f.status) sp.set("status", f.status);
@@ -70,6 +77,11 @@ export function valueVerdict(d: TenderDoc, f: Filters): "ok" | "fail" | "unknown
 
 /** Every structured (non-keyword, non-value) filter. Shared by strict and relaxed paths. */
 export function passesStructure(d: TenderDoc, f: Filters, now = new Date()): boolean {
+  if (f.exclude) {
+    const text = searchableText(d);
+    if (f.exclude.toLowerCase().split(",").some(term => term.trim() && text.includes(term.trim()))) return false;
+  }
+  if (f.buyer && d.authority !== f.buyer) return false;
   if (f.state && stateKey(d.state) !== stateKey(f.state)) return false;
   if (f.source && d.source !== f.source) return false;
   if (f.status && d.status !== f.status) return false;
@@ -87,17 +99,13 @@ export function passesStructure(d: TenderDoc, f: Filters, now = new Date()): boo
   return true;
 }
 
-function haystack(d: TenderDoc): string {
-  return `${d.title ?? ""} ${d.authority ?? ""} ${d.category ?? ""} ${d.ref ?? ""} ${d.tender_number ?? ""} ${d.id}`.toLowerCase();
-}
-
 /** Plain substring filtering (used until the search index is ready). */
 export function applyFilters(docs: TenderDoc[], f: Filters, now = new Date()): TenderDoc[] {
   const kw = f.keywords.toLowerCase().split(/\s+/).filter(Boolean);
   return docs.filter((d) => {
     if (!passesStructure(d, f, now)) return false;
     if (valueVerdict(d, f) !== "ok") return false;
-    const hay = haystack(d);
+    const hay = searchableText(d);
     return kw.every((term) => hay.includes(term));
   });
 }
@@ -119,7 +127,7 @@ export function applyFiltersRelaxed(
   }
   const scored = docs
     .map((d) => {
-      const hay = haystack(d);
+      const hay = searchableText(d);
       let hits = 0;
       for (const t of kw) if (hay.includes(t)) hits++;
       return { d, hits };

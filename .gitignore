@@ -26,6 +26,7 @@ dist/
 # Committed: status/, digests, and immutable monthly archive/ partitions.
 data/hot/
 data/state.json
+data/publishers.sqlite3*
 data/index/
 data/indexes/
 data/feeds/
@@ -54,3 +55,5 @@ apps/web/e2e-screenshots/
 # Logs and ad-hoc debug scripts
 *.log
 debug-*.mjs
+
+data/alert-delivery.sqlite3*

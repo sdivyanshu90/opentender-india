@@ -67,6 +67,9 @@ _LABEL_MAP = {
     "tender type": ("procurement.tender_type",),
     "form of contract": ("procurement.contract_type",),
     "tender value": ("financial.estimated_value",),
+    "tender value in": ("financial.estimated_value",),
+    "emd amount in": ("financial.emd_amount",),
+    "tender fee in": ("financial.tender_fee",),
     "tender value in rupees": ("financial.estimated_value",),
     "emd amount": ("financial.emd_amount",),
     "emd fee": ("financial.emd_amount",),
@@ -91,6 +94,10 @@ _LABEL_MAP = {
     "location": ("geography.location_text",),
     "pincode": ("geography.pincode",),
 }
+
+
+def _maintenance(html: str) -> bool:
+    return bool(re.search(r"<title[^>]*>\s*Portal (?:Under )?Maintenance\s*</title>", html, re.I))
 
 
 def _set_path(tender: CanonicalTender, path: str, value: object) -> None:
@@ -141,52 +148,54 @@ class GePNICAdapter:
     def fetch_outcome(self) -> FetchOutcome:
         """Full-run orchestration used by the CLI (needs aggregate stats)."""
         outcome = FetchOutcome()
-        rows: list[dict] = []
-        try:
-            for strategy in self.harvest:
-                if strategy == "latest_active":
-                    rows += self._fetch_listing(PAGE_LATEST_ACTIVE, outcome)
-                elif strategy == "closing_by_date":
-                    rows += self._fetch_closing_by_date(outcome)
-                elif strategy == "home_widget":
-                    rows += self._fetch_home_widget(outcome)
-                elif strategy == "org_walk":
-                    walked = self._fetch_org_walk(outcome)
-                    # the widget's rows lack Tender IDs, so only fall back when the walk is empty
-                    rows += walked or self._fetch_home_widget(outcome)
-                else:
-                    outcome.notes.append(f"unknown harvest strategy {strategy}")
-        except Exception as exc:  # noqa: BLE001
-            outcome.errors.append(f"listing failed: {type(exc).__name__}: {exc}")
-            return outcome
-        # dedupe rows by tender id keeping first occurrence
         seen: set[str] = set()
-        unique_rows = []
-        for r in rows:
-            tid = r.get("tender_id")
-            if tid and tid in seen:
-                continue
-            seen.add(tid or f"row{len(unique_rows)}")
-            unique_rows.append(r)
-        hydrated = 0
-        for row in unique_rows:
-            tender = self._row_to_tender(row)
-            if tender is None:
-                outcome.errors.append(f"unparseable row: {row.get('title', '')[:80]}")
-                continue
-            if hydrated < self.max_detail_per_run and row.get("detail_href"):
-                try:
-                    enriched = self._fetch_detail(row["detail_href"], tender)
-                    if enriched is not None:
-                        tender = enriched
-                        hydrated += 1
-                except Exception as exc:  # noqa: BLE001
-                    # failure isolation: the listing-level record still ships
-                    outcome.notes.append(
-                        f"detail failed for {tender.identity.source_tender_id}: {exc}"
-                    )
-            outcome.tenders.append(tender)
+        attempts = 0
+        try:
+            for row in self._listing_rows(outcome):
+                tid = row.get("tender_id")
+                if tid and tid in seen:
+                    continue
+                if tid:
+                    seen.add(tid)
+                tender = self._row_to_tender(row)
+                if tender is None:
+                    outcome.errors.append(f"unparseable row: {row.get('title', '')[:80]}")
+                    continue
+                if attempts < self.max_detail_per_run and row.get("detail_href"):
+                    attempts += 1
+                    try:
+                        enriched = self._fetch_detail(row["detail_href"], tender)
+                        if enriched is not None:
+                            tender = enriched
+                    except Exception as exc:  # noqa: BLE001
+                        # failure isolation: the listing-level record still ships
+                        outcome.notes.append(
+                            f"detail failed for {tender.identity.source_tender_id}: {exc}"
+                        )
+                outcome.tenders.append(tender)
+        except Exception as exc:
+            outcome.errors.append(f"listing failed: {type(exc).__name__}: {exc}")
         return outcome
+
+    def _listing_rows(self, outcome: FetchOutcome) -> Iterator[dict]:
+        for strategy in self.harvest:
+            if strategy == "latest_active":
+                yield from self._fetch_listing(PAGE_LATEST_ACTIVE, outcome)
+            elif strategy == "closing_by_date":
+                yield from self._fetch_closing_by_date(outcome)
+            elif strategy == "home_widget":
+                yield from self._fetch_home_widget(outcome)
+            elif strategy == "org_walk":
+                found = False
+                for row in self._fetch_org_walk(outcome):
+                    found = True
+                    yield row
+                if not found and not outcome.captcha_hit and not outcome.errors:
+                    yield from self._fetch_home_widget(outcome)
+            else:
+                outcome.notes.append(f"unknown harvest strategy {strategy}")
+            if outcome.captcha_hit:
+                break
 
     def healthcheck(self) -> dict[str, object]:
         started = datetime.now()
@@ -194,7 +203,9 @@ class GePNICAdapter:
         try:
             res = self._http.get(self.app_url)
             html = res.text
-            if detect_captcha(html):
+            if _maintenance(html):
+                error = "Portal under maintenance"
+            elif detect_captcha(html):
                 error = "captcha on landing page"
             elif "Tapestry".lower() in html.lower() or "nicgep" in html or "GePNIC".lower() in html.lower():
                 ok = True
@@ -263,7 +274,7 @@ class GePNICAdapter:
             outcome.degraded = True
         return rows
 
-    def _fetch_org_walk(self, outcome: FetchOutcome) -> list[dict]:
+    def _fetch_org_walk(self, outcome: FetchOutcome) -> Iterator[dict]:
         """Full-coverage harvest via the open "Tenders by Organisation" pages.
 
         The organisation list (name + live tender count) and each organisation's
@@ -276,21 +287,27 @@ class GePNICAdapter:
         res = self._http.get(list_url)
         if res.status_code != 200:
             outcome.errors.append(f"{PAGE_BY_ORGANISATION}: HTTP {res.status_code}")
-            return []
+            return
+        if _maintenance(res.text):
+            outcome.errors.append("Portal under maintenance")
+            return
         orgs = self._parse_org_list(res.text)
         if not orgs:
             if detect_captcha(res.text):
                 outcome.captcha_hit = True
                 outcome.notes.append("organisation list is CAPTCHA-gated; skipped politely")
-            return []
+            return
         orgs.sort(key=lambda o: o["count"], reverse=True)
         visit = orgs[: self.max_orgs]
-        rows: list[dict] = []
+        row_count = 0
         failures = 0
+        visited = 0
         for org in visit:
+            visited += 1
             try:
                 res = self._http.get(org["href"])
             except Exception as exc:  # noqa: BLE001 - one dropped connection must not lose the whole portal
+                outcome.degraded = True
                 failures += 1
                 outcome.notes.append(f"org {org['name'][:40]}: {type(exc).__name__}, skipped")
                 if failures >= 3:
@@ -300,6 +317,7 @@ class GePNICAdapter:
             failures = 0
             html = res.text
             if res.status_code != 200 or "stale session" in html.lower():
+                outcome.degraded = True
                 outcome.notes.append(f"org {org['name'][:40]}: HTTP {res.status_code}, walk stopped")
                 break
             org_rows = self._parse_listing(html, outcome)
@@ -309,15 +327,15 @@ class GePNICAdapter:
                 break
             for r in org_rows:
                 r["source_url"] = list_url
-            rows += org_rows
+            row_count += len(org_rows)
+            yield from org_rows  # resolve session-bound detail links before visiting the next organisation
         advertised = sum(o["count"] for o in orgs)
         outcome.notes.append(
-            f"org_walk: visited {len(visit)}/{len(orgs)} organisations, "
-            f"{len(rows)} of {advertised} advertised tenders"
+            f"org_walk: visited {visited}/{len(orgs)} organisations, "
+            f"{row_count} of {advertised} advertised tenders"
         )
-        if not rows:
+        if not row_count:
             outcome.degraded = True
-        return rows
 
     # -- parsing ----------------------------------------------------------------
 
@@ -464,12 +482,16 @@ class GePNICAdapter:
             return None
         tree = HTMLParser(html)
         applied = False
-        for tr in tree.css("table tr"):
-            cells = tr.css("td") or tr.css("th")
-            if len(cells) < 2:
+        for cell in tree.css("tr > td, tr > th"):
+            if cell.css_first("table") is not None:
                 continue
-            label = _cell_text(cells[0]).strip().rstrip(":").lower()
-            value = _cell_text(cells[1])
+            adjacent = cell.next
+            while adjacent is not None and adjacent.tag == "-text":
+                adjacent = adjacent.next
+            if adjacent is None or adjacent.tag not in ("td", "th"):
+                continue
+            label = _cell_text(cell).lower().strip(" :₹")
+            value = _cell_text(adjacent)
             if not label or not value:
                 continue
             paths = _LABEL_MAP.get(label)
@@ -489,7 +511,7 @@ class GePNICAdapter:
                     parsed_value = parse_plain_number(value) or parse_amount(value)
                 elif path.startswith(("dates.",)):
                     parsed_value = parse_datetime(value)
-                elif path == "work.period_of_work_days":
+                elif path in ("work.period_of_work_days", "work.bid_validity_days"):
                     num = re.search(r"\d+", value.replace(",", ""))
                     parsed_value = int(num.group()) if num else None
                 elif path == "identity.source_tender_id":

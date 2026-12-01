@@ -87,6 +87,8 @@ def build_tender(
         organization={"authority": authority, "department": department},
         geography={"state": STATE, "district": district},
         dates={"published_at": published, "bid_submission_start": start, "bid_submission_end": closing},
+        documents=[{"title": title, "source_url": official_url, "type": "notice"}]
+        if urlparse(official_url).path.lower().endswith(".pdf") else [],
         status=status_for(closing, now),
         provenance=ProvenanceInfo(
             official_source_url=official_url, source_listing_url=listing_url,

@@ -1,13 +1,9 @@
-import { useRef, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Link, useMatch } from "react-router-dom";
 import { useData } from "../App";
 import { useWorkspace } from "../lib/store";
+import { assetUrl, decodeBody } from "../lib/data";
 import { askTender, type AIAnswer } from "../lib/ai";
-
-function useTenderContext(): string | undefined {
-  const { id } = useParams();
-  return id;
-}
 
 const SUGGESTED: Record<string, string[]> = {
   overview: ["What is being procured?", "What are the important deadlines?", "Is there a pre-bid meeting?"],
@@ -27,15 +23,24 @@ export default function AiPanel({
   onClose: () => void;
   contextId?: string;
 }) {
-  const routeContext = useTenderContext();
+  const routeContext = useMatch("/tender/:id")?.params.id;
   const contextId = contextIdProp ?? routeContext;
   const ws = useWorkspace();
-  const { byId, docs } = useData();
+  const { byId } = useData();
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState<AIAnswer | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
+
+  const request = useRef<AbortController | null>(null);
+  useEffect(() => {
+    setAnswer(null);
+    setError(null);
+    setQuestion("");
+    setBusy(false);
+    return () => request.current?.abort();
+  }, [contextId, open, ws.prefs.aiMode]);
 
   if (!open) return null;
 
@@ -44,37 +49,43 @@ export default function AiPanel({
   const suggestions = SUGGESTED[contextId ?? "default"] ?? SUGGESTED.default;
 
   const ask = async (q: string) => {
-    if (!q.trim() || !ws.prefs.apiKey) return;
+    if (!q.trim() || !ws.prefs.apiKey || mode === "local" || !contextId || busy) return;
+    const controller = new AbortController();
+    request.current = controller;
     setBusy(true);
     setError(null);
     try {
-      // In the full app the tender's document chunks come from
-      // data/indexes/chunks/<id>.json.gz; here metadata + title provide context.
-      const doc = contextId ? byId.get(contextId) : undefined;
-      const tenderMeta: Record<string, unknown> = doc
-        ? {
-            title: doc.title,
-            authority: doc.authority,
-            state: doc.state,
-            value_inr: doc.value,
-            emd_inr: doc.emd,
-            closing_at: doc.closing_at,
-            category: doc.category,
-            official_url: doc.url,
-          }
-        : {};
-      void docs;
+      const doc = byId.get(contextId);
+      if (!doc) throw Error("This tender is unavailable.");
+      const tenderMeta: Record<string, unknown> = {
+        title: doc.title,
+        authority: doc.authority,
+        state: doc.state,
+        value_inr: doc.value,
+        emd_inr: doc.emd,
+        closing_at: doc.closing_at,
+        category: doc.category,
+        official_url: doc.url,
+      };
+      let chunks = [];
+      const res = await fetch(assetUrl(`data/index/chunks/${encodeURIComponent(doc.id)}.json.gz`), { signal: controller.signal });
+      if (res.ok && !res.headers.get("content-type")?.includes("text/html")) {
+        chunks = JSON.parse(await decodeBody(await res.arrayBuffer()));
+      } else if (!res.ok && res.status !== 404) {
+        throw Error("Tender evidence could not be loaded.");
+      }
       const result = await askTender(ws.prefs.apiKey, {
         question: q,
         tenderMeta,
-        chunks: [],
+        chunks,
+        signal: controller.signal,
         model: ws.prefs.model,
       });
-      setAnswer(result);
+      if (!controller.signal.aborted) setAnswer(result);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "AI request failed");
+      if (!controller.signal.aborted) setError(e instanceof Error ? e.message : "AI request failed");
     } finally {
-      setBusy(false);
+      if (!controller.signal.aborted) setBusy(false);
       listRef.current?.scrollTo({ top: 0 });
     }
   };
@@ -101,6 +112,8 @@ export default function AiPanel({
             change tracking.
           </p>
         </div>
+      ) : mode === "local" || !contextId ? (
+        <p className="p-4 text-sm">{mode === "local" ? <Link to="/settings">Enable public tender AI in privacy settings to ask a question.</Link> : "Open a tender to ask about its evidence."}</p>
       ) : (
         <>
           <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto p-4">

@@ -15,38 +15,18 @@ NIC eProcurement portals — with evidence-first AI assistance.
 **Live site:** <https://sdivyanshu90.github.io/opentender-india/> (GitHub Pages;
 rebuilt after every daily ingestion).
 
-## Coverage (as of 4 Oct 2026)
+## Coverage
 
-Hosted data comes from the seven GePNIC portals below, harvested through their
-open "Tenders by Organisation" pages. Active tenders each portal advertised on
-4 Oct 2026:
+On 1 December 2026 the public search index contained 183,762 unique Indian tender records from 55 sources. The latest hosted run reported 217 discoveries across 22 of 68 monitored sources. It recorded zero discoveries for GeM and CPPP ePublishing. Coverage and source availability change between runs. [Published search index](https://sdivyanshu90.github.io/opentender-india/data/index/search-docs.json.gz) · [Source health](https://sdivyanshu90.github.io/opentender-india/data/status-sources.json).
 
-| Portal | Advertised active tenders |
-|---|---|
-| CPPP ePublishing | 1,382 |
-| Rajasthan | 4,832 |
-| Kerala | 7,525 |
-| Madhya Pradesh | 5,320 |
-| Uttarakhand | 725 |
-| Jammu & Kashmir | 4,767 |
-| BEL | 100 |
-| **Total** | **24,651** |
-
-The daily run visits the 60 largest organisations per portal, which covers
-roughly 97% of those advertised tenders; the weekly reconcile walks every
-organisation. These are the portals' own counts, not a guarantee of what the
-site holds at any moment, and the site is not a complete view of Indian
-procurement. See [limitations](#known-limitations) and
-[docs/source-research.md](docs/source-research.md).
+See the [TenderKart comparison and verification report](docs/tenderkart-comparison.md) for measured coverage, commercial feature gaps, and instructions for the optional publishing, document search, alert and client services.
 
 ---
 
 ## What it does
 
 - **One search across official portals** — a single query over CPPP
-  ePublishing and NIC GePNIC state/PSU portals in the hosted dataset; a GeM
-  adapter exists but does not currently feed it (see
-  [limitations](#known-limitations) and [source coverage](docs/source-research.md)).
+  ePublishing, NIC GePNIC state and PSU portals, and public notice pages. Each source reports its latest ingestion outcome.
 - **Deterministic first, AI second** — dates, amounts (₹ lakh/crore), tender
   numbers, deduplication and change detection are parsed deterministically.
   AI is reserved for summarisation, eligibility extraction and risk analysis —
@@ -81,7 +61,7 @@ flowchart LR
   end
   CPPP --> FETCH
   ST --> FETCH
-  GEM -.local runs only.-> FETCH
+  GEM -.runner-dependent.-> FETCH
   OR[OpenRouter] -.project key, budgeted.-> AI
   OR2[OpenRouter] -.user's own key (BYOK).-> WEB
 ```
@@ -203,14 +183,7 @@ concurrency group so only one writes the store or pushes to `main` at a time.
 
 ## Known limitations
 
-- **GeM is not in the hosted data.** GeM coverage comes from the public BidPlus
-  listing (about 45,000 ongoing bids on 4 Oct 2026). Each run takes up to 50
-  pages (~500 bids) newest-first at ≥3.5 s per request, so older bids are not
-  backfilled; every record links to the public bid PDF. MSE/startup/Make-in-India
-  flags are not exposed publicly and are not captured. GeM refuses connections
-  from datacentre IPs, including GitHub-hosted runners: run this source from an
-  Indian network (e.g. a free self-hosted runner) — the adapter reports
-  "blocked from this network" instead of hanging.
+- **GeM coverage depends on the runner.** A live one-page fetch on 1 December 2026 returned 10 bids. The hosted run that day returned zero. The adapter normally reads up to 50 pages of ongoing bids per run. Set the Actions variable `OPENTENDER_INGEST_RUNNER` to an approved runner label if using a different network.
 - **GePNIC listings behind CAPTCHA are skipped, never bypassed.** On 4 Oct 2026
   "Latest Active Tenders" and "Tenders by Closing Date" were CAPTCHA-gated on all
   seven configured portals, hence the organisation walk.

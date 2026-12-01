@@ -4,7 +4,6 @@ import { useData } from "../App";
 import { filtersFromSearchParams, filtersToSearchParams, valueFilterActive, type Filters } from "../lib/filters";
 import { parseQuery, stateKey } from "../lib/nlq";
 import { mergeParsed, queryToParams, runQuery } from "../lib/query";
-import { uniqueValues } from "../lib/data";
 import { isRecentlyDiscovered, istDateKey } from "../lib/format";
 import { matchTender } from "../lib/match";
 import FilterBar from "./FilterBar";
@@ -28,13 +27,12 @@ export default function ResultsList({ mode = "all" }: { mode?: ResultsMode }) {
   const ws = useWorkspace();
   const [limit, setLimit] = useState(PAGE);
 
-  const sources = useMemo(() => new Set(uniqueValues(docs, "source")), [docs]);
 
   const filters = useMemo(() => {
     const f = filtersFromSearchParams(sp);
     // NLQ pre-interpretation (spec #14): structured filters win; keywords parsed
-    return mergeParsed(f, parseQuery(f.keywords ?? ""), sources) as Filters;
-  }, [sp, sources]);
+    return mergeParsed(f, parseQuery(f.keywords ?? "")) as Filters;
+  }, [sp]);
 
   // /new and /changed are real filters over the dataset, not just labels.
   const scoped = useMemo(() => {
@@ -80,7 +78,7 @@ export default function ResultsList({ mode = "all" }: { mode?: ResultsMode }) {
     <div className="space-y-4">
       <SearchBox
         value={filters.keywords}
-        onSubmit={(raw) => navigate(`?${queryToParams(raw, sp, sources).toString()}`)}
+        onSubmit={(raw) => navigate(`?${queryToParams(raw, sp).toString()}`)}
       />
       <FilterBar
         filters={filters}

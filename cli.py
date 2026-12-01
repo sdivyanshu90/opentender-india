@@ -47,10 +47,12 @@ def _store():
 
 def _health_tracker():
     from scrapers.core.health import SourceHealthTracker
+    from scrapers.core.registry import load_configs
 
     # status/sources.json is committed (only rewritten on real changes); the public copy
     # for the site is always fresh and travels via the site-data artifact.
-    return SourceHealthTracker(STATUS_DIR / "sources.json", public_file=DATA_DIR / "public" / "status-sources.json")
+    return SourceHealthTracker(STATUS_DIR / "sources.json", public_file=DATA_DIR / "public" / "status-sources.json",
+                               configs=load_configs())
 
 
 # --------------------------------------------------------------------------- sources
@@ -81,16 +83,22 @@ def health(source: str | None = typer.Argument(None)) -> None:
     from scrapers.core.registry import build_adapter, load_configs
 
     tracker = _health_tracker()
-    failures = 0
+    failures = attempted = 0
     for cfg in load_configs():
         if source and cfg.id != source:
             continue
         adapter = build_adapter(cfg)
         if adapter is None:
-            typer.secho(f"{cfg.id}: POLICY_RESTRICTED (skipped)", fg=typer.colors.YELLOW)
+            typer.secho(f"{cfg.id}: skipped ({cfg.declared_status if cfg.enabled else 'DISABLED'})", fg=typer.colors.YELLOW)
             continue
-        result = adapter.healthcheck()
-        adapter.close()
+        attempted += 1
+        try:
+            result = adapter.healthcheck()
+        except Exception as exc:
+            result = {"ok": False, "error": f"{type(exc).__name__}: {exc}", "latency_ms": None,
+                      "checked_at": datetime.now().astimezone().isoformat()}
+        finally:
+            adapter.close()
         color = typer.colors.GREEN if result["ok"] else typer.colors.RED
         if not result["ok"]:
             failures += 1
@@ -101,6 +109,9 @@ def health(source: str | None = typer.Argument(None)) -> None:
             + (f" - {result['error']}" if result.get("error") else ""),
             fg=color,
         )
+    if not attempted:
+        typer.echo("No enabled source matched the request.")
+        raise typer.Exit(2)
     tracker.write()
     raise typer.Exit(1 if failures else 0)
 
@@ -133,7 +144,7 @@ def _fetch_group(group, results) -> None:
 def fetch(
     source: str | None = typer.Argument(None, help="source id, or omit with --all"),
     all_sources: bool = typer.Option(False, "--all"),
-    limit: int = typer.Option(None, help="max tenders per source (testing)"),
+    limit: int | None = typer.Option(None, min=1, help="max tenders persisted per source (testing)"),
     workers: int = typer.Option(8, min=1, help="sources fetched concurrently (one host is never fetched concurrently)"),
 ) -> None:
     """Fetch new/updated tenders. Each source fails independently."""
@@ -157,10 +168,13 @@ def fetch(
             continue
         adapter = build_adapter(cfg)
         if adapter is None:
-            typer.secho(f"{cfg.id}: skipped (POLICY_RESTRICTED)", fg=typer.colors.YELLOW)
+            typer.secho(f"{cfg.id}: skipped ({cfg.declared_status if cfg.enabled else 'DISABLED'})", fg=typer.colors.YELLOW)
             continue
         order.append(cfg.id)
-        groups.setdefault(urlparse(cfg.base_url).netloc or cfg.id, []).append((cfg, adapter))
+        groups.setdefault(urlparse(cfg.base_url).hostname or cfg.id, []).append((cfg, adapter))
+    if not order:
+        typer.echo("No enabled source matched the request.")
+        raise typer.Exit(2)
     results: queue.Queue = queue.Queue()
     pool = ThreadPoolExecutor(max_workers=max(1, min(workers, len(groups) or 1)), thread_name_prefix="fetch")
     for group in groups.values():
@@ -170,22 +184,25 @@ def fetch(
         typer.echo(f"[{cfg.id}] fetched")
         discovered = new = changed = 0
         ok = True
+        issue = None
         captcha_hit = False
         try:
             if error is not None:
                 raise error
             if limit:
                 outcome.tenders = outcome.tenders[:limit]
-            discovered = len(outcome.tenders)
             for tender in outcome.tenders:
                 merged, changes, is_new = store.upsert(tender)
+                discovered += 1
                 if is_new:
                     new += 1
                 elif changes:
                     changed += 1
             for err in outcome.errors:
                 typer.secho(f"  error: {err}", fg=typer.colors.RED)
-            ok = not outcome.errors and not outcome.degraded
+            ok = outcome.ok
+            if not ok:
+                issue = next(iter(outcome.errors or outcome.notes), "Source returned incomplete data")
             for note in outcome.notes:
                 typer.echo(f"  note: {note}")
             captcha_hit = outcome.captcha_hit
@@ -193,22 +210,26 @@ def fetch(
                 typer.secho("  CAPTCHA encountered - stopped politely", fg=typer.colors.YELLOW)
         except Exception as exc:  # noqa: BLE001 - failure isolation per source
             ok = False
+            issue = f"{type(exc).__name__}: {exc}"
             typer.secho(f"  FATAL: {type(exc).__name__}: {exc}", fg=typer.colors.RED)
+        network_failure = bool(re.search(r"\b(?:HTTP [45]\d\d|ConnectError|ConnectTimeout|ReadTimeout|NetworkError|RemoteProtocolError|certificate verify failed)\b", issue or "", re.I))
         degraded = tracker.record(
             cfg.id,
             ok=ok,
+            issue=issue,
             discovered=discovered,
             new_tenders=new,
             changed_tenders=changed,
-            parser_errors=0 if ok else 1,
-            captcha_hit=captcha_hit and discovered == 0,
+            http_errors=int(network_failure),
+            parser_errors=int(not ok and not network_failure and not captcha_hit),
+            captcha_hit=captcha_hit,
             latency_ms=latency_ms,
-            parser_version=f"{adapter.family}-1.0.0",
+            parser_version=outcome.tenders[0].provenance.parser_version if outcome and outcome.tenders else None,
         )
         if degraded:
             typer.secho("  ⚠ anomaly detected → DEGRADED", fg=typer.colors.YELLOW)
         typer.echo(f"[{cfg.id}] discovered={discovered} new={new} changed={changed}")
-        summary[cfg.id] = f"| {cfg.id} | {'✅' if ok else '⚠️'} | {discovered} | {new} | {changed} |"
+        summary[cfg.id] = f"| {cfg.id} | {'✅' if ok and not degraded else '⚠️'} | {discovered} | {new} | {changed} |"
         totals["fetched"] += discovered
         totals["new"] += new
         totals["changed"] += changed
@@ -222,7 +243,7 @@ def fetch(
          "", f"**Total:** {totals['fetched']} fetched, {totals['new']} new, {totals['changed']} changed"]
     )
     exit_code = 0
-    if summary and totals["fetched"] == 0:
+    if totals["fetched"] == 0:
         # every source failing at once is an outage or a parser break, never a quiet success
         typer.secho("no tenders fetched from any source", fg=typer.colors.RED)
         exit_code = 3
@@ -245,20 +266,23 @@ def validate() -> None:
     """Validate every stored tender against the canonical JSON schema."""
     import jsonschema
 
-    schema = json.loads((ROOT / "packages/schema/canonical_tender.schema.json").read_text("utf-8"))
+    schema = json.loads((Path(__file__).resolve().parent / "packages/schema/canonical_tender.schema.json").read_text("utf-8"))
     # compile once: jsonschema.validate() re-checks the schema on every call,
     # which made this step take most of an hour at ~60k tenders
     validator_cls = jsonschema.validators.validator_for(schema)
     validator_cls.check_schema(schema)
-    validator = validator_cls(schema)
+    validator = validator_cls(schema, format_checker=validator_cls.FORMAT_CHECKER)
     store = _store()
     bad = total = 0
     for cid in list(store._state):
         path = store._tender_path(cid)
-        if not path.exists():
-            continue
-        record = json.loads(gzip.decompress(path.read_bytes()))
         total += 1
+        try:
+            record = json.loads(gzip.decompress(path.read_bytes()))
+        except (OSError, EOFError, ValueError) as exc:
+            bad += 1
+            typer.secho(f"INVALID {cid}: {exc}", fg=typer.colors.RED)
+            continue
         error = jsonschema.exceptions.best_match(validator.iter_errors(record))
         if error is not None:
             bad += 1
@@ -287,11 +311,21 @@ def dedupe() -> None:
 
 
 @app.command()
-def parse(file: Path = typer.Argument(..., exists=True)) -> None:  # noqa: B008
+def parse(file: Path = typer.Argument(..., exists=True), tender_id: str | None = None) -> None:  # noqa: B008
     """Parse a downloaded document (PDF/XLSX) to extracted text preview."""
-    from scrapers.core.parsers.documents import extract_text
+    from scrapers.core.parsers.documents import extract_text, save_extracted_pages
 
     result = extract_text(file)
+    if tender_id is not None:
+        if not re.fullmatch("[a-f0-9]{24}", tender_id) or _store().existing(tender_id) is None:
+            raise typer.BadParameter("Choose a canonical ID from the tender store")
+        readable = [p for p in result.get("pages") or [] if p["text"].strip()]
+        if not readable:
+            raise typer.BadParameter("Choose a document with readable pages or worksheets")
+        path = DATA_DIR / "extracted-text" / f"{tender_id}.json.gz"
+        pages = json.loads(gzip.decompress(path.read_bytes())) if path.exists() else []
+        retained = [p for p in pages if p.get("doc") != file.name]
+        save_extracted_pages(DATA_DIR, tender_id, retained + [dict(p, doc=file.name) for p in readable])
     typer.echo(json.dumps(result, ensure_ascii=False, indent=1)[:4000])
 
 
@@ -457,6 +491,79 @@ def _evidence_chunks(canonical_id: str):
 # --------------------------------------------------------------------------- index & feeds
 
 
+@app.command("collect-evidence")
+def collect_documents(limit: int = typer.Option(10, min=1)) -> None:
+    """Collect linked public GeM PDFs and prepare page-cited evidence."""
+    from scrapers.core.evidence import collect_evidence
+
+    store = _store()
+    attempted, collected = collect_evidence(store, limit)
+    chunks = _build_chunk_indexes(store)
+    typer.echo(f"Collected {collected}/{attempted} documents, indexed {chunks} chunks")
+
+
+@app.command("email-alerts")
+def email_alerts(subscriptions: Path = typer.Argument(..., exists=True), send: bool = False) -> None:  # noqa: B008
+    """Preview opted-in email digests, or deliver with --send and operator-configured SMTP."""
+    from opentender_services.alerts import dispatch
+
+    messages, count = dispatch(DATA_DIR, subscriptions, send=send)
+    typer.echo(f"{'Delivered' if send else 'Preview'}: {messages} digests, {count} matches")
+
+
+@app.command("serve-api")
+def serve_api(host: str = "127.0.0.1", port: int = 8000) -> None:
+    """Serve the client API, private-sector notices and API documentation (services extra)."""
+    import uvicorn
+    from opentender_services.api import application
+
+    uvicorn.run(application(DATA_DIR), host=host, port=port)
+
+
+@app.command("publisher-key")
+def publisher_key(name: str = typer.Argument(...)) -> None:
+    """Issue a private-sector publisher a bearer key for its organisation (services extra)."""
+    from opentender_services.api import issue_key
+
+    if not name.strip():
+        raise typer.BadParameter("Provide an organisation name")
+    typer.echo(issue_key(DATA_DIR, name.strip()))
+
+
+@app.command("revoke-publisher-keys")
+def revoke_publisher_keys(name: str = typer.Argument(...)) -> None:
+    """Revoke every publishing key previously issued for this organisation."""
+    from opentender_services.api import revoke_keys
+
+    typer.echo(f"Revoked {revoke_keys(DATA_DIR, name.strip())} keys")
+
+
+@app.command("serve-mcp")
+def serve_mcp() -> None:
+    """Start a read-only MCP server on stdio for this local index (services extra)."""
+    from opentender_services.mcp_server import serve
+
+    serve(DATA_DIR)
+
+
+@app.command("india-awards")
+def india_awards(pages: int = typer.Option(3, min=1, max=20)) -> None:
+    """Refresh and backfill World Bank-financed contracts awarded in India."""
+    from scrapers.adapters.world_bank import write_indian_awards
+
+    count = write_indian_awards(DATA_DIR / "public" / "india-awards.json", pages=pages)
+    typer.echo(f"Indexed {count} World Bank contract awards in India")
+
+
+@app.command("global-notices")
+def global_notices(pages: int = typer.Option(5, min=1, max=20)) -> None:
+    """Refresh the separate World Bank notices and awards dataset."""
+    from scrapers.adapters.world_bank import write_notices
+
+    count = write_notices(DATA_DIR / "public" / "world-bank.json", pages=pages)
+    typer.echo(f"Published {count} World Bank notices")
+
+
 @app.command("build-index")
 def build_index(
     retention_days: int = typer.Option(30, help="Drop tenders that closed more than N days ago from the frontend index."),
@@ -465,12 +572,18 @@ def build_index(
 ) -> None:
     """Generate frontend datasets + evidence chunk indexes + feeds."""
     store = _store()
-    manifest = store.export_hot_shards(DATA_DIR / "index")
     count, previous = _write_search_docs(store, retention_days=retention_days, max_drop=max_drop, force=force)
+    manifest = store.export_hot_shards(DATA_DIR / "index")
     _job_summary(["## Index", "", f"{count} tenders published (previous: {previous if previous is not None else 'n/a'})"])
     n_chunks = _build_chunk_indexes(store)
     _write_digest(store)
-    typer.echo(f"index built: {manifest['total_tenders']} tenders, {n_chunks} evidence chunks")
+    typer.echo(f"index built: {count} searchable tenders, {manifest['total_tenders']} in store, {n_chunks} evidence chunks")
+
+
+def _portal_timestamp(value: datetime | None) -> str | None:
+    if value is None:
+        return None
+    return value.isoformat(timespec="auto" if value.second or value.microsecond else "minutes")
 
 
 def _write_search_docs(store, *, retention_days: int, max_drop: float, force: bool) -> tuple[int, int | None]:
@@ -512,10 +625,10 @@ def _write_search_docs(store, *, retention_days: int, max_drop: float, force: bo
             "value": rec.financial.estimated_value,
             "emd": rec.financial.emd_amount,
             "fee": rec.financial.tender_fee,
-            "published_at": rec.dates.published_at.isoformat(timespec="minutes") if rec.dates.published_at else None,
-            "closing_at": rec.dates.bid_submission_end.isoformat(timespec="minutes") if rec.dates.bid_submission_end else None,
-            "pre_bid_meeting_at": rec.dates.pre_bid_meeting_at.isoformat(timespec="minutes") if rec.dates.pre_bid_meeting_at else None,
-            "opening_at": rec.dates.bid_opening_at.isoformat(timespec="minutes") if rec.dates.bid_opening_at else None,
+            "published_at": _portal_timestamp(rec.dates.published_at),
+            "closing_at": _portal_timestamp(closing),
+            "pre_bid_meeting_at": _portal_timestamp(rec.dates.pre_bid_meeting_at),
+            "opening_at": _portal_timestamp(rec.dates.bid_opening_at),
             "status": status,
             "source": rec.identity.source,
             "portal": rec.identity.source_portal,
@@ -525,10 +638,11 @@ def _write_search_docs(store, *, retention_days: int, max_drop: float, force: bo
             "tender_number": rec.identity.tender_number
             or (None if rec.identity.source_tender_id.startswith(("hash:", "bid:")) else rec.identity.source_tender_id),
             "url": rec.provenance.official_source_url,
-            "first_seen_at": rec.provenance.first_seen_at.isoformat(timespec="minutes"),
+            "first_seen_at": rec.provenance.first_seen_at.isoformat(),
             "last_seen_at": store.last_seen_at(cid) or rec.provenance.last_seen_at.isoformat(),
             "documents": [d.model_dump(mode="json") for d in rec.documents],
             "corrigenda_count": len(rec.corrigenda),
+            "changes": store._state[cid].get("changes", []),
             "award": rec.award.model_dump(mode="json") if rec.award else None,
             "ai": {
                 "summary": ai_summary,
@@ -536,6 +650,8 @@ def _write_search_docs(store, *, retention_days: int, max_drop: float, force: bo
                 "risk": risk,
             },
         }
+        if rec.geography.district:
+            doc["district"] = rec.geography.district
         if not rec.geography.state:
             # central/PSU/GeM sources carry no state: infer it deterministically (never overrides an adapter)
             tag = infer_geography(rec)
@@ -554,13 +670,25 @@ def _write_search_docs(store, *, retention_days: int, max_drop: float, force: bo
         )
         raise typer.Exit(4)
     _write_detail_shards(docs, DATA_DIR / "details")
-    slim = [{k: v for k, v in d.items() if k not in DETAIL_FIELDS} for d in docs]
+    slim = []
+    for d in docs:
+        item = {k: v for k, v in d.items() if k not in DETAIL_FIELDS}
+        # The list displays discovery times to the minute. Atom uses the full instant.
+        if not item["city"]:
+            del item["city"]
+        item["first_seen_at"] = datetime.fromisoformat(d["first_seen_at"]).isoformat(timespec="minutes")
+        slim.append(item)
     blob = gzip.compress(json.dumps(slim, ensure_ascii=False).encode("utf-8"), mtime=0)
     (out_dir / "search-docs.json.gz").write_bytes(blob)
-    (out_dir / "search-docs.meta.json").write_text(
-        json.dumps({"count": len(docs), "sha256": hashlib.sha256(blob).hexdigest()}, indent=1),
-        "utf-8",
-    )
+    metadata = {"count": len(docs), "sha256": hashlib.sha256(blob).hexdigest()}
+    (out_dir / "search-docs.meta.json").write_text(json.dumps(metadata, indent=1), "utf-8")
+    manifest = {
+        "generated_at": now.isoformat(), "total_tenders": len(docs), "stored_tenders": len(store._state),
+        "sources_in_index": len({row["source"] for row in docs}),
+        "tenders_with_estimates": sum(row["value"] is not None for row in docs),
+        "file": "search-docs.json.gz", "sha256": metadata["sha256"],
+    }
+    (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=1), "utf-8")
     _write_feeds(docs, DATA_DIR / "feeds")
     return len(docs), previous
 
@@ -568,7 +696,7 @@ def _write_search_docs(store, *, retention_days: int, max_drop: float, force: bo
 # Fields only the tender page needs. They ship in 256 small shards keyed by the
 # first two hex chars of the id, so the list every visitor downloads stays slim
 # at ~60k tenders (spec 37: no gigantic homepage dataset).
-DETAIL_FIELDS = ("documents", "ai", "award", "portal", "fee", "pre_bid_meeting_at", "city", "opening_at", "last_seen_at")
+DETAIL_FIELDS = ("changes", "documents", "ai", "award", "portal", "fee", "pre_bid_meeting_at", "opening_at", "last_seen_at")
 
 
 def _write_detail_shards(docs: list[dict], out_dir: Path) -> None:

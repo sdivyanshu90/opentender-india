@@ -111,6 +111,37 @@ def test_feed_rejects_non_http_links_and_caps_entries(env):
     assert len(_parse(env / "data/feeds2/all.xml").getroot().findall(f"{ATOM}entry")) == 200
 
 
+def test_build_preserves_portal_times_and_feed_precision(env):
+    earlier = _tender(2, closing_days=5)
+    later = _tender(1, closing_days=5)
+    minute = later.provenance.scraped_at.replace(second=0, microsecond=0)
+    for tender, seconds in [(earlier, 1), (later, 59)]:
+        observed = minute + timedelta(seconds=seconds, microseconds=123456)
+        tender.provenance.scraped_at = tender.provenance.last_seen_at = observed
+    deadline = later.dates.bid_submission_end.replace(second=45, microsecond=123456)
+    later.dates.bid_submission_end = deadline
+    later.dates.published_at = minute
+    later.dates.pre_bid_meeting_at = deadline - timedelta(days=1)
+    later.dates.bid_opening_at = deadline + timedelta(days=1)
+    _fill(env, [earlier, later])
+
+    docs = _docs_after_build(env)
+    doc = next(d for d in docs if d["id"] == later.canonical_id)
+    assert datetime.fromisoformat(doc["closing_at"]) == deadline
+    assert doc["published_at"] == doc["first_seen_at"] == minute.isoformat(timespec="minutes")
+    shard_path = env / f"data/details/{later.canonical_id[:2]}.json.gz"
+    detail = json.loads(gzip.decompress(shard_path.read_bytes()))[later.canonical_id]
+    assert datetime.fromisoformat(detail["pre_bid_meeting_at"]) == later.dates.pre_bid_meeting_at
+    assert datetime.fromisoformat(detail["opening_at"]) == later.dates.bid_opening_at
+
+    feed = _parse(env / "data/feeds/all.xml").getroot()
+    assert feed.findtext(f"{ATOM}updated") == later.provenance.scraped_at.isoformat()
+    entries = feed.findall(f"{ATOM}entry")
+    assert [e.findtext(f"{ATOM}published") for e in entries] == [
+        tender.provenance.scraped_at.isoformat() for tender in (later, earlier)
+    ]
+
+
 def _docs_after_build(env):
     assert runner.invoke(cli.app, ["build-index"]).exit_code == 0
     return _docs(env)
@@ -253,3 +284,19 @@ def test_fetch_exit_3_when_nothing_fetched(env, monkeypatch):
     monkeypatch.setattr(registry, "load_configs", lambda *a, **k: [cfg])
     monkeypatch.setattr(registry, "build_adapter", lambda c, **k: ad)
     assert runner.invoke(cli.app, ["fetch", "--all"]).exit_code == 3
+
+
+def test_manifest_counts_searchable_rows_and_validation_catches_missing_records(env):
+    store = TenderStore(env / "data")
+    current = _tender(119, closing_days=2)
+    old = _tender(120, closing_days=-90)
+    for tender in (current, old):
+        store.upsert(tender)
+    store.commit_state()
+    assert runner.invoke(cli.app, ["build-index"]).exit_code == 0
+    manifest = json.loads((env / "data/indexes/manifest.json").read_text())
+    assert manifest["total_tenders"] == 1 and manifest["stored_tenders"] == 2
+    assert runner.invoke(cli.app, ["validate"]).exit_code == 0
+    store._tender_path(old.canonical_id).unlink()
+    result = runner.invoke(cli.app, ["validate"])
+    assert result.exit_code == 1 and old.canonical_id in result.output

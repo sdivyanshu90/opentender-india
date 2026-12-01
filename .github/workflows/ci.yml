@@ -14,7 +14,7 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-      - run: pip install -e ".[dev]" --quiet
+      - run: pip install -e ".[dev,services]" --quiet
       - name: Lint
         run: ruff check scrapers packages cli.py tests
       - name: Parser fixture tests + AI schema tests
@@ -35,6 +35,8 @@ jobs:
       - run: npm ci || npm install
       - name: Seed dev fixtures (labelled synthetic data)
         run: npm run seed
+      - name: Web unit tests
+        run: npm test
       - name: Typecheck
         run: npm run typecheck
       - name: Build

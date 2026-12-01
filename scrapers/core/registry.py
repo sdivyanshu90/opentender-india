@@ -79,6 +79,8 @@ def build_adapter(cfg: SourceConfig, *, allow_policy_restricted: bool | None = N
     from scrapers.adapters.gepnic import GePNICAdapter
     from scrapers.adapters.ireps_works import IrepsWorksAdapter
 
+    if not cfg.enabled:
+        return None
     restricted_ok = (
         os.environ.get("OPEN_TENDER_ALLOW_POLICY_RESTRICTED") == "1"
         if allow_policy_restricted is None

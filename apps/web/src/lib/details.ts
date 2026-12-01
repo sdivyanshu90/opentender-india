@@ -8,7 +8,7 @@ import type { TenderDoc } from "./types";
  */
 export type TenderDetails = Pick<
   TenderDoc,
-  "documents" | "ai" | "award" | "portal" | "fee" | "pre_bid_meeting_at" | "city" | "opening_at" | "last_seen_at"
+  "changes" | "documents" | "ai" | "award" | "portal" | "fee" | "pre_bid_meeting_at" | "city" | "opening_at" | "last_seen_at"
 >;
 
 export function shardKey(id: string): string {

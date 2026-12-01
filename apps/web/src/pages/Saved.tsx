@@ -6,6 +6,10 @@ import { formatINRCompact, formatDate } from "../lib/format";
 import { EmptyState } from "../components/Badges";
 import { buildCsv, downloadBlob } from "../lib/export";
 import { copyText, discoverUrl } from "../lib/share";
+import { filtersFromSearchParams } from "../lib/filters";
+import { parseQuery } from "../lib/nlq";
+import { mergeParsed, runQuery } from "../lib/query";
+import type { SavedSearch } from "../lib/store";
 import RestoreBackup from "../components/RestoreBackup";
 
 const STATUSES = ["new", "reviewing", "interested", "bid", "skip", "submitted"] as const;
@@ -136,6 +140,7 @@ export default function Saved() {
       {ws.savedSearches.length > 0 && (
         <>
           <h2 className="mt-8 mb-2 text-sm font-semibold uppercase tracking-wide text-ink-500">Saved searches</h2>
+          <SearchAlerts searches={ws.savedSearches} />
           <ul className="card divide-y divide-ink-100">
             {ws.savedSearches.map((s) => (
               <li key={s.id} className="flex items-center justify-between px-4 py-2.5">
@@ -173,4 +178,29 @@ export default function Saved() {
       )}
     </div>
   );
+}
+
+function SearchAlerts({ searches }: { searches: SavedSearch[] }) {
+  const { docs, index, byId, generatedAt } = useData();
+  const [expanded, setExpanded] = useState(false);
+  const groups = useMemo(() => {
+    if (!expanded || !index || !generatedAt) return [];
+    return searches.map(s => {
+      const filters = filtersFromSearchParams(new URLSearchParams(s.query));
+      const matches = runQuery(docs, mergeParsed(filters, parseQuery(filters.keywords)), { index, byId }).docs;
+      const since = s.reviewedAt ?? s.createdAt;
+      return { search: s, matches: matches.filter(d => Date.parse(d.first_seen_at) > since) };
+    });
+  }, [expanded, docs, index, byId, searches, generatedAt]);
+  return <div className="mb-3">
+    <button className="btn" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>New matches for saved searches</button>
+    {expanded && (!index || !generatedAt ? <p role="status" className="text-sm">Search alerts need a loaded index.</p> :
+      <ul className="card mt-2 divide-y">{groups.map(({ search, matches }) => <li key={search.id} className="p-3 text-sm">
+        <p className="font-semibold">{search.name} · {matches.length} new matches</p>
+        {matches.slice(0, 10).map(d => <Link className="block text-accent-700" key={d.id} to={`/tender/${d.id}`}>{d.title ?? d.id}</Link>)}
+        {matches.length > 0 && <button className="btn mt-2" onClick={() => updateWorkspace(cur => ({ ...cur,
+          savedSearches: cur.savedSearches.map(s => s.id === search.id ? { ...s, reviewedAt: Math.max(s.reviewedAt ?? s.createdAt, Date.parse(generatedAt)) } : s),
+        }))}>Mark reviewed</button>}
+      </li>)}</ul>)}
+  </div>;
 }
