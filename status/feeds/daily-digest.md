@@ -1,12 +1,16 @@
 # OpenTender India — Daily Digest
 
-_Generated 03 Dec 2026 20:54 IST from verified portal data._
+_Generated 04 Dec 2026 10:35 IST from verified portal data._
 
-## New Today (0)
+## New Today (5)
 
-- none
+- [Public tender notice for labor contract services at the Agricultural Clinic & Fruit Nursery, Krishnanagar, Tahsil-Chamorshi, District-Gadchiroli is provided below. This notice is for contract-based labor work for the period from 03/12/2026 to 28/2/20](https://cdn.s3waas.gov.in/s35e388103a391daabe3de1d76a6739ccd/uploads/2026/11/17956066265179.pdf) — District Administration, Gadchiroli — value not disclosed — closes 02 Dec 00:00
+- [SRM NOTICE-59](https://www.mahagenco.in/tenderpdf/SRM%20NOTICE%2059_20261203124324776.pdf) — Maharashtra State Power Generation Co. Ltd (MahaGenco) — value not disclosed — closes —
+- [Corrigendum-I for Tender No. MREL/2026-27/300 MW land/T06 - Selection of Agency for Lease of 1200 acres of land, Obtaining Grid Connectivity and Line ROW clearance for development of 300 MW Solar Project in Maharashtra.](https://www.mahagenco.in/tenderpdf/corrigendum%20I%20300MW%20land%20tender%2030112026_20261203165328160.pdf) — Maharashtra State Power Generation Co. Ltd (MahaGenco) — value not disclosed — closes —
+- [E-tender notice No. 43 & 44 (2026-27)](https://www.mahagenco.in/tenderpdf/TENDER%20NOTICE%20NO%2043%20%26%2044_20261203181711993.pdf) — Maharashtra State Power Generation Co. Ltd (MahaGenco) — value not disclosed — closes —
+- [Extension - Tender Rfx No. 3000067269 for work of Supply, Erection, Installation & Commissioning of Solar Street Lights at 14 villages within the leasehold area of Gare Palma-II Coal Mine, Tah-Tamnar, Distt- Raigarh, Chhattisgarh.](https://www.mahagenco.in/tenderpdf/NIT_extended%20timeline_Rfx%20No.%203000067269_20261203124744366.pdf) — Maharashtra State Power Generation Co. Ltd (MahaGenco) — value not disclosed — closes —
 
-## Closing Soon (7 days) (14603)
+## Closing Soon (7 days) (12961)
 
 - [Tender/2026/NP/ICH/1698](https://mptenders.gov.in/nicgep/app) — Directorate Urban Administration and Development › Join Director-Bhopal Division - UAD › Sehore-Nagar Parishad Ichhawar - UAD — value not disclosed — closes 04 Dec 17:30
 - [06/26-27](https://tntenders.gov.in/nicgep/app) — TNEB Limited › TANGEDCO › CE-Distribution-Madurai - TANGEDCO › SE-Ramnad - TANGEDCO — value not disclosed — closes 07 Dec 14:00
