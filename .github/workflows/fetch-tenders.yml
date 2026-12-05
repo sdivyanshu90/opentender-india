@@ -38,9 +38,9 @@ jobs:
     env:
       MAX_AI_REQUESTS_PER_DAY: ${{ vars.MAX_AI_REQUESTS_PER_DAY || '40' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
@@ -49,7 +49,7 @@ jobs:
         run: pip install -e ".[dev]" --quiet
 
       - name: Restore tender store + AI cache
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: |
             data/hot
@@ -117,7 +117,7 @@ jobs:
 
       - name: Save tender store
         if: ${{ !cancelled() }}
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: |
             data/hot
@@ -127,7 +127,7 @@ jobs:
           key: tender-store-${{ github.run_id }}
 
       - name: Hand datasets to deploy
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: site-data
           retention-days: 14
