@@ -1,18 +1,14 @@
 # OpenTender India — Daily Digest
 
-_Generated 04 Dec 2026 10:35 IST from verified portal data._
+_Generated 05 Dec 2026 02:52 IST from verified portal data._
 
-## New Today (5)
+## New Today (2)
 
-- [Public tender notice for labor contract services at the Agricultural Clinic & Fruit Nursery, Krishnanagar, Tahsil-Chamorshi, District-Gadchiroli is provided below. This notice is for contract-based labor work for the period from 03/12/2026 to 28/2/20](https://cdn.s3waas.gov.in/s35e388103a391daabe3de1d76a6739ccd/uploads/2026/11/17956066265179.pdf) — District Administration, Gadchiroli — value not disclosed — closes 02 Dec 00:00
-- [SRM NOTICE-59](https://www.mahagenco.in/tenderpdf/SRM%20NOTICE%2059_20261203124324776.pdf) — Maharashtra State Power Generation Co. Ltd (MahaGenco) — value not disclosed — closes —
-- [Corrigendum-I for Tender No. MREL/2026-27/300 MW land/T06 - Selection of Agency for Lease of 1200 acres of land, Obtaining Grid Connectivity and Line ROW clearance for development of 300 MW Solar Project in Maharashtra.](https://www.mahagenco.in/tenderpdf/corrigendum%20I%20300MW%20land%20tender%2030112026_20261203165328160.pdf) — Maharashtra State Power Generation Co. Ltd (MahaGenco) — value not disclosed — closes —
-- [E-tender notice No. 43 & 44 (2026-27)](https://www.mahagenco.in/tenderpdf/TENDER%20NOTICE%20NO%2043%20%26%2044_20261203181711993.pdf) — Maharashtra State Power Generation Co. Ltd (MahaGenco) — value not disclosed — closes —
-- [Extension - Tender Rfx No. 3000067269 for work of Supply, Erection, Installation & Commissioning of Solar Street Lights at 14 villages within the leasehold area of Gare Palma-II Coal Mine, Tah-Tamnar, Distt- Raigarh, Chhattisgarh.](https://www.mahagenco.in/tenderpdf/NIT_extended%20timeline_Rfx%20No.%203000067269_20261203124744366.pdf) — Maharashtra State Power Generation Co. Ltd (MahaGenco) — value not disclosed — closes —
+- [Regarding the submission of a rate charts of fire safety equipment from the perspective of fire safety, in accordance with Part 4 of the National Building Code 2016.](https://cdn.s3waas.gov.in/s353c3bce66e43be4f209556518c2fcb54/uploads/2026/12/17963847361186.pdf) — District Administration, Beed — value not disclosed — closes 18 Dec 00:00
+- [Corrigendum to the tender for hiring private tankers to supply drinking water to villages in rural areas.](https://cdn.s3waas.gov.in/s3013d407166ec4fa56eb1e1f8cbe183b9/uploads/2026/12/17963907885719.pdf) — District Administration, Jalgaon — value not disclosed — closes 31 Dec 00:00
 
-## Closing Soon (7 days) (12961)
+## Closing Soon (7 days) (12131)
 
-- [Tender/2026/NP/ICH/1698](https://mptenders.gov.in/nicgep/app) — Directorate Urban Administration and Development › Join Director-Bhopal Division - UAD › Sehore-Nagar Parishad Ichhawar - UAD — value not disclosed — closes 04 Dec 17:30
 - [06/26-27](https://tntenders.gov.in/nicgep/app) — TNEB Limited › TANGEDCO › CE-Distribution-Madurai - TANGEDCO › SE-Ramnad - TANGEDCO — value not disclosed — closes 07 Dec 14:00
 - [Special repair of Gonda uttraula road to sonbarsa bazar to sohsa link road](https://etender.up.nic.in/nicgep/app) — Chief Engineer Devipatan (Gonda) Zone PWD Gonda › SE Gonda Circle PWD Gonda — value not disclosed — closes 05 Dec 12:00
 - [Construction of Anganwadi Building at Gandhi Nagar Center Code 33606160308 in Arani Municipality](https://tntenders.gov.in/nicgep/app) — MAWS › Arani Municipality — value not disclosed — closes 09 Dec 15:00
@@ -27,3 +23,4 @@ _Generated 04 Dec 2026 10:35 IST from verified portal data._
 - [ESTABLISHMENT ,INSTALLATION AND OPERATING OF ELECTRIC WEIGH BRIDGE 10 MT OF BUILD OPERATE (BOT) SCHEME AT MANDI YARD NAGOD DISTT SATNA 2nd CALL](https://mptenders.gov.in/nicgep/app) — MP State Agricultural Marketing Board › Tech. Div. MPSAMB Rewa — value not disclosed — closes 09 Dec 17:00
 - [Paver Block](https://mptenders.gov.in/nicgep/app) — MP Forest Department › MP Forest - Betul Circle › Division West Betul — value not disclosed — closes 10 Dec 18:00
 - [CMIUDM 2026 27 Providing of Park in Thottiyankadu S F No 240 1A 2A 249 Ward No 15 in Karumathampatti Municipality](https://tntenders.gov.in/nicgep/app) — MAWS › Karumathampatti Municipality — value not disclosed — closes 07 Dec 15:00
+- [REPLACEMENT OF DEFECTIVE UG CABLE FEEDER PILLAR BOX IN AJEYA STADIUM AT HVF ESTATE](https://etenders.gov.in/eprocure/app) — Armoured Vehicles Nigam Limited › Heavy Vehicles Factory - Avadi — value not disclosed — closes 08 Dec 14:00
