@@ -1,25 +1,30 @@
 # OpenTender India — Daily Digest
 
-_Generated 07 Dec 2026 02:18 IST from verified portal data._
+_Generated 08 Dec 2026 07:03 IST from verified portal data._
 
-## New Today (0)
+## New Today (6)
 
-- none
+- [EOI for lifting, loading, transportation from Khasara & Koradi ash bund and unloading & levelling of pond ash for backfilling of stone quarry mines on Maharashtra Government land at Surgaon & Khapri (Raja).](https://www.mahagenco.in/tenderpdf/EOI%20for%20web%20posting_20261208110953571.pdf) — Maharashtra State Power Generation Co. Ltd (MahaGenco) — value not disclosed — closes —
+- [Requirement of Vehicle on Kilometer basis](https://cdn.s3waas.gov.in/s376dc611d6ebaafc66cc0879c71b5db5c/uploads/2026/12/17966455728015.pdf) — District Administration, Ratnagiri — value not disclosed — closes 14 Dec 00:00
+- [SRM NOTICE-60](https://www.mahagenco.in/tenderpdf/SRM%20NOTICE%20-60_20261207104812509.pdf) — Maharashtra State Power Generation Co. Ltd (MahaGenco) — value not disclosed — closes —
+- [Regarding Published e-Tender/Rfx Notice No. 35/2026-27 of Bhusawal TPS, Maharashtra State Power Generation Company Ltd](https://www.mahagenco.in/tenderpdf/BTPS%20Notice%20No%20-35%20(1)_20261207105930225.pdf) — Maharashtra State Power Generation Co. Ltd (MahaGenco) — value not disclosed — closes —
+- [Establishment Section, Collector Office, Amravati – Tender Notice](https://cdn.s3waas.gov.in/s302522a2b2726fb0a03bb19f2d8d9524d/uploads/2026/12/17966482751365.pdf) — District Administration, Amravati — value not disclosed — closes 11 Dec 00:00
+- [Timeline Extension - Design, Engineering, Supply, Erection, Inspection, Installation, Testing and Commissioning of 100 MWAC Floating Solar PV Plant with 100 MW / 400 MWh BESS, construction of 33/132 kV Pooling Substation, HT overhead transmission line / underground cable, as applicable, and evacuation of power through LILO connection to the existing 132 kV Arvi–Pulgaon D/C Transmission Line, including all associated line bays, transformer bays, switchgear, transformers, transmission towers, cond…](https://www.mahagenco.in/tenderpdf/CorrigendumII%20(1)_20261207170026684.pdf) — Maharashtra State Power Generation Co. Ltd (MahaGenco) — value not disclosed — closes —
 
-## Closing Soon (7 days) (11523)
+## Closing Soon (7 days) (8236)
 
-- [06/26-27](https://tntenders.gov.in/nicgep/app) — TNEB Limited › TANGEDCO › CE-Distribution-Madurai - TANGEDCO › SE-Ramnad - TANGEDCO — value not disclosed — closes 07 Dec 14:00
+- [Under District Barabanki, 12 teaching rooms, Barabagda, floor, plaster, windows, doors, painting, and personal repairs at Bhakt Dalganjan Vidyapeeth Inter College Khajuri, Block Dariyabad, Barabanki, etc., Lot No 1](https://etender.up.nic.in/nicgep/app) — Director Cum Chief Engineer RED › CHIEF ENGINEER EAST › SE FAIZABAD CIRCLE — value not disclosed — closes 15 Dec 12:00
 - [Work No. 01](https://etender.up.nic.in/nicgep/app) — Directorate of Local Bodies UP › Nagar Palika Parishad Jalaun Jalaun — value not disclosed — closes 14 Dec 14:00
 - [Construction of Anganwadi Building at Gandhi Nagar Center Code 33606160308 in Arani Municipality](https://tntenders.gov.in/nicgep/app) — MAWS › Arani Municipality — value not disclosed — closes 09 Dec 15:00
 - [Construction of Samudayik Bhawan on Vacant Land near Sanwariya Dham Mandir in Ward No. 51 Zone No. 18 under Mukhyamantri Nagriya Kshetra Adhosanrachna Nirman Yojna](https://mptenders.gov.in/nicgep/app) — Directorate Urban Administration and Development › Muncipal Corporations - UAD › Muncipal Corporation-Indore - UAD › Jankarya Vibhaag - I - MC Indore - UAD — value not disclosed — closes 14 Dec 18:00
-- [PROVISION OF CCTV SYSTEM FOR VARIOUS ELECTION RELATED EVENTS DURING THE ELECTION 2027](https://uktenders.gov.in/nicgep/app) — Chief Electoral Officer Uttarakhand › Addl. Chief Electoral Officer › Dy. Chief Electoral Officer › Assistant District Election Officer Almora — value not disclosed — closes 07 Dec 10:00
 - [Providing Supply and Installation of Solar and related equipment, Solar Street Light](https://mptenders.gov.in/nicgep/app) — MP Forest Department › Panna Tiger Reserve Panna › DD Panna Tiger Reserve — value not disclosed — closes 08 Dec 18:00
-- [Upgradation and capacity enhancement of weigh bridge 50 to 60 Ton Dismantling of existing 02 Nos. 50 Ton weigh bridge and SITC of replaced weigh bridge members including girder, plate etc and related work at 01 No WB FV and 01 No WB Grain Mandi](https://etender.up.nic.in/nicgep/app) — Rajya Krishi Utpadan Mandi Parishad,UP › SE Zone-3 › Dy Director Construction(E-M) Gorakhpur — value not disclosed — closes 07 Dec 17:00
 - [SUPPLY OF ELECTRICAL FITTING MATERIAL AT NAGAR PARISHAD AMARKANTAK FOR THE FINANCIAL YEAR 2026-27 DISTT ANUPPUR M.P.](https://mptenders.gov.in/nicgep/app) — Directorate Urban Administration and Development › Join Director- Shehdol Division - UAD › Anuppur-Nagar Parishad Amarkantak - UAD — value not disclosed — closes 14 Dec 18:30
-- [SUPPLY OF COTTON SOCKS (KHAKI) 14000 NOS](https://tntenders.gov.in/nicgep/app) — Tamilnadu Fire and Rescue Services Department — value not disclosed — closes 08 Dec 11:00
-- [Miscellaneous Civil,Electrical,Water supply etc works at Industrial area, Satgarhi dist. Bhopal for GIS 2027](https://mptenders.gov.in/nicgep/app) — MP Industrial Development Corporation Limited — value not disclosed — closes 07 Dec 15:00
 - [ESTABLISHMENT ,INSTALLATION AND OPERATING OF ELECTRIC WEIGH BRIDGE 10 MT OF BUILD OPERATE (BOT) SCHEME AT MANDI YARD NAGOD DISTT SATNA 2nd CALL](https://mptenders.gov.in/nicgep/app) — MP State Agricultural Marketing Board › Tech. Div. MPSAMB Rewa — value not disclosed — closes 09 Dec 17:00
+- [ET-1756](https://etenders.gov.in/eprocure/app) — Nuclear Power Corporation Of India Limited › Kakrapar Gujarat site - NPCIL › Centralised Tendering Cell-NPCIL — value not disclosed — closes 15 Dec 17:00
 - [Paver Block](https://mptenders.gov.in/nicgep/app) — MP Forest Department › MP Forest - Betul Circle › Division West Betul — value not disclosed — closes 10 Dec 18:00
-- [CMIUDM 2026 27 Providing of Park in Thottiyankadu S F No 240 1A 2A 249 Ward No 15 in Karumathampatti Municipality](https://tntenders.gov.in/nicgep/app) — MAWS › Karumathampatti Municipality — value not disclosed — closes 07 Dec 15:00
+- [06/6262/ROC/ KIARI AND CHUMATHANG / BROILER ALIVE /ST-5](https://defproc.gov.in/nicgep/app) — IHQ of MoD (Army)-(OSCC) › Northern Comd-IHQ of MoD (Army)-(OSCC) › CORPS 1-Northern Comd-IHQ of MoD (Army)-(OSCC) › ST BR-IHQ of MoD (Army) — value not disclosed — closes 15 Dec 18:00
 - [AIC/AED/NIeT-214/26-27/Gr_5](https://wbtenders.gov.in/nicgep/app) — WB AGRO INDUSTRIES CORP. — value not disclosed — closes 14 Dec 15:00
 - [REPLACEMENT OF DEFECTIVE UG CABLE FEEDER PILLAR BOX IN AJEYA STADIUM AT HVF ESTATE](https://etenders.gov.in/eprocure/app) — Armoured Vehicles Nigam Limited › Heavy Vehicles Factory - Avadi — value not disclosed — closes 08 Dec 14:00
+- [CWE/KAS-83/2026-2027 REPAIR / MAINT OF HT ELECTRIC INSTALLATIONS, HT CABLES, DISTRIBUTION TRANFORMERS AND OTHER CONNECTED ITEMS AT SOLAN MIL STN UNDER GE KASAULI.](https://defproc.gov.in/nicgep/app) — E-IN-C BRANCH - MILITARY ENGINEER SERVICES › CE WC AND CE CHANDIGARH ZONE - MES › CWE CHANDIMANDIR - MES — value not disclosed — closes 08 Dec 18:00
+- [supply and installation of twin bin](https://etenders.kerala.gov.in/nicgep/app) — Directorate of Panchayat › Deputy Director of Panchayat Kollam › Thrikkovilvattam Grama Panchayath — value not disclosed — closes 08 Dec 15:00
+- [Ward No. 19 Mo. Sijhauli Gherwa mein mainroad par Ramraj ke makaan se Ramsurat, Lalta/puliya tak evam Surendra ke makaan se talaab tak R.C.C. naala ka nirmaan kaarya.](https://etender.up.nic.in/nicgep/app) — Directorate of Local Bodies UP › Nagar Palika Parishad Akbarpur Ambedkarnagar — value not disclosed — closes 15 Dec 12:00
