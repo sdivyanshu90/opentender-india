@@ -1,18 +1,14 @@
 # OpenTender India — Daily Digest
 
-_Generated 11 Dec 2026 10:50 IST from verified portal data._
+_Generated 12 Dec 2026 10:57 IST from verified portal data._
 
-## New Today (7)
+## New Today (3)
 
-- [Notice for invitation of e-tender for Request for Selection (RfS) Document for setting up of 1000 MW / 4000 MWh Battery Energy Storage Systems with 1 cycle under Tariff-Based Competitive Bidding](https://www.mahadiscom.in/en/notice-for-invitation-of-e-tender-for-request-for-selection-rfs-document-for-setting-up-of-1000-mw-4000-mwh-battery-energy-storage-systems-with-1-cycle-under-tariff-based-competitive-bidding/) — Maharashtra State Electricity Distribution Co. Ltd (MSEDCL / Mahadiscom) — value not disclosed — closes —
-- [Water supply through private tankers for year 2026-27 (Summer 2027) e tender Notice 1](https://cdn.s3waas.gov.in/s3d1f491a404d6854880943e5c3cd9ca25/uploads/2026/11/17945831545957.pdf) — District Administration, Nagpur — value not disclosed — closes 27 Nov 00:00
-- [Public Notice / Re-Tender Notice (Regarding providing dietary/food services in hospitals through Women Self-Help Groups)](https://cdn.s3waas.gov.in/s32b24d495052a8ce66358eb576b8912c8/uploads/2026/12/17969754106452.pdf) — District Administration, Nanded — value not disclosed — closes 27 Dec 00:00
-- [The date of the direct e-auctions for the Patalganga River, Kundalika River/Revdanda Creek, Savitri River-Bankot Creek and the group/sub-group of creeks to be conducted through e-tendering process is being revised to 26.11.2026 & 08.12.2026 instead o](https://cdn.s3waas.gov.in/s344c4c17332cace2124a1a836d9fc4b6f/uploads/2026/12/17969042885197.pdf) — District Administration, Raigad — value not disclosed — closes 11 Dec 00:00
-- [SRM NOTICE-61](https://www.mahagenco.in/tenderpdf/SRM%20NOTICE%2061_20261211135029728.pdf) — Maharashtra State Power Generation Co. Ltd (MahaGenco) — value not disclosed — closes —
-- [To buy Govt. Class III Signing with token DSC by demanding the quotations for the DBA, Circle officer and Village Revenue officer in Dist Nagpur, Under DILRMP Project](https://cdn.s3waas.gov.in/s3d1f491a404d6854880943e5c3cd9ca25/uploads/2026/11/17954372094658.pdf) — District Administration, Nagpur — value not disclosed — closes 08 Dec 00:00
-- [E-tender notice No. 48 (2026-27)](https://www.mahagenco.in/tenderpdf/TENDER%20NOTICE%20NO%2048_20261210165236598.pdf) — Maharashtra State Power Generation Co. Ltd (MahaGenco) — value not disclosed — closes —
+- [Corrigendum for Tender no. T-10, Т-11, T-12 (2026-27) for providing outsourced Technical Manpower under Akola Circle](https://www.mahadiscom.in/en/corrigendum-for-tender-no-t-10-%d1%82-11-t-12-2026-27-for-providing-outsourced-technical-manpower-under-akola-circle/) — Maharashtra State Electricity Distribution Co. Ltd (MSEDCL / Mahadiscom) — value not disclosed — closes —
+- [In the year 2026-27 in Chhatrapati Sambhaji Nagar district, 8 sand ghats have been bought for sale of water/sand ponds with environmental permission and to give publicity to the fact that the sale of water/sand ponds has been done through e-tender/e-](https://cdn.s3waas.gov.in/s3d67d8ab4f4c10bf22aa353e27879133c/uploads/2026/12/17969950106441.pdf) — District Administration, Jalna — value not disclosed — closes 07 Jan 00:00
+- [3 nos of e-tenders for the procurement of equipment under the “Strengthening of Emergency Systems for Responsive Administration” scheme, as part of the District Annual Plan (General) for the year 2025-26.](https://cdn.s3waas.gov.in/s3d9d4f495e875a2e075a1a4a6e1b9770f/uploads/2026/12/17969877382825.pdf) — District Administration, Wardha — value not disclosed — closes 26 Dec 00:00
 
-## Closing Soon (7 days) (4251)
+## Closing Soon (7 days) (3924)
 
 - [Under District Barabanki, 12 teaching rooms, Barabagda, floor, plaster, windows, doors, painting, and personal repairs at Bhakt Dalganjan Vidyapeeth Inter College Khajuri, Block Dariyabad, Barabanki, etc., Lot No 1](https://etender.up.nic.in/nicgep/app) — Director Cum Chief Engineer RED › CHIEF ENGINEER EAST › SE FAIZABAD CIRCLE — value not disclosed — closes 15 Dec 12:00
 - [Work No. 01](https://etender.up.nic.in/nicgep/app) — Directorate of Local Bodies UP › Nagar Palika Parishad Jalaun Jalaun — value not disclosed — closes 14 Dec 14:00
@@ -27,5 +23,5 @@ _Generated 11 Dec 2026 10:50 IST from verified portal data._
 - [Ward No. 19 Mo. Sijhauli Gherwa mein mainroad par Ramraj ke makaan se Ramsurat, Lalta/puliya tak evam Surendra ke makaan se talaab tak R.C.C. naala ka nirmaan kaarya.](https://etender.up.nic.in/nicgep/app) — Directorate of Local Bodies UP › Nagar Palika Parishad Akbarpur Ambedkarnagar — value not disclosed — closes 15 Dec 12:00
 - [Construction of cc road and drain](https://etender.up.nic.in/nicgep/app) — Directorate of Local Bodies UP › Nagar Panchayat Anandnagar Maharajganj — value not disclosed — closes 15 Dec 14:00
 - [Pitch Road Ka Nirman Kary.](https://etender.up.nic.in/nicgep/app) — Directorate of Local Bodies UP › Nagar Panchayat Harraiya Basti — value not disclosed — closes 15 Dec 18:00
-- [Supply of Office mats](https://eprocure.gov.in/epublish/app) — Indian Rare Earths Limited — value not disclosed — closes 11 Dec 17:00
-- [E-TENDER FOR SUPPLY, COMMISSIONING, TESTING AND CERTIFICATION OF 1 No. CARGO HOSE HANDLING CRANE OF20T(SWL) at Min. 20 MRADIUS ON SCI TANKER M.T. DESH ABHIMAAN](https://eprocure.gov.in/epublish/app) — Shipping Corporation of India Ltd › Shipping Corp. of India Ltd.-SCI, New Delhi — value not disclosed — closes 11 Dec 17:00
+- [Development works at the Maa Kali Mata Temple in Krishna Nagar, Izzatnagar located within the Sadar Assembly constituency of Bareilly district include the construction of a multi-purpose hall, installation of lighting systems, provision of accessible](https://etender.up.nic.in/nicgep/app) — UP State Tourism Development Corporation Ltd. — value not disclosed — closes 15 Dec 12:30
+- [Construction of CC road and drain from Sahu house to Dhiru Mishra house in Mohalla Devin Nagar.](https://etender.up.nic.in/nicgep/app) — Directorate of Local Bodies UP › Nagar Panchayat Naraini Banda — value not disclosed — closes 14 Dec 17:00
