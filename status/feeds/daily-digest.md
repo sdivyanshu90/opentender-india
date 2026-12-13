@@ -1,14 +1,12 @@
 # OpenTender India — Daily Digest
 
-_Generated 12 Dec 2026 10:57 IST from verified portal data._
+_Generated 13 Dec 2026 09:07 IST from verified portal data._
 
-## New Today (3)
+## New Today (0)
 
-- [Corrigendum for Tender no. T-10, Т-11, T-12 (2026-27) for providing outsourced Technical Manpower under Akola Circle](https://www.mahadiscom.in/en/corrigendum-for-tender-no-t-10-%d1%82-11-t-12-2026-27-for-providing-outsourced-technical-manpower-under-akola-circle/) — Maharashtra State Electricity Distribution Co. Ltd (MSEDCL / Mahadiscom) — value not disclosed — closes —
-- [In the year 2026-27 in Chhatrapati Sambhaji Nagar district, 8 sand ghats have been bought for sale of water/sand ponds with environmental permission and to give publicity to the fact that the sale of water/sand ponds has been done through e-tender/e-](https://cdn.s3waas.gov.in/s3d67d8ab4f4c10bf22aa353e27879133c/uploads/2026/12/17969950106441.pdf) — District Administration, Jalna — value not disclosed — closes 07 Jan 00:00
-- [3 nos of e-tenders for the procurement of equipment under the “Strengthening of Emergency Systems for Responsive Administration” scheme, as part of the District Annual Plan (General) for the year 2025-26.](https://cdn.s3waas.gov.in/s3d9d4f495e875a2e075a1a4a6e1b9770f/uploads/2026/12/17969877382825.pdf) — District Administration, Wardha — value not disclosed — closes 26 Dec 00:00
+- none
 
-## Closing Soon (7 days) (3924)
+## Closing Soon (7 days) (3792)
 
 - [Under District Barabanki, 12 teaching rooms, Barabagda, floor, plaster, windows, doors, painting, and personal repairs at Bhakt Dalganjan Vidyapeeth Inter College Khajuri, Block Dariyabad, Barabanki, etc., Lot No 1](https://etender.up.nic.in/nicgep/app) — Director Cum Chief Engineer RED › CHIEF ENGINEER EAST › SE FAIZABAD CIRCLE — value not disclosed — closes 15 Dec 12:00
 - [Work No. 01](https://etender.up.nic.in/nicgep/app) — Directorate of Local Bodies UP › Nagar Palika Parishad Jalaun Jalaun — value not disclosed — closes 14 Dec 14:00
