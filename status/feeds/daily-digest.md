@@ -1,24 +1,15 @@
 # OpenTender India — Daily Digest
 
-_Generated 15 Dec 2026 15:19 IST from verified portal data._
+_Generated 16 Dec 2026 09:34 IST from verified portal data._
 
-## New Today (8)
+## New Today (1)
 
-- [Supply, Installation and FMS activity for 5 years of Three phase four wire ABT Meter against Tender No. MMD/T-NSC-01/1226](https://www.mahadiscom.in/en/supply-installation-and-fms-activity-for-5-years-of-three-phase-four-wire-abt-meter-against-tender-no-mmd-t-nsc-01-1226/) — Maharashtra State Electricity Distribution Co. Ltd (MSEDCL / Mahadiscom) — value not disclosed — closes —
-- [Bardana auction (For Bardana of Period Form 01.07.2019 to 31.03.2026)](https://cdn.s3waas.gov.in/s344c4c17332cace2124a1a836d9fc4b6f/uploads/2026/12/17972511902215.pdf) — District Administration, Raigad — value not disclosed — closes 22 Dec 00:00
-- [E-tendering process to be done at Survey No. 79/A/1/A2 at Raigad with total area of 4-00 H. Out of which area in Part A is 2-00 H., and area in Part B is 2-00 H. Auction notice for mining lease of mineral on government land in these two areas for the](https://cdn.s3waas.gov.in/s344c4c17332cace2124a1a836d9fc4b6f/uploads/2026/12/17973274865233.pdf) — District Administration, Raigad — value not disclosed — closes 30 Dec 00:00
-- [Invitation of tenders (quotations) for the conduct of examinations for the recruitment of Revenue Servants (Kotwals) – Year 2026.](https://cdn.s3waas.gov.in/s39ad6aaed513b73148b7d49f70afcfb32/uploads/2026/12/17972520378776.pdf) — District Administration, Yavatmal — value not disclosed — closes 18 Dec 00:00
-- [Hiring of vehicle for 1:10K Mapping survey](https://cdn.s3waas.gov.in/s3a8baa56554f96369ab93e4f3bb068c22/uploads/2026/12/17967047972546.pdf) — District Administration, Bhandara — value not disclosed — closes 14 Dec 00:00
-- [Timeline Extension -Tender for selection of EPC Contract for Design, Engineering, Manufacture, Supply, Erection, Testing and Commissioning of 145MWAC Crystalline SPV Technology Grid Interactive Solar PV Power Plant Along With Associated Power Evacuation Infrastructure Arrangements & 5 Years Operation & Maintenance of The Same at Village Kacharala, Taluka Bhadravati, Chandrapur District In the state of Maharashtra, India under International Competitive Bidding from prospective Bidders](https://www.mahagenco.in/tenderpdf/Amendment%20%20NIT%20145%20MW%20kacharala%20%20(1)_20261215153500808.pdf) — Maharashtra State Power Generation Co. Ltd (MahaGenco) — value not disclosed — closes —
-- [Collector Office Akola, Regarding the implementation of a tender process for awarding a contract to undertake a fish production project in the lake at Mauje Kapshi, Akola Taluka.](https://cdn.s3waas.gov.in/s3f0e52b27a7a5d6a1a87373dffa53dbe5/uploads/2026/12/17973370976287.pdf) — District Administration, Akola — value not disclosed — closes 23 Dec 00:00
-- [Animal Husbandry dept.,Nandurbar,veterinary clinics fluids Supply Transport E-Tender notification-Second Re-tender](https://cdn.s3waas.gov.in/s3db85e2590b6109813dafa101ceb2faeb/uploads/2026/12/17973243848795.pdf) — District Administration, Nandurbar — value not disclosed — closes 01 Jan 00:00
+- [SRM Notice 62](https://www.mahagenco.in/tenderpdf/SRM%20NOTICE%2062_20261216102415387.pdf) — Maharashtra State Power Generation Co. Ltd (MahaGenco) — value not disclosed — closes —
 
-## Closing Soon (7 days) (2572)
+## Closing Soon (7 days) (2346)
 
 - [Construction of CC Road from Pappu Patel to Buddhibal jain at bajariya ward 06.](https://mptenders.gov.in/nicgep/app) — Directorate Urban Administration and Development › Join Director-Sagar Division - UAD › Damoh-Nagar Palika Damoh - UAD — value not disclosed — closes 18 Dec 17:30
-- [Charter hire of Helicopters for a period of three years](https://etenders.gov.in/eprocure/app) — Oil and Natural Gas Corporation Limited › Central Procurement Department - ONGC › LOGISTICS AND PRODUCTION GROUP - ONGC — value not disclosed — closes 16 Dec 15:00
 - [Annual Repair And Maintenance Of civil work Of Tagore Rotary ward 52 Zone 04](https://mptenders.gov.in/nicgep/app) — Directorate Urban Administration and Development › Muncipal Corporations - UAD › Muncipal Corporation - Ujjain - UAD › Engineering (PWD) Deptt. - MC Ujjain - UAD — value not disclosed — closes 18 Dec 17:30
-- [E/E211/2026/2461/K1](https://eprocurebhel.co.in/nicgep/app) — Bharat Heavy Electricals Limited › HEEP-Haridwar › Electrical Machines — value not disclosed — closes 16 Dec 13:45
 - [LOK SEVA KENDRA SONDWA TENDER](https://mptenders.gov.in/nicgep/app) — District Collectorate › Collector Office - Alirajpur › District e-Governance Society - Alirajpur — value not disclosed — closes 16 Dec 18:00
 - [CONSTRUCTION OF ROAD WIDENING WITH PAVER BLOCK FROM SIRMAUR CHOWK TO HOSPITAL CHOWK BOTH SIDE AT WARD NO. 16, 17, 22, 23 UNDER CHIEF MINISTER CITY INFRASTRUCTURE CONSTRUCTION SCHEME (CMCICS).](https://mptenders.gov.in/nicgep/app) — Directorate Urban Administration and Development › Muncipal Corporations - UAD › Muncipal Corporation - Rewa - UAD — value not disclosed — closes 21 Dec 18:00
 - [Construction of new maintenance shed for Stage-III, CHP, SgTPP](https://wbtenders.gov.in/nicgep/app) — THE WEST BENGAL POWER DEVELOPMENT CORPORATION LTD. › SAGARDIGHI THERMAL POWER PROJECT (SgTPP) — value not disclosed — closes 18 Dec 15:00
@@ -30,3 +21,5 @@ _Generated 15 Dec 2026 15:19 IST from verified portal data._
 - [Annual rewinding of 15/20 HP Crompton make horizontal submersible motor pump at Bherugarh (Jail) pump house](https://mptenders.gov.in/nicgep/app) — Directorate Urban Administration and Development › Muncipal Corporations - UAD › Muncipal Corporation - Ujjain - UAD › Water Supply (PHE) Deptt. - MC Ujjain - UAD — value not disclosed — closes 16 Dec 17:30
 - [OPERATION OF MILK COLLECTION ROUTE](https://tntenders.gov.in/nicgep/app) — Tamilnadu Co-op Milk Producers Federation Ltd. › Madurai DCMPU - Madurai - TCMPF — value not disclosed — closes 21 Dec 09:00
 - [WN 10 MAHESH SHARMA KE MAKAN SE SAVAN SHARMA KE MAKAN TAK CC ROAD NIRMAN KARY](https://mptenders.gov.in/nicgep/app) — Directorate Urban Administration and Development › Join Director-Narmadapuram Division - UAD › Harda-Nagar Parishad Khirkiya - UAD — value not disclosed — closes 23 Dec 17:30
+- [Outright Sale of Spent Catalyst (Palladium) as per Signed MoUs](https://iocletenders.nic.in/nicgep/app) — IndianOil › Refineries › Panipat Refinery › Materials — value not disclosed — closes 24 Dec 15:00
+- [TENDER CUM AUCTION OF SHOPS NO. 03 RESERVED FOR SCHEDULED Tribe (St)](https://mptenders.gov.in/nicgep/app) — Directorate Urban Administration and Development › Join Director-Indore Division - UAD › Jhabua-Nagar Parishad Thandla - UAD — value not disclosed — closes 22 Dec 11:00
