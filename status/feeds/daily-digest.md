@@ -1,6 +1,6 @@
 # OpenTender India — Daily Digest
 
-_Generated 19 Dec 2026 00:08 IST from verified portal data._
+_Generated 19 Dec 2026 23:45 IST from verified portal data._
 
 ## New Today (162)
 
@@ -20,7 +20,7 @@ _Generated 19 Dec 2026 00:08 IST from verified portal data._
 - [Enquiry for Procurement of Battery and starting motor for Bulldozer and Shovel at 4x210 MW CHP at SGTPS, MPPGCL, Birsinghpur.](https://eprocure.gov.in/epublish/app) — Madhya Pradesh Power Generating Company Limited › Chief Engineer(Gen.)- Sanjay Gandhi Thermal Power Station- MPPGCL — value not disclosed — closes 28 Dec 15:30
 - [Dismantling Shifting Assembling and Commissioning of Load Haul Dump LHD at 400L and 500L Underground of HSS Gumgaon Mine](https://eprocure.gov.in/epublish/app) — MOIL Limited — value not disclosed — closes 21 Dec 16:00
 
-## Closing Soon (7 days) (1596)
+## Closing Soon (7 days) (1371)
 
 - [Repair and calibration of 15MHz Mk10 TQCM sensor](https://eprocure.gov.in/epublish/app) — Indian Space Research Organisation › UR Rao Satellite Centre Bengaluru — ₹0.25 Cr — closes 24 Dec 15:00
 - [Tender for Spare parts for Scanning Electron Microscope (Model-EVO-50),Make-Carl Zeiss](https://eprocure.gov.in/epublish/app) — Indian Space Research Organisation › UR Rao Satellite Centre Bengaluru — ₹0.09 Cr — closes 24 Dec 14:30
