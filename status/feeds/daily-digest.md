@@ -1,26 +1,26 @@
 # OpenTender India — Daily Digest
 
-_Generated 21 Dec 2026 00:03 IST from verified portal data._
+_Generated 21 Dec 2026 01:00 IST from verified portal data._
 
-## New Today (35)
+## New Today (130)
 
 - [Tender for Interior furnishing works of CMR Palli branch](https://eprocure.gov.in/epublish/app) — Union Bank of India › Central Office-UBoI — ₹0.21 Cr — closes 11 Jan 15:00
 - [FURNISHING OF DADUWAL BRANCH UNION BANK OF INDIA](https://eprocure.gov.in/epublish/app) — Union Bank of India › Regional office Jalandhar-UBoI — ₹0.15 Cr — closes 11 Jan 15:00
+- [The Admin Back Side and Type-III Quarters Selection Lawn-1, Planting, Site Cleaning, Soil Leveling, Urea 1-bag, DAP 1-bag, Vermicompost. gardens are key areas that require regular 30 days maintenance to preserve their aesthetic appeal and greenery](https://eprocure.gov.in/epublish/app) — S. V. National Institute of Technology-Surat › Estate and Store Section — value not disclosed — closes 29 Dec 17:00
+- [GEM/2026/B/8346534](https://eprocure.gov.in/epublish/app) — Indian Strategic Petroleum Reserves Limited › Head Office Noida › P and A Noida — value not disclosed — closes 22 Dec 15:00
 - [PIPING/71137/NIT/070](https://eprocure.gov.in/epublish/app) — Department of Heavy Industry › Bridge and Roof Co (I) Ltd › Corporate Head Quarters — value not disclosed — closes 26 Dec 18:55
+- [FLEXIBLE COPPER CABLE WITH BRAIDED ARMOURING](https://eprocure.gov.in/epublish/app) — Department of Chemicals and Petrochemicals › Hindustan Organic Chemicals Limited — value not disclosed — closes 01 Jan 14:00
+- [Hiring of Artist Performance and Event Production Services for Aarunya 11.0 Cultural Night scheduled on 6th and 7th February 2027 at IIM Amritsar](https://eprocure.gov.in/epublish/app) — Indian Institute of Management Amritsar › Adminitration Unit-IIMA — value not disclosed — closes 29 Dec 15:00
+- [Annual Rate contract for Cable laying and miscellaneous works in E C Department of KIOCL Limited, Panambur, Mangalore](https://eprocure.gov.in/epublish/app) — KIOCL LIMITED › KIOCL Ltd.-Pellet Plant Unit Managalore — value not disclosed — closes 06 Jan 15:00
+- [Annual Rate Contract for Printing and Supply of Printed Material at NPC Headquarters New Delhi](https://eprocure.gov.in/epublish/app) — National Productivity Council — value not disclosed — closes 06 Jan 17:30
+- [RFP_Critical Analysis of Continuity of Mission under Govt of India dated 26th Nov 2026](https://eprocure.gov.in/epublish/app) — NITI Aayog — value not disclosed — closes 24 Dec 16:00
 - [Repair of rest shelter and fencing around ammonia room, grouting of sign boards though out Mine premise at Dongri Buzurg Mine.](https://eprocure.gov.in/epublish/app) — MOIL Limited — value not disclosed — closes 27 Dec 15:00
+- [Rate contract for supply of stationery items under category-II at NIT Andhra Pradesh](https://eprocure.gov.in/epublish/app) — National Institute of Technology Andhra Pradesh — value not disclosed — closes 06 Jan 15:00
+- [Supply Installation Testing and Commissioning of ICT Equipment for the Implementation of the e Hospital Program in 182 Health Facilities in the State of Karnataka with 5 years of Warranty](https://eprocure.gov.in/epublish/app) — Broadcast Engineering Consultants India Limited — value not disclosed — closes 24 Dec 11:00
 - [ALTERNATE PREMISES REQUIRED ON LEASE FOR EXISTING PREMISES OF MANJHAWALI BRANCH](https://eprocure.gov.in/epublish/app) — Union Bank of India › Regional office Delhi South-UBoI — value not disclosed — closes 04 Jan 15:00
-- [Electrical Works at C.T STREET Branch , Bengaluru](https://eprocure.gov.in/epublish/app) — Union Bank of India › Central Office-UBoI — value not disclosed — closes 04 Jan 15:00
-- [Interior and exterior painting Housekeeping work in industrial building for safety week celebration 2026 27 at kandri mine](https://eprocure.gov.in/epublish/app) — MOIL Limited — value not disclosed — closes 28 Dec 16:00
-- [Tender for requirement of premises on lease basis for Deepatoli branch](https://eprocure.gov.in/epublish/app) — Union Bank of India › Regional office Ranchi-UBoI — value not disclosed — closes 11 Jan 15:30
-- [Fabrication of 8 Nos. Grizzly Feeders for 500MT Bunker of IMB Plant, Dongri Buzurg Mine](https://eprocure.gov.in/epublish/app) — MOIL Limited — value not disclosed — closes 27 Dec 16:00
-- [Purchase of FU-800 Gear Box for C1 gear box of Dongri Buzurg Mine.](https://eprocure.gov.in/epublish/app) — MOIL Limited — value not disclosed — closes 27 Dec 16:00
-- [Supply of Safety and Mine use Materials for Kandri Mine](https://eprocure.gov.in/epublish/app) — MOIL Limited — value not disclosed — closes 04 Jan 16:00
-- [ALTERNATE PREMISES REQUIRED ON LEASE FOR EXISTING PREMISES OF DHANKOT BRANCH](https://eprocure.gov.in/epublish/app) — Union Bank of India › Regional office Delhi South-UBoI — value not disclosed — closes 04 Jan 15:00
-- [Painting of G.I. Sheet Roofing and Steel Structures of HIMS Plant at Dongri Buzurg Mine.](https://eprocure.gov.in/epublish/app) — MOIL Limited — value not disclosed — closes 27 Dec 16:00
-- [Tender for A.C Works for C.T Street Branch, Bengaluru](https://eprocure.gov.in/epublish/app) — Union Bank of India › Central Office-UBoI — value not disclosed — closes 04 Jan 15:00
-- [CONSTRUCTION OF BOUNDARY WALL AND OTHER ALLIED WORKS OF BRANCH OFFICE BUILDING AT IMPHAL, MANIPUR](https://eprocure.gov.in/epublish/app) — Life Insurance Corporation of India › Central Office, Mumbai › Engineering Department — value not disclosed — closes 21 Dec 17:30
+- [Realization and Commissioning of Fluid Storage and Servicing Systems for TLP Project at SDSC SHAR, Sriharikota](https://eprocure.gov.in/epublish/app) — Satish Dhawan Space Centre (SHAR) — value not disclosed — closes 26 Jan 14:00
 
-## Closing Soon (7 days) (1622)
+## Closing Soon (7 days) (1663)
 
 - [Repair and calibration of 15MHz Mk10 TQCM sensor](https://eprocure.gov.in/epublish/app) — Indian Space Research Organisation › UR Rao Satellite Centre Bengaluru — ₹0.25 Cr — closes 24 Dec 15:00
 - [Tender for Spare parts for Scanning Electron Microscope (Model-EVO-50),Make-Carl Zeiss](https://eprocure.gov.in/epublish/app) — Indian Space Research Organisation › UR Rao Satellite Centre Bengaluru — ₹0.09 Cr — closes 24 Dec 14:30
