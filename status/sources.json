@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-23T06:26:06.378208+00:00",
+  "generated_at": "2026-12-23T14:12:41.621893+00:00",
   "sources": {
     "cppp_epublish": {
       "status": "ACTIVE",
@@ -1152,8 +1152,8 @@
         "source": "cppp_epublish",
         "ok": true,
         "error": null,
-        "checked_at": "2026-12-23T06:24:57.335319+00:00",
-        "latency_ms": 5481
+        "checked_at": "2026-12-23T14:11:35.890707+00:00",
+        "latency_ms": 5526
       }
     },
     "gem_bids": {
@@ -1180,8 +1180,8 @@
         "source": "gem_bids",
         "ok": false,
         "error": "ConnectTimeout: timed out",
-        "checked_at": "2026-12-23T06:25:02.820645+00:00",
-        "latency_ms": 8870
+        "checked_at": "2026-12-23T14:11:41.420513+00:00",
+        "latency_ms": 8297
       }
     },
     "gepnic_bel": {
@@ -1240,8 +1240,8 @@
         "source": "gepnic_bel",
         "ok": false,
         "error": "captcha on landing page",
-        "checked_at": "2026-12-23T06:25:58.529261+00:00",
-        "latency_ms": 7848
+        "checked_at": "2026-12-23T14:12:35.771858+00:00",
+        "latency_ms": 5849
       }
     },
     "gepnic_jammu_kashmir": {
@@ -1300,8 +1300,8 @@
         "source": "gepnic_jammu_kashmir",
         "ok": false,
         "error": "ConnectTimeout: timed out",
-        "checked_at": "2026-12-23T06:25:43.253818+00:00",
-        "latency_ms": 15271
+        "checked_at": "2026-12-23T14:12:20.475080+00:00",
+        "latency_ms": 15293
       }
     },
     "gepnic_kerala": {
@@ -1360,8 +1360,8 @@
         "source": "gepnic_kerala",
         "ok": false,
         "error": "captcha on landing page",
-        "checked_at": "2026-12-23T06:25:17.607270+00:00",
-        "latency_ms": 4832
+        "checked_at": "2026-12-23T14:11:54.354485+00:00",
+        "latency_ms": 4934
       }
     },
     "gepnic_madhya_pradesh": {
@@ -1420,8 +1420,8 @@
         "source": "gepnic_madhya_pradesh",
         "ok": false,
         "error": "ConnectTimeout: timed out",
-        "checked_at": "2026-12-23T06:25:22.443288+00:00",
-        "latency_ms": 15550
+        "checked_at": "2026-12-23T14:11:59.293001+00:00",
+        "latency_ms": 15323
       }
     },
     "gepnic_rajasthan": {
@@ -1480,8 +1480,8 @@
         "source": "gepnic_rajasthan",
         "ok": false,
         "error": "captcha on landing page",
-        "checked_at": "2026-12-23T06:25:11.694537+00:00",
-        "latency_ms": 5908
+        "checked_at": "2026-12-23T14:11:49.721320+00:00",
+        "latency_ms": 4629
       }
     },
     "gepnic_uttarakhand": {
@@ -1540,8 +1540,8 @@
         "source": "gepnic_uttarakhand",
         "ok": false,
         "error": "captcha on landing page",
-        "checked_at": "2026-12-23T06:25:37.997267+00:00",
-        "latency_ms": 5252
+        "checked_at": "2026-12-23T14:12:14.619826+00:00",
+        "latency_ms": 5851
       }
     },
     "ireps_works": {
@@ -1627,8 +1627,8 @@
         "source": "gepnic_punjab",
         "ok": false,
         "error": "ConnectTimeout: timed out",
-        "checked_at": "2026-12-23T06:17:38.600441+00:00",
-        "latency_ms": 15306
+        "checked_at": "2026-12-23T14:04:19.999959+00:00",
+        "latency_ms": 15302
       }
     },
     "gepnic_assam": {
@@ -1687,8 +1687,8 @@
         "source": "gepnic_assam",
         "ok": false,
         "error": "ConnectTimeout: timed out",
-        "checked_at": "2026-12-23T06:18:09.453920+00:00",
-        "latency_ms": 15302
+        "checked_at": "2026-12-23T14:04:50.623657+00:00",
+        "latency_ms": 15300
       }
     },
     "gepnic_himachal": {
@@ -1747,8 +1747,8 @@
         "source": "gepnic_himachal",
         "ok": false,
         "error": "ConnectTimeout: timed out",
-        "checked_at": "2026-12-23T06:17:53.912356+00:00",
-        "latency_ms": 15537
+        "checked_at": "2026-12-23T14:04:35.306652+00:00",
+        "latency_ms": 15313
       }
     },
     "gepnic_tamil_nadu": {
@@ -1807,8 +1807,8 @@
         "source": "gepnic_tamil_nadu",
         "ok": false,
         "error": "captcha on landing page",
-        "checked_at": "2026-12-23T06:17:28.588766+00:00",
-        "latency_ms": 4539
+        "checked_at": "2026-12-23T14:04:08.014056+00:00",
+        "latency_ms": 5975
       }
     },
     "gepnic_odisha": {
@@ -1867,8 +1867,8 @@
         "source": "gepnic_odisha",
         "ok": false,
         "error": "captcha on landing page",
-        "checked_at": "2026-12-23T06:17:33.131710+00:00",
-        "latency_ms": 5464
+        "checked_at": "2026-12-23T14:04:13.992922+00:00",
+        "latency_ms": 6003
       }
     },
     "gepnic_central_etenders": {
@@ -1927,8 +1927,8 @@
         "source": "gepnic_central_etenders",
         "ok": false,
         "error": "captcha on landing page",
-        "checked_at": "2026-12-23T06:17:18.044831+00:00",
-        "latency_ms": 4802
+        "checked_at": "2026-12-23T14:03:56.220335+00:00",
+        "latency_ms": 6249
       }
     },
     "gepnic_up": {
@@ -1987,8 +1987,8 @@
         "source": "gepnic_up",
         "ok": false,
         "error": "captcha on landing page",
-        "checked_at": "2026-12-23T06:17:22.851985+00:00",
-        "latency_ms": 5732
+        "checked_at": "2026-12-23T14:04:02.473673+00:00",
+        "latency_ms": 5536
       }
     },
     "gepnic_meghalaya": {
@@ -2047,8 +2047,8 @@
         "source": "gepnic_meghalaya",
         "ok": false,
         "error": "ConnectTimeout: timed out",
-        "checked_at": "2026-12-23T06:18:55.345186+00:00",
-        "latency_ms": 15300
+        "checked_at": "2026-12-23T14:05:36.555353+00:00",
+        "latency_ms": 15326
       }
     },
     "gepnic_nagaland": {
@@ -2107,8 +2107,8 @@
         "source": "gepnic_nagaland",
         "ok": false,
         "error": "ConnectTimeout: timed out",
-        "checked_at": "2026-12-23T06:19:10.649890+00:00",
-        "latency_ms": 15283
+        "checked_at": "2026-12-23T14:05:51.885188+00:00",
+        "latency_ms": 15313
       }
     },
     "gepnic_manipur": {
@@ -2149,8 +2149,8 @@
         "source": "gepnic_manipur",
         "ok": false,
         "error": "ConnectTimeout: timed out",
-        "checked_at": "2026-12-23T06:18:40.048687+00:00",
-        "latency_ms": 15292
+        "checked_at": "2026-12-23T14:05:21.245936+00:00",
+        "latency_ms": 15305
       }
     },
     "gepnic_arunachal": {
@@ -2209,8 +2209,8 @@
         "source": "gepnic_arunachal",
         "ok": false,
         "error": "ConnectTimeout: timed out",
-        "checked_at": "2026-12-23T06:19:25.937405+00:00",
-        "latency_ms": 15291
+        "checked_at": "2026-12-23T14:06:07.202814+00:00",
+        "latency_ms": 15311
       }
     },
     "gepnic_chandigarh": {
@@ -2269,8 +2269,8 @@
         "source": "gepnic_chandigarh",
         "ok": false,
         "error": "ConnectTimeout: timed out",
-        "checked_at": "2026-12-23T06:19:41.232186+00:00",
-        "latency_ms": 15287
+        "checked_at": "2026-12-23T14:06:22.517712+00:00",
+        "latency_ms": 15280
       }
     },
     "gepnic_lakshadweep": {
@@ -2329,8 +2329,8 @@
         "source": "gepnic_lakshadweep",
         "ok": false,
         "error": "captcha on landing page",
-        "checked_at": "2026-12-23T06:20:11.826495+00:00",
-        "latency_ms": 4849
+        "checked_at": "2026-12-23T14:06:53.091825+00:00",
+        "latency_ms": 5356
       }
     },
     "gepnic_puducherry": {
@@ -2389,8 +2389,8 @@
         "source": "gepnic_puducherry",
         "ok": false,
         "error": "ConnectTimeout: timed out",
-        "checked_at": "2026-12-23T06:19:56.523658+00:00",
-        "latency_ms": 15299
+        "checked_at": "2026-12-23T14:06:37.802061+00:00",
+        "latency_ms": 15286
       }
     },
     "gepnic_tripura": {
@@ -2449,8 +2449,8 @@
         "source": "gepnic_tripura",
         "ok": false,
         "error": "ConnectTimeout: timed out",
-        "checked_at": "2026-12-23T06:18:24.760478+00:00",
-        "latency_ms": 15283
+        "checked_at": "2026-12-23T14:05:05.928260+00:00",
+        "latency_ms": 15313
       }
     },
     "gepnic_dnhdd": {
@@ -2509,8 +2509,8 @@
         "source": "gepnic_dnhdd",
         "ok": false,
         "error": "ConnectTimeout: timed out",
-        "checked_at": "2026-12-23T06:20:51.890046+00:00",
-        "latency_ms": 15559
+        "checked_at": "2026-12-23T14:07:34.098728+00:00",
+        "latency_ms": 15287
       }
     },
     "gepnic_delhi": {
@@ -2569,8 +2569,8 @@
         "source": "gepnic_delhi",
         "ok": false,
         "error": "captcha on landing page",
-        "checked_at": "2026-12-23T06:20:16.679905+00:00",
-        "latency_ms": 4607
+        "checked_at": "2026-12-23T14:06:58.451937+00:00",
+        "latency_ms": 5032
       }
     },
     "gepnic_iocl": {
@@ -2629,8 +2629,8 @@
         "source": "gepnic_iocl",
         "ok": false,
         "error": "captcha on landing page",
-        "checked_at": "2026-12-23T06:21:18.306375+00:00",
-        "latency_ms": 4799
+        "checked_at": "2026-12-23T14:08:00.232172+00:00",
+        "latency_ms": 5044
       }
     },
     "gepnic_defproc": {
@@ -2689,8 +2689,8 @@
         "source": "gepnic_defproc",
         "ok": false,
         "error": "captcha on landing page",
-        "checked_at": "2026-12-23T06:21:12.512522+00:00",
-        "latency_ms": 5789
+        "checked_at": "2026-12-23T14:07:55.203366+00:00",
+        "latency_ms": 5025
       }
     },
     "gepnic_pmgsy": {
@@ -2749,8 +2749,8 @@
         "source": "gepnic_pmgsy",
         "ok": false,
         "error": "captcha on landing page",
-        "checked_at": "2026-12-23T06:21:07.453551+00:00",
-        "latency_ms": 5055
+        "checked_at": "2026-12-23T14:07:49.390208+00:00",
+        "latency_ms": 5809
       }
     },
     "gepnic_cpcl": {
@@ -2809,8 +2809,8 @@
         "source": "gepnic_cpcl",
         "ok": false,
         "error": "captcha on landing page",
-        "checked_at": "2026-12-23T06:21:49.624787+00:00",
-        "latency_ms": 4967
+        "checked_at": "2026-12-23T14:08:30.393704+00:00",
+        "latency_ms": 5686
       }
     },
     "gepnic_bhel": {
@@ -2869,8 +2869,8 @@
         "source": "gepnic_bhel",
         "ok": false,
         "error": "captcha on landing page",
-        "checked_at": "2026-12-23T06:21:44.209137+00:00",
-        "latency_ms": 5411
+        "checked_at": "2026-12-23T14:08:25.460479+00:00",
+        "latency_ms": 4929
       }
     },
     "mahagenco_notices": {
@@ -2928,8 +2928,8 @@
         "source": "mahagenco_notices",
         "ok": true,
         "error": null,
-        "checked_at": "2026-12-23T06:22:00.850026+00:00",
-        "latency_ms": 10580
+        "checked_at": "2026-12-23T14:08:41.154755+00:00",
+        "latency_ms": 11768
       }
     },
     "gepnic_ntpc": {
@@ -2988,8 +2988,8 @@
         "source": "gepnic_ntpc",
         "ok": false,
         "error": "captcha on landing page",
-        "checked_at": "2026-12-23T06:21:38.424427+00:00",
-        "latency_ms": 5780
+        "checked_at": "2026-12-23T14:08:20.582255+00:00",
+        "latency_ms": 4874
       }
     },
     "s3waas_akola": {
@@ -3047,8 +3047,8 @@
         "source": "s3waas_akola",
         "ok": true,
         "error": null,
-        "checked_at": "2026-12-23T06:22:35.402879+00:00",
-        "latency_ms": 5852
+        "checked_at": "2026-12-23T14:09:17.705381+00:00",
+        "latency_ms": 5250
       }
     },
     "msedcl_tenders": {
@@ -3106,8 +3106,8 @@
         "source": "msedcl_tenders",
         "ok": true,
         "error": null,
-        "checked_at": "2026-12-23T06:22:26.480408+00:00",
-        "latency_ms": 8916
+        "checked_at": "2026-12-23T14:09:08.019828+00:00",
+        "latency_ms": 9680
       }
     },
     "gepnic_coal_india": {
@@ -3166,8 +3166,8 @@
         "source": "gepnic_coal_india",
         "ok": false,
         "error": "ConnectTimeout: timed out",
-        "checked_at": "2026-12-23T06:21:23.109541+00:00",
-        "latency_ms": 15311
+        "checked_at": "2026-12-23T14:08:05.280346+00:00",
+        "latency_ms": 15298
       }
     },
     "s3waas_beed": {
@@ -3225,8 +3225,8 @@
         "source": "s3waas_beed",
         "ok": true,
         "error": null,
-        "checked_at": "2026-12-23T06:22:46.758855+00:00",
-        "latency_ms": 5678
+        "checked_at": "2026-12-23T14:09:28.009212+00:00",
+        "latency_ms": 4533
       }
     },
     "s3waas_amravati": {
@@ -3284,8 +3284,8 @@
         "source": "s3waas_amravati",
         "ok": true,
         "error": null,
-        "checked_at": "2026-12-23T06:22:41.259644+00:00",
-        "latency_ms": 5495
+        "checked_at": "2026-12-23T14:09:22.959716+00:00",
+        "latency_ms": 5045
       }
     },
     "s3waas_bhandara": {
@@ -3343,8 +3343,8 @@
         "source": "s3waas_bhandara",
         "ok": true,
         "error": null,
-        "checked_at": "2026-12-23T06:22:52.440963+00:00",
-        "latency_ms": 5461
+        "checked_at": "2026-12-23T14:09:32.546157+00:00",
+        "latency_ms": 5307
       }
     },
     "s3waas_gondia": {
@@ -3370,8 +3370,8 @@
         "source": "s3waas_gondia",
         "ok": true,
         "error": null,
-        "checked_at": "2026-12-23T06:23:08.564645+00:00",
-        "latency_ms": 4646
+        "checked_at": "2026-12-23T14:09:48.870711+00:00",
+        "latency_ms": 5598
       }
     },
     "s3waas_gadchiroli": {
@@ -3429,8 +3429,8 @@
         "source": "s3waas_gadchiroli",
         "ok": true,
         "error": null,
-        "checked_at": "2026-12-23T06:23:02.985973+00:00",
-        "latency_ms": 5574
+        "checked_at": "2026-12-23T14:09:43.349749+00:00",
+        "latency_ms": 5517
       }
     },
     "s3waas_dhule": {
@@ -3488,8 +3488,8 @@
         "source": "s3waas_dhule",
         "ok": true,
         "error": null,
-        "checked_at": "2026-12-23T06:22:57.905831+00:00",
-        "latency_ms": 5076
+        "checked_at": "2026-12-23T14:09:37.857654+00:00",
+        "latency_ms": 5488
       }
     },
     "s3waas_jalgaon": {
@@ -3547,8 +3547,8 @@
         "source": "s3waas_jalgaon",
         "ok": true,
         "error": null,
-        "checked_at": "2026-12-23T06:23:13.214608+00:00",
-        "latency_ms": 5467
+        "checked_at": "2026-12-23T14:09:54.472662+00:00",
+        "latency_ms": 4411
       }
     },
     "s3waas_jalna": {
@@ -3606,8 +3606,8 @@
         "source": "s3waas_jalna",
         "ok": true,
         "error": null,
-        "checked_at": "2026-12-23T06:23:18.685685+00:00",
-        "latency_ms": 4926
+        "checked_at": "2026-12-23T14:09:58.888067+00:00",
+        "latency_ms": 4483
       }
     },
     "s3waas_kolhapur": {
@@ -3666,8 +3666,8 @@
         "source": "s3waas_kolhapur",
         "ok": true,
         "error": null,
-        "checked_at": "2026-12-23T06:23:23.615722+00:00",
-        "latency_ms": 5268
+        "checked_at": "2026-12-23T14:10:03.375122+00:00",
+        "latency_ms": 5411
       }
     },
     "s3waas_latur": {
@@ -3725,8 +3725,8 @@
         "source": "s3waas_latur",
         "ok": true,
         "error": null,
-        "checked_at": "2026-12-23T06:23:28.888473+00:00",
-        "latency_ms": 5147
+        "checked_at": "2026-12-23T14:10:08.790631+00:00",
+        "latency_ms": 5402
       }
     },
     "s3waas_mumbaisuburban": {
@@ -3752,8 +3752,8 @@
         "source": "s3waas_mumbaisuburban",
         "ok": true,
         "error": null,
-        "checked_at": "2026-12-23T06:23:39.090487+00:00",
-        "latency_ms": 5319
+        "checked_at": "2026-12-23T14:10:19.592576+00:00",
+        "latency_ms": 4873
       }
     },
     "s3waas_mumbaicity": {
@@ -3812,8 +3812,8 @@
         "source": "s3waas_mumbaicity",
         "ok": true,
         "error": null,
-        "checked_at": "2026-12-23T06:23:34.039844+00:00",
-        "latency_ms": 5046
+        "checked_at": "2026-12-23T14:10:14.197242+00:00",
+        "latency_ms": 5391
       }
     },
     "gepnic_jharkhand": {
@@ -3872,8 +3872,8 @@
         "source": "gepnic_jharkhand",
         "ok": false,
         "error": "ConnectTimeout: timed out",
-        "checked_at": "2026-12-23T06:20:21.291351+00:00",
-        "latency_ms": 15309
+        "checked_at": "2026-12-23T14:07:03.488357+00:00",
+        "latency_ms": 15310
       }
     },
     "s3waas_nagpur": {
@@ -3931,8 +3931,8 @@
         "source": "s3waas_nagpur",
         "ok": true,
         "error": null,
-        "checked_at": "2026-12-23T06:23:44.413808+00:00",
-        "latency_ms": 4717
+        "checked_at": "2026-12-23T14:10:24.469721+00:00",
+        "latency_ms": 5669
       }
     },
     "s3waas_nanded": {
@@ -3990,8 +3990,8 @@
         "source": "s3waas_nanded",
         "ok": true,
         "error": null,
-        "checked_at": "2026-12-23T06:23:49.134767+00:00",
-        "latency_ms": 5151
+        "checked_at": "2026-12-23T14:10:30.143405+00:00",
+        "latency_ms": 4694
       }
     },
     "s3waas_nandurbar": {
@@ -4049,8 +4049,8 @@
         "source": "s3waas_nandurbar",
         "ok": true,
         "error": null,
-        "checked_at": "2026-12-23T06:23:54.290166+00:00",
-        "latency_ms": 5468
+        "checked_at": "2026-12-23T14:10:34.841853+00:00",
+        "latency_ms": 5167
       }
     },
     "s3waas_nashik": {
@@ -4108,8 +4108,8 @@
         "source": "s3waas_nashik",
         "ok": true,
         "error": null,
-        "checked_at": "2026-12-23T06:23:59.762840+00:00",
-        "latency_ms": 4723
+        "checked_at": "2026-12-23T14:10:40.013458+00:00",
+        "latency_ms": 5325
       }
     },
     "s3waas_pune": {
@@ -4135,8 +4135,8 @@
         "source": "s3waas_pune",
         "ok": true,
         "error": null,
-        "checked_at": "2026-12-23T06:24:14.890014+00:00",
-        "latency_ms": 4845
+        "checked_at": "2026-12-23T14:10:54.497166+00:00",
+        "latency_ms": 5397
       }
     },
     "s3waas_parbhani": {
@@ -4194,8 +4194,8 @@
         "source": "s3waas_parbhani",
         "ok": true,
         "error": null,
-        "checked_at": "2026-12-23T06:24:10.005040+00:00",
-        "latency_ms": 4881
+        "checked_at": "2026-12-23T14:10:49.909820+00:00",
+        "latency_ms": 4583
       }
     },
     "s3waas_palghar": {
@@ -4253,8 +4253,8 @@
         "source": "s3waas_palghar",
         "ok": true,
         "error": null,
-        "checked_at": "2026-12-23T06:24:04.490037+00:00",
-        "latency_ms": 5511
+        "checked_at": "2026-12-23T14:10:45.343080+00:00",
+        "latency_ms": 4562
       }
     },
     "s3waas_raigad": {
@@ -4312,8 +4312,8 @@
         "source": "s3waas_raigad",
         "ok": true,
         "error": null,
-        "checked_at": "2026-12-23T06:24:19.738872+00:00",
-        "latency_ms": 5261
+        "checked_at": "2026-12-23T14:10:59.898497+00:00",
+        "latency_ms": 4963
       }
     },
     "s3waas_solapur": {
@@ -4339,8 +4339,8 @@
         "source": "s3waas_solapur",
         "ok": true,
         "error": null,
-        "checked_at": "2026-12-23T06:24:29.603689+00:00",
-        "latency_ms": 5958
+        "checked_at": "2026-12-23T14:11:10.113527+00:00",
+        "latency_ms": 5799
       }
     },
     "gepnic_gsl": {
@@ -4399,8 +4399,8 @@
         "source": "gepnic_gsl",
         "ok": false,
         "error": "captcha on landing page",
-        "checked_at": "2026-12-23T06:21:54.598694+00:00",
-        "latency_ms": 6240
+        "checked_at": "2026-12-23T14:08:36.084159+00:00",
+        "latency_ms": 5061
       }
     },
     "s3waas_thane": {
@@ -4458,8 +4458,8 @@
         "source": "s3waas_thane",
         "ok": true,
         "error": null,
-        "checked_at": "2026-12-23T06:24:35.565915+00:00",
-        "latency_ms": 5934
+        "checked_at": "2026-12-23T14:11:15.917094+00:00",
+        "latency_ms": 4895
       }
     },
     "s3waas_washim": {
@@ -4517,8 +4517,8 @@
         "source": "s3waas_washim",
         "ok": true,
         "error": null,
-        "checked_at": "2026-12-23T06:24:47.062703+00:00",
-        "latency_ms": 4468
+        "checked_at": "2026-12-23T14:11:26.171372+00:00",
+        "latency_ms": 4913
       }
     },
     "s3waas_ratnagiri": {
@@ -4576,8 +4576,8 @@
         "source": "s3waas_ratnagiri",
         "ok": true,
         "error": null,
-        "checked_at": "2026-12-23T06:24:25.004119+00:00",
-        "latency_ms": 4595
+        "checked_at": "2026-12-23T14:11:04.865282+00:00",
+        "latency_ms": 5244
       }
     },
     "s3waas_yavatmal": {
@@ -4635,8 +4635,8 @@
         "source": "s3waas_yavatmal",
         "ok": true,
         "error": null,
-        "checked_at": "2026-12-23T06:24:51.535022+00:00",
-        "latency_ms": 5796
+        "checked_at": "2026-12-23T14:11:31.088292+00:00",
+        "latency_ms": 4798
       }
     },
     "s3waas_wardha": {
@@ -4694,8 +4694,8 @@
         "source": "s3waas_wardha",
         "ok": true,
         "error": null,
-        "checked_at": "2026-12-23T06:24:41.504973+00:00",
-        "latency_ms": 5553
+        "checked_at": "2026-12-23T14:11:20.816484+00:00",
+        "latency_ms": 5351
       }
     },
     "mahatransco_tenders": {
@@ -4721,8 +4721,8 @@
         "source": "mahatransco_tenders",
         "ok": false,
         "error": "ConnectTimeout: timed out",
-        "checked_at": "2026-12-23T06:22:11.435645+00:00",
-        "latency_ms": 15040
+        "checked_at": "2026-12-23T14:08:52.927350+00:00",
+        "latency_ms": 15088
       }
     },
     "gepnic_west_bengal": {
@@ -4781,8 +4781,8 @@
         "source": "gepnic_west_bengal",
         "ok": false,
         "error": "ConnectTimeout: timed out",
-        "checked_at": "2026-12-23T06:20:36.605219+00:00",
-        "latency_ms": 15281
+        "checked_at": "2026-12-23T14:07:18.802580+00:00",
+        "latency_ms": 15292
       }
     },
     "cppp_state": {
@@ -4830,8 +4830,8 @@
         "source": "cppp_state",
         "ok": false,
         "error": "expected CPPP listing markers missing",
-        "checked_at": "2026-12-23T06:17:07.628072+00:00",
-        "latency_ms": 5349
+        "checked_at": "2026-12-23T14:03:44.593839+00:00",
+        "latency_ms": 5360
       }
     },
     "gepnic_central_eprocure": {
@@ -4889,8 +4889,8 @@
         "source": "gepnic_central_eprocure",
         "ok": false,
         "error": "captcha on landing page",
-        "checked_at": "2026-12-23T06:17:12.981882+00:00",
-        "latency_ms": 5058
+        "checked_at": "2026-12-23T14:03:49.958221+00:00",
+        "latency_ms": 6258
       },
       "last_success": "2026-11-25T03:51:10.389499+00:00"
     }
