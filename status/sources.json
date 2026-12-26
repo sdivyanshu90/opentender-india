@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-26T06:25:09.179060+00:00",
+  "generated_at": "2026-12-26T13:37:14.354487+00:00",
   "sources": {
     "cppp_epublish": {
       "status": "ACTIVE",
@@ -15,7 +15,8 @@
       "parser_version": "gepnic-cppp_epublish-1.0.0",
       "name": "CPPP ePublishing (Central Public Procurement Portal)",
       "region": "Central Government",
-      "policy_notes": null
+      "policy_notes": null,
+      "portal_url": "https://eprocure.gov.in/epublish"
     },
     "cppp_state": {
       "status": "DEGRADED",
@@ -31,7 +32,8 @@
       "parser_version": "cppp_state-1.0.0",
       "name": "CPPP state tenders (all states, closing-by-day listing)",
       "region": "All states (CPPP state tenders)",
-      "policy_notes": "Listing pages only; the tender detail pages are CAPTCHA-gated and never fetched. Search the Tender ID on the owning state portal for details."
+      "policy_notes": "The legacy closing-by-day listing was unavailable on 26 December 2026. Search the Tender ID on the owning state portal for details.",
+      "portal_url": "https://eprocure.gov.in"
     },
     "gem_bids": {
       "status": "DEGRADED",
@@ -47,7 +49,8 @@
       "parser_version": "gem-1.0.0",
       "name": "GeM BidPlus (Government e-Marketplace)",
       "region": "Central / all-India",
-      "policy_notes": null
+      "policy_notes": null,
+      "portal_url": "https://bidplus.gem.gov.in"
     },
     "gepnic_arunachal": {
       "status": "DEGRADED",
@@ -63,7 +66,8 @@
       "parser_version": "gepnic-1.0.0",
       "name": "Arunachal Pradesh eProcurement (GePNIC)",
       "region": "Arunachal Pradesh",
-      "policy_notes": null
+      "policy_notes": null,
+      "portal_url": "https://arunachaltenders.gov.in"
     },
     "gepnic_assam": {
       "status": "DEGRADED",
@@ -79,7 +83,8 @@
       "parser_version": "gepnic-1.0.0",
       "name": "Assam eProcurement (GePNIC)",
       "region": "Assam",
-      "policy_notes": null
+      "policy_notes": null,
+      "portal_url": "https://assamtenders.gov.in"
     },
     "gepnic_bel": {
       "status": "DEGRADED",
@@ -95,7 +100,8 @@
       "parser_version": "gepnic-1.0.0",
       "name": "Bharat Electronics Ltd eProcurement",
       "region": "PSU (MoD)",
-      "policy_notes": null
+      "policy_notes": null,
+      "portal_url": "https://eprocurebel.co.in"
     },
     "gepnic_bhel": {
       "status": "CAPTCHA_LIMITED",
@@ -111,7 +117,8 @@
       "parser_version": "gepnic-1.0.0",
       "name": "BHEL eProcurement (GePNIC)",
       "region": "PSU (Heavy Industries)",
-      "policy_notes": null
+      "policy_notes": null,
+      "portal_url": "https://eprocurebhel.co.in"
     },
     "gepnic_central_eprocure": {
       "status": "CAPTCHA_LIMITED",
@@ -127,7 +134,8 @@
       "parser_version": "gepnic-1.0.0",
       "name": "CPPP eProcure eProcurement (GePNIC)",
       "region": "Central Government",
-      "policy_notes": null
+      "policy_notes": null,
+      "portal_url": "https://eprocure.gov.in"
     },
     "gepnic_central_etenders": {
       "status": "CAPTCHA_LIMITED",
@@ -143,7 +151,8 @@
       "parser_version": "gepnic-1.0.0",
       "name": "etenders.gov.in (CPPP alias) eProcurement (GePNIC)",
       "region": "Central Government",
-      "policy_notes": null
+      "policy_notes": null,
+      "portal_url": "https://etenders.gov.in"
     },
     "gepnic_chandigarh": {
       "status": "DEGRADED",
@@ -159,7 +168,8 @@
       "parser_version": "gepnic-1.0.0",
       "name": "Chandigarh eProcurement (GePNIC)",
       "region": "Chandigarh",
-      "policy_notes": null
+      "policy_notes": null,
+      "portal_url": "https://etenders.chd.nic.in"
     },
     "gepnic_coal_india": {
       "status": "DEGRADED",
@@ -175,7 +185,8 @@
       "parser_version": "gepnic-1.0.0",
       "name": "Coal India eProcurement (GePNIC)",
       "region": "PSU (Coal)",
-      "policy_notes": null
+      "policy_notes": null,
+      "portal_url": "https://coalindiatenders.nic.in"
     },
     "gepnic_cpcl": {
       "status": "CAPTCHA_LIMITED",
@@ -191,7 +202,8 @@
       "parser_version": "gepnic-1.0.0",
       "name": "CPCL eProcurement (GePNIC)",
       "region": "PSU (Petroleum)",
-      "policy_notes": null
+      "policy_notes": null,
+      "portal_url": "https://cpcletenders.nic.in"
     },
     "gepnic_defproc": {
       "status": "CAPTCHA_LIMITED",
@@ -207,7 +219,8 @@
       "parser_version": "gepnic-1.0.0",
       "name": "Defence Procurement eProcurement (GePNIC)",
       "region": "Defence",
-      "policy_notes": null
+      "policy_notes": null,
+      "portal_url": "https://defproc.gov.in"
     },
     "gepnic_delhi": {
       "status": "CAPTCHA_LIMITED",
@@ -223,7 +236,8 @@
       "parser_version": "gepnic-1.0.0",
       "name": "Delhi eProcurement (GePNIC)",
       "region": "Delhi",
-      "policy_notes": null
+      "policy_notes": null,
+      "portal_url": "https://govtprocurement.delhi.gov.in"
     },
     "gepnic_dnhdd": {
       "status": "DEGRADED",
@@ -239,7 +253,8 @@
       "parser_version": "gepnic-1.0.0",
       "name": "Dadra & Nagar Haveli and Daman & Diu eProcurement (GePNIC)",
       "region": "Dadra and Nagar Haveli and Daman and Diu",
-      "policy_notes": null
+      "policy_notes": null,
+      "portal_url": "https://ddtenders.gov.in"
     },
     "gepnic_gsl": {
       "status": "DEGRADED",
@@ -255,7 +270,8 @@
       "parser_version": "gepnic-1.0.0",
       "name": "Goa Shipyard eProcurement (GePNIC)",
       "region": "PSU (MoD)",
-      "policy_notes": null
+      "policy_notes": null,
+      "portal_url": "https://eprocuregsl.nic.in"
     },
     "gepnic_himachal": {
       "status": "DEGRADED",
@@ -271,7 +287,8 @@
       "parser_version": "gepnic-1.0.0",
       "name": "Himachal Pradesh eProcurement (GePNIC)",
       "region": "Himachal Pradesh",
-      "policy_notes": null
+      "policy_notes": null,
+      "portal_url": "https://hptenders.gov.in"
     },
     "gepnic_iocl": {
       "status": "CAPTCHA_LIMITED",
@@ -287,7 +304,8 @@
       "parser_version": "gepnic-1.0.0",
       "name": "IOCL eProcurement (GePNIC)",
       "region": "PSU (Petroleum)",
-      "policy_notes": null
+      "policy_notes": null,
+      "portal_url": "https://iocletenders.nic.in"
     },
     "gepnic_jammu_kashmir": {
       "status": "DEGRADED",
@@ -303,7 +321,8 @@
       "parser_version": "gepnic-1.0.0",
       "name": "J&K eTenders (GePNIC)",
       "region": "Jammu and Kashmir",
-      "policy_notes": null
+      "policy_notes": null,
+      "portal_url": "https://jktenders.gov.in"
     },
     "gepnic_jharkhand": {
       "status": "DEGRADED",
@@ -319,7 +338,8 @@
       "parser_version": "gepnic-1.0.0",
       "name": "Jharkhand eProcurement (GePNIC)",
       "region": "Jharkhand",
-      "policy_notes": null
+      "policy_notes": null,
+      "portal_url": "https://jharkhandtenders.gov.in"
     },
     "gepnic_kerala": {
       "status": "CAPTCHA_LIMITED",
@@ -335,7 +355,8 @@
       "parser_version": "gepnic-1.0.0",
       "name": "Kerala eTenders (GePNIC)",
       "region": "Kerala",
-      "policy_notes": null
+      "policy_notes": null,
+      "portal_url": "https://etenders.kerala.gov.in"
     },
     "gepnic_lakshadweep": {
       "status": "CAPTCHA_LIMITED",
@@ -351,7 +372,8 @@
       "parser_version": "gepnic-1.0.0",
       "name": "Lakshadweep eProcurement (GePNIC)",
       "region": "Lakshadweep",
-      "policy_notes": null
+      "policy_notes": null,
+      "portal_url": "https://tendersutl.gov.in"
     },
     "gepnic_madhya_pradesh": {
       "status": "DEGRADED",
@@ -367,7 +389,8 @@
       "parser_version": "gepnic-1.0.0",
       "name": "MP Tenders (GePNIC)",
       "region": "Madhya Pradesh",
-      "policy_notes": null
+      "policy_notes": null,
+      "portal_url": "https://mptenders.gov.in"
     },
     "gepnic_manipur": {
       "status": "DEGRADED",
@@ -383,7 +406,8 @@
       "parser_version": "gepnic-1.0.0",
       "name": "Manipur eProcurement (GePNIC)",
       "region": "Manipur",
-      "policy_notes": null
+      "policy_notes": null,
+      "portal_url": "https://manipurtenders.gov.in"
     },
     "gepnic_meghalaya": {
       "status": "DEGRADED",
@@ -399,7 +423,8 @@
       "parser_version": "gepnic-1.0.0",
       "name": "Meghalaya eProcurement (GePNIC)",
       "region": "Meghalaya",
-      "policy_notes": null
+      "policy_notes": null,
+      "portal_url": "https://meghalayatenders.gov.in"
     },
     "gepnic_nagaland": {
       "status": "DEGRADED",
@@ -415,7 +440,8 @@
       "parser_version": "gepnic-1.0.0",
       "name": "Nagaland eProcurement (GePNIC)",
       "region": "Nagaland",
-      "policy_notes": null
+      "policy_notes": null,
+      "portal_url": "https://nagalandtenders.gov.in"
     },
     "gepnic_ntpc": {
       "status": "CAPTCHA_LIMITED",
@@ -431,7 +457,8 @@
       "parser_version": "gepnic-1.0.0",
       "name": "NTPC eProcurement (GePNIC)",
       "region": "PSU (Power)",
-      "policy_notes": null
+      "policy_notes": null,
+      "portal_url": "https://eprocurentpc.nic.in"
     },
     "gepnic_odisha": {
       "status": "CAPTCHA_LIMITED",
@@ -447,7 +474,8 @@
       "parser_version": "gepnic-1.0.0",
       "name": "Odisha eProcurement (GePNIC)",
       "region": "Odisha",
-      "policy_notes": null
+      "policy_notes": null,
+      "portal_url": "https://tendersodisha.gov.in"
     },
     "gepnic_pmgsy": {
       "status": "CAPTCHA_LIMITED",
@@ -463,7 +491,8 @@
       "parser_version": "gepnic-1.0.0",
       "name": "PMGSY national eProcurement (GePNIC)",
       "region": "Central Government",
-      "policy_notes": null
+      "policy_notes": null,
+      "portal_url": "https://pmgsytenders.gov.in"
     },
     "gepnic_puducherry": {
       "status": "DEGRADED",
@@ -479,7 +508,8 @@
       "parser_version": "gepnic-1.0.0",
       "name": "Puducherry eProcurement (GePNIC)",
       "region": "Puducherry",
-      "policy_notes": null
+      "policy_notes": null,
+      "portal_url": "https://pudutenders.gov.in"
     },
     "gepnic_punjab": {
       "status": "DEGRADED",
@@ -495,7 +525,8 @@
       "parser_version": "gepnic-1.0.0",
       "name": "Punjab eProcurement (GePNIC)",
       "region": "Punjab",
-      "policy_notes": null
+      "policy_notes": null,
+      "portal_url": "https://eproc.punjab.gov.in"
     },
     "gepnic_rajasthan": {
       "status": "CAPTCHA_LIMITED",
@@ -511,7 +542,8 @@
       "parser_version": "gepnic-1.0.0",
       "name": "Rajasthan eProcurement (GePNIC)",
       "region": "Rajasthan",
-      "policy_notes": null
+      "policy_notes": null,
+      "portal_url": "https://eproc.rajasthan.gov.in"
     },
     "gepnic_tamil_nadu": {
       "status": "CAPTCHA_LIMITED",
@@ -527,7 +559,8 @@
       "parser_version": "gepnic-1.0.0",
       "name": "Tamil Nadu eProcurement (GePNIC)",
       "region": "Tamil Nadu",
-      "policy_notes": null
+      "policy_notes": null,
+      "portal_url": "https://tntenders.gov.in"
     },
     "gepnic_tripura": {
       "status": "DEGRADED",
@@ -543,7 +576,8 @@
       "parser_version": "gepnic-1.0.0",
       "name": "Tripura eProcurement (GePNIC)",
       "region": "Tripura",
-      "policy_notes": null
+      "policy_notes": null,
+      "portal_url": "https://tripuratenders.gov.in"
     },
     "gepnic_up": {
       "status": "CAPTCHA_LIMITED",
@@ -559,7 +593,8 @@
       "parser_version": "gepnic-1.0.0",
       "name": "Uttar Pradesh eProcurement (GePNIC)",
       "region": "Uttar Pradesh",
-      "policy_notes": null
+      "policy_notes": null,
+      "portal_url": "https://etender.up.nic.in"
     },
     "gepnic_uttarakhand": {
       "status": "CAPTCHA_LIMITED",
@@ -575,7 +610,8 @@
       "parser_version": "gepnic-1.0.0",
       "name": "Uttarakhand eProcurement (GePNIC)",
       "region": "Uttarakhand",
-      "policy_notes": null
+      "policy_notes": null,
+      "portal_url": "https://uktenders.gov.in"
     },
     "gepnic_west_bengal": {
       "status": "DEGRADED",
@@ -591,7 +627,8 @@
       "parser_version": "gepnic-1.0.0",
       "name": "West Bengal eProcurement (GePNIC)",
       "region": "West Bengal",
-      "policy_notes": null
+      "policy_notes": null,
+      "portal_url": "https://wbtenders.gov.in"
     },
     "ireps_works": {
       "status": "DISABLED",
@@ -607,7 +644,8 @@
       "parser_version": "ireps-1.0.0",
       "name": "Indian Railways E-Procurement (Works module)",
       "region": "Indian Railways",
-      "policy_notes": null
+      "policy_notes": null,
+      "portal_url": "https://www.ireps.gov.in"
     },
     "mahagenco_notices": {
       "status": "ACTIVE",
@@ -623,7 +661,8 @@
       "parser_version": "notice-pages-0.1.0",
       "name": "MahaGenco tender notices",
       "region": "Maharashtra",
-      "policy_notes": null
+      "policy_notes": null,
+      "portal_url": "https://www.mahagenco.in/tenders"
     },
     "mahatransco_tenders": {
       "status": "DEGRADED",
@@ -639,7 +678,8 @@
       "parser_version": "notice_pages-1.0.0",
       "name": "MahaTransco (MSETCL) active tenders",
       "region": "Maharashtra",
-      "policy_notes": null
+      "policy_notes": null,
+      "portal_url": "https://www.mahatransco.in/tenders/active"
     },
     "msedcl_tenders": {
       "status": "ACTIVE",
@@ -655,7 +695,8 @@
       "parser_version": "notice-pages-0.1.0",
       "name": "MSEDCL (Mahadiscom) supplier tenders",
       "region": "Maharashtra",
-      "policy_notes": null
+      "policy_notes": null,
+      "portal_url": "https://www.mahadiscom.in/en/supplier/tenders"
     },
     "s3waas_akola": {
       "status": "ACTIVE",
@@ -671,7 +712,8 @@
       "parser_version": "s3waas-0.1.0",
       "name": "Akola district tenders (S3WaaS)",
       "region": "Maharashtra",
-      "policy_notes": null
+      "policy_notes": null,
+      "portal_url": "https://akola.gov.in"
     },
     "s3waas_amravati": {
       "status": "ACTIVE",
@@ -687,7 +729,8 @@
       "parser_version": "s3waas-0.1.0",
       "name": "Amravati district tenders (S3WaaS)",
       "region": "Maharashtra",
-      "policy_notes": null
+      "policy_notes": null,
+      "portal_url": "https://amravati.gov.in"
     },
     "s3waas_beed": {
       "status": "ACTIVE",
@@ -703,7 +746,8 @@
       "parser_version": "s3waas-0.1.0",
       "name": "Beed district tenders (S3WaaS)",
       "region": "Maharashtra",
-      "policy_notes": null
+      "policy_notes": null,
+      "portal_url": "https://beed.gov.in"
     },
     "s3waas_bhandara": {
       "status": "TEMPORARILY_BROKEN",
@@ -719,7 +763,8 @@
       "parser_version": "s3waas-0.1.0",
       "name": "Bhandara district tenders (S3WaaS)",
       "region": "Maharashtra",
-      "policy_notes": null
+      "policy_notes": null,
+      "portal_url": "https://bhandara.gov.in"
     },
     "s3waas_dhule": {
       "status": "ACTIVE",
@@ -735,7 +780,8 @@
       "parser_version": "s3waas-0.1.0",
       "name": "Dhule district tenders (S3WaaS)",
       "region": "Maharashtra",
-      "policy_notes": null
+      "policy_notes": null,
+      "portal_url": "https://dhule.gov.in"
     },
     "s3waas_gadchiroli": {
       "status": "TEMPORARILY_BROKEN",
@@ -751,7 +797,8 @@
       "parser_version": "s3waas-0.1.0",
       "name": "Gadchiroli district tenders (S3WaaS)",
       "region": "Maharashtra",
-      "policy_notes": null
+      "policy_notes": null,
+      "portal_url": "https://gadchiroli.gov.in"
     },
     "s3waas_gondia": {
       "status": "DEGRADED",
@@ -767,7 +814,8 @@
       "parser_version": "s3waas-1.0.0",
       "name": "Gondia district tenders (S3WaaS)",
       "region": "Maharashtra",
-      "policy_notes": null
+      "policy_notes": null,
+      "portal_url": "https://gondia.gov.in"
     },
     "s3waas_jalgaon": {
       "status": "ACTIVE",
@@ -783,7 +831,8 @@
       "parser_version": "s3waas-0.1.0",
       "name": "Jalgaon district tenders (S3WaaS)",
       "region": "Maharashtra",
-      "policy_notes": null
+      "policy_notes": null,
+      "portal_url": "https://jalgaon.gov.in"
     },
     "s3waas_jalna": {
       "status": "ACTIVE",
@@ -799,7 +848,8 @@
       "parser_version": "s3waas-0.1.0",
       "name": "Jalna district tenders (S3WaaS)",
       "region": "Maharashtra",
-      "policy_notes": null
+      "policy_notes": null,
+      "portal_url": "https://jalna.gov.in"
     },
     "s3waas_kolhapur": {
       "status": "DEGRADED",
@@ -815,7 +865,8 @@
       "parser_version": "s3waas-1.0.0",
       "name": "Kolhapur district tenders (S3WaaS)",
       "region": "Maharashtra",
-      "policy_notes": null
+      "policy_notes": null,
+      "portal_url": "https://kolhapur.gov.in"
     },
     "s3waas_latur": {
       "status": "ACTIVE",
@@ -831,7 +882,8 @@
       "parser_version": "s3waas-0.1.0",
       "name": "Latur district tenders (S3WaaS)",
       "region": "Maharashtra",
-      "policy_notes": null
+      "policy_notes": null,
+      "portal_url": "https://latur.gov.in"
     },
     "s3waas_mumbaicity": {
       "status": "DEGRADED",
@@ -847,7 +899,8 @@
       "parser_version": "s3waas-1.0.0",
       "name": "Mumbai City district tenders (S3WaaS)",
       "region": "Maharashtra",
-      "policy_notes": null
+      "policy_notes": null,
+      "portal_url": "https://mumbaicity.gov.in"
     },
     "s3waas_mumbaisuburban": {
       "status": "DEGRADED",
@@ -863,7 +916,8 @@
       "parser_version": "s3waas-1.0.0",
       "name": "Mumbai Suburban district tenders (S3WaaS)",
       "region": "Maharashtra",
-      "policy_notes": null
+      "policy_notes": null,
+      "portal_url": "https://mumbaisuburban.gov.in"
     },
     "s3waas_nagpur": {
       "status": "ACTIVE",
@@ -879,7 +933,8 @@
       "parser_version": "s3waas-0.1.0",
       "name": "Nagpur district tenders (S3WaaS)",
       "region": "Maharashtra",
-      "policy_notes": null
+      "policy_notes": null,
+      "portal_url": "https://nagpur.gov.in"
     },
     "s3waas_nanded": {
       "status": "ACTIVE",
@@ -895,7 +950,8 @@
       "parser_version": "s3waas-0.1.0",
       "name": "Nanded district tenders (S3WaaS)",
       "region": "Maharashtra",
-      "policy_notes": null
+      "policy_notes": null,
+      "portal_url": "https://nanded.gov.in"
     },
     "s3waas_nandurbar": {
       "status": "ACTIVE",
@@ -911,7 +967,8 @@
       "parser_version": "s3waas-0.1.0",
       "name": "Nandurbar district tenders (S3WaaS)",
       "region": "Maharashtra",
-      "policy_notes": null
+      "policy_notes": null,
+      "portal_url": "https://nandurbar.gov.in"
     },
     "s3waas_nashik": {
       "status": "ACTIVE",
@@ -927,7 +984,8 @@
       "parser_version": "s3waas-0.1.0",
       "name": "Nashik district tenders (S3WaaS)",
       "region": "Maharashtra",
-      "policy_notes": null
+      "policy_notes": null,
+      "portal_url": "https://nashik.gov.in"
     },
     "s3waas_palghar": {
       "status": "ACTIVE",
@@ -943,7 +1001,8 @@
       "parser_version": "s3waas-0.1.0",
       "name": "Palghar district tenders (S3WaaS)",
       "region": "Maharashtra",
-      "policy_notes": null
+      "policy_notes": null,
+      "portal_url": "https://palghar.gov.in"
     },
     "s3waas_parbhani": {
       "status": "ACTIVE",
@@ -959,7 +1018,8 @@
       "parser_version": "s3waas-0.1.0",
       "name": "Parbhani district tenders (S3WaaS)",
       "region": "Maharashtra",
-      "policy_notes": null
+      "policy_notes": null,
+      "portal_url": "https://parbhani.gov.in"
     },
     "s3waas_pune": {
       "status": "DEGRADED",
@@ -975,7 +1035,8 @@
       "parser_version": "s3waas-1.0.0",
       "name": "Pune district tenders (S3WaaS)",
       "region": "Maharashtra",
-      "policy_notes": null
+      "policy_notes": null,
+      "portal_url": "https://pune.gov.in"
     },
     "s3waas_raigad": {
       "status": "ACTIVE",
@@ -991,7 +1052,8 @@
       "parser_version": "s3waas-0.1.0",
       "name": "Raigad district tenders (S3WaaS)",
       "region": "Maharashtra",
-      "policy_notes": null
+      "policy_notes": null,
+      "portal_url": "https://raigad.gov.in"
     },
     "s3waas_ratnagiri": {
       "status": "ACTIVE",
@@ -1007,7 +1069,8 @@
       "parser_version": "s3waas-0.1.0",
       "name": "Ratnagiri district tenders (S3WaaS)",
       "region": "Maharashtra",
-      "policy_notes": null
+      "policy_notes": null,
+      "portal_url": "https://ratnagiri.gov.in"
     },
     "s3waas_solapur": {
       "status": "DEGRADED",
@@ -1023,7 +1086,8 @@
       "parser_version": "s3waas-1.0.0",
       "name": "Solapur district tenders (S3WaaS)",
       "region": "Maharashtra",
-      "policy_notes": null
+      "policy_notes": null,
+      "portal_url": "https://solapur.gov.in"
     },
     "s3waas_thane": {
       "status": "ACTIVE",
@@ -1039,7 +1103,8 @@
       "parser_version": "s3waas-0.1.0",
       "name": "Thane district tenders (S3WaaS)",
       "region": "Maharashtra",
-      "policy_notes": null
+      "policy_notes": null,
+      "portal_url": "https://thane.nic.in"
     },
     "s3waas_wardha": {
       "status": "ACTIVE",
@@ -1055,7 +1120,8 @@
       "parser_version": "s3waas-0.1.0",
       "name": "Wardha district tenders (S3WaaS)",
       "region": "Maharashtra",
-      "policy_notes": null
+      "policy_notes": null,
+      "portal_url": "https://wardha.gov.in"
     },
     "s3waas_washim": {
       "status": "ACTIVE",
@@ -1071,7 +1137,8 @@
       "parser_version": "s3waas-0.1.0",
       "name": "Washim district tenders (S3WaaS)",
       "region": "Maharashtra",
-      "policy_notes": null
+      "policy_notes": null,
+      "portal_url": "https://washim.gov.in"
     },
     "s3waas_yavatmal": {
       "status": "ACTIVE",
@@ -1087,13 +1154,15 @@
       "parser_version": "s3waas-0.1.0",
       "name": "Yavatmal district tenders (S3WaaS)",
       "region": "Maharashtra",
-      "policy_notes": null
+      "policy_notes": null,
+      "portal_url": "https://yavatmal.gov.in"
     },
     "mahatenders": {
       "status": "POLICY_RESTRICTED",
       "name": "MahaTenders (Maharashtra eProcurement)",
       "region": "Maharashtra",
-      "policy_notes": "robots.txt disallows all crawling. Adapter disabled unless explicitly overridden locally. Home widgets and detail pages are public but listings, search and document downloads are CAPTCHA-gated; we never bypass CAPTCHA.\n"
+      "policy_notes": "robots.txt disallows all crawling. Adapter disabled unless explicitly overridden locally. Home widgets and detail pages are public but listings, search and document downloads are CAPTCHA-gated; we never bypass CAPTCHA.\n",
+      "portal_url": "https://mahatenders.gov.in"
     }
   },
   "records": {
@@ -1152,8 +1221,8 @@
         "source": "cppp_epublish",
         "ok": true,
         "error": null,
-        "checked_at": "2026-12-26T06:23:52.445824+00:00",
-        "latency_ms": 5734
+        "checked_at": "2026-12-26T13:36:00.067384+00:00",
+        "latency_ms": 4928
       }
     },
     "gem_bids": {
@@ -1179,9 +1248,9 @@
       "last_healthcheck": {
         "source": "gem_bids",
         "ok": false,
-        "error": "ConnectTimeout: timed out",
-        "checked_at": "2026-12-26T06:23:58.183967+00:00",
-        "latency_ms": 8538
+        "error": "GeM unavailable or blocked from this network: cannot connect to https://bidplus.gem.gov.in (ConnectError).",
+        "checked_at": "2026-12-26T13:36:04.999231+00:00",
+        "latency_ms": 8515
       }
     },
     "gepnic_bel": {
@@ -1240,8 +1309,8 @@
         "source": "gepnic_bel",
         "ok": false,
         "error": "ConnectTimeout: timed out",
-        "checked_at": "2026-12-26T06:24:54.107693+00:00",
-        "latency_ms": 15070
+        "checked_at": "2026-12-26T13:36:59.256035+00:00",
+        "latency_ms": 15098
       }
     },
     "gepnic_jammu_kashmir": {
@@ -1300,8 +1369,8 @@
         "source": "gepnic_jammu_kashmir",
         "ok": false,
         "error": "ConnectTimeout: timed out",
-        "checked_at": "2026-12-26T06:24:38.583548+00:00",
-        "latency_ms": 15520
+        "checked_at": "2026-12-26T13:36:43.978634+00:00",
+        "latency_ms": 15273
       }
     },
     "gepnic_kerala": {
@@ -1360,8 +1429,8 @@
         "source": "gepnic_kerala",
         "ok": false,
         "error": "captcha on landing page",
-        "checked_at": "2026-12-26T06:24:12.572225+00:00",
-        "latency_ms": 5250
+        "checked_at": "2026-12-26T13:36:18.729399+00:00",
+        "latency_ms": 5235
       }
     },
     "gepnic_madhya_pradesh": {
@@ -1420,8 +1489,8 @@
         "source": "gepnic_madhya_pradesh",
         "ok": false,
         "error": "ConnectTimeout: timed out",
-        "checked_at": "2026-12-26T06:24:17.826256+00:00",
-        "latency_ms": 15515
+        "checked_at": "2026-12-26T13:36:23.969233+00:00",
+        "latency_ms": 15290
       }
     },
     "gepnic_rajasthan": {
@@ -1480,8 +1549,8 @@
         "source": "gepnic_rajasthan",
         "ok": false,
         "error": "captcha on landing page",
-        "checked_at": "2026-12-26T06:24:06.726088+00:00",
-        "latency_ms": 5841
+        "checked_at": "2026-12-26T13:36:13.517992+00:00",
+        "latency_ms": 5207
       }
     },
     "gepnic_uttarakhand": {
@@ -1540,8 +1609,8 @@
         "source": "gepnic_uttarakhand",
         "ok": false,
         "error": "captcha on landing page",
-        "checked_at": "2026-12-26T06:24:33.346148+00:00",
-        "latency_ms": 5233
+        "checked_at": "2026-12-26T13:36:39.263037+00:00",
+        "latency_ms": 4711
       }
     },
     "ireps_works": {
@@ -1627,8 +1696,8 @@
         "source": "gepnic_punjab",
         "ok": false,
         "error": "ConnectTimeout: timed out",
-        "checked_at": "2026-12-26T06:16:22.422377+00:00",
-        "latency_ms": 15282
+        "checked_at": "2026-12-26T13:28:33.606156+00:00",
+        "latency_ms": 15312
       }
     },
     "gepnic_assam": {
@@ -1687,8 +1756,8 @@
         "source": "gepnic_assam",
         "ok": false,
         "error": "ConnectTimeout: timed out",
-        "checked_at": "2026-12-26T06:16:53.239907+00:00",
-        "latency_ms": 15275
+        "checked_at": "2026-12-26T13:29:04.493815+00:00",
+        "latency_ms": 15531
       }
     },
     "gepnic_himachal": {
@@ -1747,8 +1816,8 @@
         "source": "gepnic_himachal",
         "ok": false,
         "error": "ConnectTimeout: timed out",
-        "checked_at": "2026-12-26T06:16:37.708801+00:00",
-        "latency_ms": 15527
+        "checked_at": "2026-12-26T13:28:48.922643+00:00",
+        "latency_ms": 15567
       }
     },
     "gepnic_tamil_nadu": {
@@ -1807,8 +1876,8 @@
         "source": "gepnic_tamil_nadu",
         "ok": false,
         "error": "captcha on landing page",
-        "checked_at": "2026-12-26T06:16:12.985114+00:00",
-        "latency_ms": 4763
+        "checked_at": "2026-12-26T13:28:22.528859+00:00",
+        "latency_ms": 5923
       }
     },
     "gepnic_odisha": {
@@ -1867,8 +1936,8 @@
         "source": "gepnic_odisha",
         "ok": false,
         "error": "captcha on landing page",
-        "checked_at": "2026-12-26T06:16:17.752825+00:00",
-        "latency_ms": 4665
+        "checked_at": "2026-12-26T13:28:28.456294+00:00",
+        "latency_ms": 5146
       }
     },
     "gepnic_central_etenders": {
@@ -1927,8 +1996,8 @@
         "source": "gepnic_central_etenders",
         "ok": false,
         "error": "captcha on landing page",
-        "checked_at": "2026-12-26T06:16:01.243612+00:00",
-        "latency_ms": 6097
+        "checked_at": "2026-12-26T13:28:11.936241+00:00",
+        "latency_ms": 6034
       }
     },
     "gepnic_up": {
@@ -1987,8 +2056,8 @@
         "source": "gepnic_up",
         "ok": false,
         "error": "captcha on landing page",
-        "checked_at": "2026-12-26T06:16:07.345654+00:00",
-        "latency_ms": 5635
+        "checked_at": "2026-12-26T13:28:17.975087+00:00",
+        "latency_ms": 4549
       }
     },
     "gepnic_meghalaya": {
@@ -2047,8 +2116,8 @@
         "source": "gepnic_meghalaya",
         "ok": false,
         "error": "ConnectTimeout: timed out",
-        "checked_at": "2026-12-26T06:17:39.123329+00:00",
-        "latency_ms": 15530
+        "checked_at": "2026-12-26T13:29:51.147074+00:00",
+        "latency_ms": 15555
       }
     },
     "gepnic_nagaland": {
@@ -2107,8 +2176,8 @@
         "source": "gepnic_nagaland",
         "ok": false,
         "error": "ConnectTimeout: timed out",
-        "checked_at": "2026-12-26T06:17:54.657651+00:00",
-        "latency_ms": 15290
+        "checked_at": "2026-12-26T13:30:06.706489+00:00",
+        "latency_ms": 15532
       }
     },
     "gepnic_manipur": {
@@ -2149,8 +2218,8 @@
         "source": "gepnic_manipur",
         "ok": false,
         "error": "ConnectTimeout: timed out",
-        "checked_at": "2026-12-26T06:17:23.819899+00:00",
-        "latency_ms": 15299
+        "checked_at": "2026-12-26T13:29:35.593278+00:00",
+        "latency_ms": 15548
       }
     },
     "gepnic_arunachal": {
@@ -2209,8 +2278,8 @@
         "source": "gepnic_arunachal",
         "ok": false,
         "error": "ConnectTimeout: timed out",
-        "checked_at": "2026-12-26T06:18:09.951646+00:00",
-        "latency_ms": 15555
+        "checked_at": "2026-12-26T13:30:22.242347+00:00",
+        "latency_ms": 15528
       }
     },
     "gepnic_chandigarh": {
@@ -2269,8 +2338,8 @@
         "source": "gepnic_chandigarh",
         "ok": false,
         "error": "ConnectTimeout: timed out",
-        "checked_at": "2026-12-26T06:18:25.511081+00:00",
-        "latency_ms": 15270
+        "checked_at": "2026-12-26T13:30:37.773960+00:00",
+        "latency_ms": 15298
       }
     },
     "gepnic_lakshadweep": {
@@ -2329,8 +2398,8 @@
         "source": "gepnic_lakshadweep",
         "ok": false,
         "error": "captcha on landing page",
-        "checked_at": "2026-12-26T06:18:56.086115+00:00",
-        "latency_ms": 4801
+        "checked_at": "2026-12-26T13:31:08.633906+00:00",
+        "latency_ms": 4543
       }
     },
     "gepnic_puducherry": {
@@ -2389,8 +2458,8 @@
         "source": "gepnic_puducherry",
         "ok": false,
         "error": "ConnectTimeout: timed out",
-        "checked_at": "2026-12-26T06:18:40.785851+00:00",
-        "latency_ms": 15296
+        "checked_at": "2026-12-26T13:30:53.076259+00:00",
+        "latency_ms": 15553
       }
     },
     "gepnic_tripura": {
@@ -2449,8 +2518,8 @@
         "source": "gepnic_tripura",
         "ok": false,
         "error": "ConnectTimeout: timed out",
-        "checked_at": "2026-12-26T06:17:08.519436+00:00",
-        "latency_ms": 15296
+        "checked_at": "2026-12-26T13:29:20.028972+00:00",
+        "latency_ms": 15560
       }
     },
     "gepnic_dnhdd": {
@@ -2509,8 +2578,8 @@
         "source": "gepnic_dnhdd",
         "ok": false,
         "error": "ConnectTimeout: timed out",
-        "checked_at": "2026-12-26T06:19:36.392661+00:00",
-        "latency_ms": 15711
+        "checked_at": "2026-12-26T13:31:49.632842+00:00",
+        "latency_ms": 15591
       }
     },
     "gepnic_delhi": {
@@ -2569,8 +2638,8 @@
         "source": "gepnic_delhi",
         "ok": false,
         "error": "captcha on landing page",
-        "checked_at": "2026-12-26T06:19:00.891672+00:00",
-        "latency_ms": 4657
+        "checked_at": "2026-12-26T13:31:13.181622+00:00",
+        "latency_ms": 5544
       }
     },
     "gepnic_iocl": {
@@ -2629,8 +2698,8 @@
         "source": "gepnic_iocl",
         "ok": false,
         "error": "captcha on landing page",
-        "checked_at": "2026-12-26T06:20:02.080491+00:00",
-        "latency_ms": 5825
+        "checked_at": "2026-12-26T13:32:16.410009+00:00",
+        "latency_ms": 5491
       }
     },
     "gepnic_defproc": {
@@ -2689,8 +2758,8 @@
         "source": "gepnic_defproc",
         "ok": false,
         "error": "captcha on landing page",
-        "checked_at": "2026-12-26T06:19:57.441073+00:00",
-        "latency_ms": 4635
+        "checked_at": "2026-12-26T13:32:10.982618+00:00",
+        "latency_ms": 5423
       }
     },
     "gepnic_pmgsy": {
@@ -2749,8 +2818,8 @@
         "source": "gepnic_pmgsy",
         "ok": false,
         "error": "captcha on landing page",
-        "checked_at": "2026-12-26T06:19:52.108238+00:00",
-        "latency_ms": 5328
+        "checked_at": "2026-12-26T13:32:05.228539+00:00",
+        "latency_ms": 5750
       }
     },
     "gepnic_cpcl": {
@@ -2809,8 +2878,8 @@
         "source": "gepnic_cpcl",
         "ok": false,
         "error": "captcha on landing page",
-        "checked_at": "2026-12-26T06:20:34.490835+00:00",
-        "latency_ms": 5721
+        "checked_at": "2026-12-26T13:32:46.973186+00:00",
+        "latency_ms": 5990
       }
     },
     "gepnic_bhel": {
@@ -2869,8 +2938,8 @@
         "source": "gepnic_bhel",
         "ok": false,
         "error": "captcha on landing page",
-        "checked_at": "2026-12-26T06:20:29.169035+00:00",
-        "latency_ms": 5317
+        "checked_at": "2026-12-26T13:32:42.170691+00:00",
+        "latency_ms": 4798
       }
     },
     "mahagenco_notices": {
@@ -2928,8 +2997,8 @@
         "source": "mahagenco_notices",
         "ok": true,
         "error": null,
-        "checked_at": "2026-12-26T06:20:55.488915+00:00",
-        "latency_ms": 12547
+        "checked_at": "2026-12-26T13:33:08.229257+00:00",
+        "latency_ms": 10127
       }
     },
     "gepnic_ntpc": {
@@ -2988,8 +3057,8 @@
         "source": "gepnic_ntpc",
         "ok": false,
         "error": "captcha on landing page",
-        "checked_at": "2026-12-26T06:20:23.199920+00:00",
-        "latency_ms": 5965
+        "checked_at": "2026-12-26T13:32:37.208529+00:00",
+        "latency_ms": 4958
       }
     },
     "s3waas_akola": {
@@ -3047,8 +3116,8 @@
         "source": "s3waas_akola",
         "ok": true,
         "error": null,
-        "checked_at": "2026-12-26T06:21:33.131408+00:00",
-        "latency_ms": 4483
+        "checked_at": "2026-12-26T13:33:43.557573+00:00",
+        "latency_ms": 5768
       }
     },
     "msedcl_tenders": {
@@ -3106,8 +3175,8 @@
         "source": "msedcl_tenders",
         "ok": true,
         "error": null,
-        "checked_at": "2026-12-26T06:21:23.107810+00:00",
-        "latency_ms": 10017
+        "checked_at": "2026-12-26T13:33:33.404353+00:00",
+        "latency_ms": 10147
       }
     },
     "gepnic_coal_india": {
@@ -3166,8 +3235,8 @@
         "source": "gepnic_coal_india",
         "ok": false,
         "error": "ConnectTimeout: timed out",
-        "checked_at": "2026-12-26T06:20:07.910469+00:00",
-        "latency_ms": 15285
+        "checked_at": "2026-12-26T13:32:21.905226+00:00",
+        "latency_ms": 15299
       }
     },
     "s3waas_beed": {
@@ -3225,8 +3294,8 @@
         "source": "s3waas_beed",
         "ok": true,
         "error": null,
-        "checked_at": "2026-12-26T06:21:42.520871+00:00",
-        "latency_ms": 5567
+        "checked_at": "2026-12-26T13:33:55.029081+00:00",
+        "latency_ms": 5285
       }
     },
     "s3waas_amravati": {
@@ -3284,8 +3353,8 @@
         "source": "s3waas_amravati",
         "ok": true,
         "error": null,
-        "checked_at": "2026-12-26T06:21:37.618741+00:00",
-        "latency_ms": 4898
+        "checked_at": "2026-12-26T13:33:49.329368+00:00",
+        "latency_ms": 5696
       }
     },
     "s3waas_bhandara": {
@@ -3343,8 +3412,8 @@
         "source": "s3waas_bhandara",
         "ok": true,
         "error": null,
-        "checked_at": "2026-12-26T06:21:48.092397+00:00",
-        "latency_ms": 4570
+        "checked_at": "2026-12-26T13:34:00.318118+00:00",
+        "latency_ms": 5219
       }
     },
     "s3waas_gondia": {
@@ -3370,8 +3439,8 @@
         "source": "s3waas_gondia",
         "ok": true,
         "error": null,
-        "checked_at": "2026-12-26T06:22:02.971858+00:00",
-        "latency_ms": 4542
+        "checked_at": "2026-12-26T13:34:14.448286+00:00",
+        "latency_ms": 5446
       }
     },
     "s3waas_gadchiroli": {
@@ -3429,8 +3498,8 @@
         "source": "s3waas_gadchiroli",
         "ok": true,
         "error": null,
-        "checked_at": "2026-12-26T06:21:57.649363+00:00",
-        "latency_ms": 5318
+        "checked_at": "2026-12-26T13:34:09.970172+00:00",
+        "latency_ms": 4474
       }
     },
     "s3waas_dhule": {
@@ -3488,8 +3557,8 @@
         "source": "s3waas_dhule",
         "ok": true,
         "error": null,
-        "checked_at": "2026-12-26T06:21:52.666713+00:00",
-        "latency_ms": 4978
+        "checked_at": "2026-12-26T13:34:05.541939+00:00",
+        "latency_ms": 4424
       }
     },
     "s3waas_jalgaon": {
@@ -3547,8 +3616,8 @@
         "source": "s3waas_jalgaon",
         "ok": true,
         "error": null,
-        "checked_at": "2026-12-26T06:22:07.518651+00:00",
-        "latency_ms": 5476
+        "checked_at": "2026-12-26T13:34:19.897990+00:00",
+        "latency_ms": 5418
       }
     },
     "s3waas_jalna": {
@@ -3606,8 +3675,8 @@
         "source": "s3waas_jalna",
         "ok": true,
         "error": null,
-        "checked_at": "2026-12-26T06:22:12.998771+00:00",
-        "latency_ms": 4367
+        "checked_at": "2026-12-26T13:34:25.320051+00:00",
+        "latency_ms": 4475
       }
     },
     "s3waas_kolhapur": {
@@ -3666,8 +3735,8 @@
         "source": "s3waas_kolhapur",
         "ok": true,
         "error": null,
-        "checked_at": "2026-12-26T06:22:17.370034+00:00",
-        "latency_ms": 5274
+        "checked_at": "2026-12-26T13:34:29.798571+00:00",
+        "latency_ms": 4916
       }
     },
     "s3waas_latur": {
@@ -3725,8 +3794,8 @@
         "source": "s3waas_latur",
         "ok": true,
         "error": null,
-        "checked_at": "2026-12-26T06:22:22.647970+00:00",
-        "latency_ms": 5290
+        "checked_at": "2026-12-26T13:34:34.718438+00:00",
+        "latency_ms": 4932
       }
     },
     "s3waas_mumbaisuburban": {
@@ -3752,8 +3821,8 @@
         "source": "s3waas_mumbaisuburban",
         "ok": true,
         "error": null,
-        "checked_at": "2026-12-26T06:22:33.539960+00:00",
-        "latency_ms": 5376
+        "checked_at": "2026-12-26T13:34:44.217674+00:00",
+        "latency_ms": 4563
       }
     },
     "s3waas_mumbaicity": {
@@ -3812,8 +3881,8 @@
         "source": "s3waas_mumbaicity",
         "ok": true,
         "error": null,
-        "checked_at": "2026-12-26T06:22:27.942440+00:00",
-        "latency_ms": 5593
+        "checked_at": "2026-12-26T13:34:39.655431+00:00",
+        "latency_ms": 4558
       }
     },
     "gepnic_jharkhand": {
@@ -3872,8 +3941,8 @@
         "source": "gepnic_jharkhand",
         "ok": false,
         "error": "ConnectTimeout: timed out",
-        "checked_at": "2026-12-26T06:19:05.552702+00:00",
-        "latency_ms": 15285
+        "checked_at": "2026-12-26T13:31:18.730400+00:00",
+        "latency_ms": 15319
       }
     },
     "s3waas_nagpur": {
@@ -3931,8 +4000,8 @@
         "source": "s3waas_nagpur",
         "ok": true,
         "error": null,
-        "checked_at": "2026-12-26T06:22:38.920461+00:00",
-        "latency_ms": 5325
+        "checked_at": "2026-12-26T13:34:48.785017+00:00",
+        "latency_ms": 4880
       }
     },
     "s3waas_nanded": {
@@ -3990,8 +4059,8 @@
         "source": "s3waas_nanded",
         "ok": true,
         "error": null,
-        "checked_at": "2026-12-26T06:22:44.250300+00:00",
-        "latency_ms": 5736
+        "checked_at": "2026-12-26T13:34:53.669077+00:00",
+        "latency_ms": 5633
       }
     },
     "s3waas_nandurbar": {
@@ -4049,8 +4118,8 @@
         "source": "s3waas_nandurbar",
         "ok": true,
         "error": null,
-        "checked_at": "2026-12-26T06:22:49.990881+00:00",
-        "latency_ms": 5471
+        "checked_at": "2026-12-26T13:34:59.306294+00:00",
+        "latency_ms": 5325
       }
     },
     "s3waas_nashik": {
@@ -4108,8 +4177,8 @@
         "source": "s3waas_nashik",
         "ok": true,
         "error": null,
-        "checked_at": "2026-12-26T06:22:55.466707+00:00",
-        "latency_ms": 5818
+        "checked_at": "2026-12-26T13:35:04.635712+00:00",
+        "latency_ms": 5728
       }
     },
     "s3waas_pune": {
@@ -4135,8 +4204,8 @@
         "source": "s3waas_pune",
         "ok": true,
         "error": null,
-        "checked_at": "2026-12-26T06:23:10.887766+00:00",
-        "latency_ms": 4747
+        "checked_at": "2026-12-26T13:35:20.758985+00:00",
+        "latency_ms": 5004
       }
     },
     "s3waas_parbhani": {
@@ -4194,8 +4263,8 @@
         "source": "s3waas_parbhani",
         "ok": true,
         "error": null,
-        "checked_at": "2026-12-26T06:23:05.865371+00:00",
-        "latency_ms": 5018
+        "checked_at": "2026-12-26T13:35:15.341096+00:00",
+        "latency_ms": 5414
       }
     },
     "s3waas_palghar": {
@@ -4253,8 +4322,8 @@
         "source": "s3waas_palghar",
         "ok": true,
         "error": null,
-        "checked_at": "2026-12-26T06:23:01.288680+00:00",
-        "latency_ms": 4572
+        "checked_at": "2026-12-26T13:35:10.367615+00:00",
+        "latency_ms": 4970
       }
     },
     "s3waas_raigad": {
@@ -4312,8 +4381,8 @@
         "source": "s3waas_raigad",
         "ok": true,
         "error": null,
-        "checked_at": "2026-12-26T06:23:15.639129+00:00",
-        "latency_ms": 4971
+        "checked_at": "2026-12-26T13:35:25.766695+00:00",
+        "latency_ms": 4519
       }
     },
     "s3waas_solapur": {
@@ -4339,8 +4408,8 @@
         "source": "s3waas_solapur",
         "ok": true,
         "error": null,
-        "checked_at": "2026-12-26T06:23:26.467946+00:00",
-        "latency_ms": 5845
+        "checked_at": "2026-12-26T13:35:35.946406+00:00",
+        "latency_ms": 4947
       }
     },
     "gepnic_gsl": {
@@ -4399,8 +4468,8 @@
         "source": "gepnic_gsl",
         "ok": false,
         "error": "ConnectTimeout: timed out",
-        "checked_at": "2026-12-26T06:20:40.216191+00:00",
-        "latency_ms": 15262
+        "checked_at": "2026-12-26T13:32:52.967416+00:00",
+        "latency_ms": 15251
       }
     },
     "s3waas_thane": {
@@ -4458,8 +4527,8 @@
         "source": "s3waas_thane",
         "ok": true,
         "error": null,
-        "checked_at": "2026-12-26T06:23:32.317298+00:00",
-        "latency_ms": 4922
+        "checked_at": "2026-12-26T13:35:40.897738+00:00",
+        "latency_ms": 4515
       }
     },
     "s3waas_washim": {
@@ -4517,8 +4586,8 @@
         "source": "s3waas_washim",
         "ok": true,
         "error": null,
-        "checked_at": "2026-12-26T06:23:41.815472+00:00",
-        "latency_ms": 5526
+        "checked_at": "2026-12-26T13:35:50.048850+00:00",
+        "latency_ms": 5302
       }
     },
     "s3waas_ratnagiri": {
@@ -4576,8 +4645,8 @@
         "source": "s3waas_ratnagiri",
         "ok": true,
         "error": null,
-        "checked_at": "2026-12-26T06:23:20.614942+00:00",
-        "latency_ms": 5848
+        "checked_at": "2026-12-26T13:35:30.290200+00:00",
+        "latency_ms": 5652
       }
     },
     "s3waas_yavatmal": {
@@ -4635,8 +4704,8 @@
         "source": "s3waas_yavatmal",
         "ok": true,
         "error": null,
-        "checked_at": "2026-12-26T06:23:47.346099+00:00",
-        "latency_ms": 5095
+        "checked_at": "2026-12-26T13:35:55.355318+00:00",
+        "latency_ms": 4708
       }
     },
     "s3waas_wardha": {
@@ -4694,8 +4763,8 @@
         "source": "s3waas_wardha",
         "ok": true,
         "error": null,
-        "checked_at": "2026-12-26T06:23:37.243239+00:00",
-        "latency_ms": 4568
+        "checked_at": "2026-12-26T13:35:45.416890+00:00",
+        "latency_ms": 4628
       }
     },
     "mahatransco_tenders": {
@@ -4721,8 +4790,8 @@
         "source": "mahatransco_tenders",
         "ok": false,
         "error": "ConnectTimeout: timed out",
-        "checked_at": "2026-12-26T06:21:08.041344+00:00",
-        "latency_ms": 15062
+        "checked_at": "2026-12-26T13:33:18.362333+00:00",
+        "latency_ms": 15038
       }
     },
     "gepnic_west_bengal": {
@@ -4781,8 +4850,8 @@
         "source": "gepnic_west_bengal",
         "ok": false,
         "error": "ConnectTimeout: timed out",
-        "checked_at": "2026-12-26T06:19:20.842229+00:00",
-        "latency_ms": 15546
+        "checked_at": "2026-12-26T13:31:34.053451+00:00",
+        "latency_ms": 15575
       }
     },
     "cppp_state": {
@@ -4829,9 +4898,9 @@
       "last_healthcheck": {
         "source": "cppp_state",
         "ok": false,
-        "error": "expected CPPP listing markers missing",
-        "checked_at": "2026-12-26T06:15:49.816171+00:00",
-        "latency_ms": 6131
+        "error": "CPPP state listing unavailable (HTTP 404)",
+        "checked_at": "2026-12-26T13:28:01.852033+00:00",
+        "latency_ms": 5362
       }
     },
     "gepnic_central_eprocure": {
@@ -4889,8 +4958,8 @@
         "source": "gepnic_central_eprocure",
         "ok": false,
         "error": "captcha on landing page",
-        "checked_at": "2026-12-26T06:15:55.952026+00:00",
-        "latency_ms": 5287
+        "checked_at": "2026-12-26T13:28:07.218556+00:00",
+        "latency_ms": 4712
       },
       "last_success": "2026-11-25T03:51:10.389499+00:00"
     }
