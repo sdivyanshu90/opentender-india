@@ -1,19 +1,35 @@
 # OpenTender India
 
-**An open procurement intelligence layer for India.**
-Search, understand and track Indian public procurement — from GeM, CPPP and
-NIC eProcurement portals — with evidence-first AI assistance.
+Search Indian public tenders, compare deadlines and track a bid from the first
+notice through the latest amendment. Search and bid planning work without an AI key.
+
+[Open the live site](https://sdivyanshu90.github.io/opentender-india/) ·
+[Search tips](#search-and-track-a-bid) ·
+[Run locally](#quick-start)
+
+## Find and track a solar tender in 59 seconds
+
+[![Watch the OpenTender India walkthrough with AI narration and English captions](docs/media/opentender-india.png)][demo]
+
+[Watch in your browser][demo] ·
+[Download MP4 (9 MB)](docs/media/opentender-india.mp4?raw=true) ·
+[Transcript and step-by-step guide](docs/walkthrough.md) ·
+[English captions](docs/media/opentender-india.en.vtt)
+
+Follow a 700 MW solar project from search to bid planning. Compare deadlines,
+check an amendment and assign a review task. The video uses AI narration and
+English captions. It shows the [26 December 2026 review build](docs/coverage-and-qa.md).
+Live results can differ.
+
+[demo]: https://cdn.jsdelivr.net/gh/sdivyanshu90/opentender-india@732dee7156336f8ff0a51f07261f6051eb21a126/docs/media/opentender-india.mp4
 
 > OpenTender India is an independent open-source project and is not affiliated
 > with the Government of India or any procurement authority.
 > Always verify tender information on the linked official portal before making
 > procurement decisions or submitting a bid.
 
-[![ci](https://github.com/opentender-india/opentender-india/actions/workflows/ci.yml/badge.svg)](./.github/workflows/ci.yml)
+[![ci](https://github.com/sdivyanshu90/opentender-india/actions/workflows/ci.yml/badge.svg)](https://github.com/sdivyanshu90/opentender-india/actions/workflows/ci.yml)
 [License: AGPL-3.0](LICENSE) · Runs at **₹0/month** baseline infrastructure cost.
-
-**Live site:** <https://sdivyanshu90.github.io/opentender-india/> (GitHub Pages;
-rebuilt after every daily ingestion).
 
 ## Coverage
 
@@ -29,7 +45,7 @@ The [eight-platform comparison](docs/platform-comparison.md) checks search, dead
 
 1. Paste a CPPP tender ID, GeM number, reference or supported buyer ID. For discovery, try `road construction Maharashtra above ₹1 crore` or `"solar power" -rental`.
 2. Choose **Work title** to remove matches from buyer names. **Documents** and **BOQ** search indexed names and excerpts when available. Open **Filters** on mobile for state, status, exclusions and custom IST closing dates.
-3. Check the deadline, EMD terms, pre-bid meeting, documents, eligibility and amendments. Follow the source link to verify the current version and submission instructions.
+3. Select up to five tenders and choose **Compare**. Check online and hard-copy deadlines separately. Open a notice to review EMD terms, pre-bid meetings, documents, eligibility and amendments. Follow the source link to verify the current version and submission instructions.
 4. Save the search or bookmark a notice. **Saved** shows changes since review, task owners, evidence, deadlines and follow-ups. Export a backup before moving browsers. These items live on the device.
 5. Use **Sources** to check import age, active coverage and financial completeness. **Indian awards** separates observed prices, L1 information and confirmed recipients.
 
