@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { useState } from "react";
-import { updateWorkspace, useWorkspace } from "../lib/store";
+import { updateWorkspace, useWorkspace, useWorkspaceStorageError } from "../lib/store";
 import type { CompanyProfile } from "../lib/store";
 import { serviceUrl } from "./PrivateNotices";
 import RestoreBackup from "../components/RestoreBackup";
@@ -8,13 +8,17 @@ import RestoreBackup from "../components/RestoreBackup";
 /** Settings: BYOK AI, privacy mode, company profile (all local). */
 export default function Settings() {
   const ws = useWorkspace();
+  const storageError = useWorkspaceStorageError();
   const [keyInput, setKeyInput] = useState("");
 
   return (
     <div className="mx-auto max-w-2xl space-y-6 px-4 py-6">
       <div>
         <h1 className="text-lg font-bold text-ink-900">Settings</h1>
-        <p className="mt-0.5 text-sm text-ink-500">Everything on this page lives in your browser only.</p>
+        <p className="mt-0.5 text-sm text-ink-600">These settings are stored in this browser.</p>
+        {storageError && <p role="alert" className="mt-2 text-sm text-amber-900">
+          Storage unavailable. Changes may be lost on reload. <Link className="underline" to="/saved">Download a backup</Link>.
+        </p>}
       </div>
 
       <nav className="flex flex-wrap gap-2" aria-label="More pages">
@@ -30,8 +34,7 @@ export default function Settings() {
       <section className="card p-4">
         <h2 className="font-semibold text-ink-900">AI &amp; privacy</h2>
         <p className="mt-1 text-xs leading-relaxed text-ink-500">
-          OpenTender never ships the project’s API key to your browser. For live Q&amp;A you can add <b>your own</b>{" "}
-          OpenRouter key; it is stored locally and used only for requests you trigger.
+          Live questions use your OpenRouter key. Only add a key on a device you trust. Your key is excluded from workspace backups.
         </p>
 
         <fieldset className="mt-3">
@@ -39,8 +42,8 @@ export default function Settings() {
           {(
             [
               ["local", "Local only", "No tender or profile data is ever sent to external AI."],
-              ["public", "Public tender AI", "Only public tender/document data may be sent to AI providers."],
-              ["personal", "Personalised AI", "Additionally allows profile-derived context, after you opt in."],
+              ["public", "Public tender AI", "Your question and public tender evidence are sent when you ask."],
+              ["personal", "Personalised AI", "Permits profile context. The current assistant sends your question and public tender evidence."],
             ] as const
           ).map(([value, label, hint]) => (
             <label key={value} className={`mt-2 flex cursor-pointer items-start gap-2.5 rounded-md border p-2.5 ${ws.prefs.aiMode === value ? "border-accent-400 bg-accent-50/60" : "border-ink-200"}`}>
@@ -59,8 +62,8 @@ export default function Settings() {
           ))}
         </fieldset>
 
-        <div className="mt-4 flex items-end gap-2">
-          <label className="min-w-0 flex-1 text-xs font-medium text-ink-500">
+        <div className="mt-4 flex flex-wrap items-end gap-2">
+          <label className="min-w-0 basis-full text-xs font-medium text-ink-600 sm:flex-1">
             Your OpenRouter API key
             <input
               type="password"
@@ -73,12 +76,14 @@ export default function Settings() {
           </label>
           <button
             className="btn btn-primary"
-            onClick={() =>
+            disabled={!keyInput.trim()}
+            onClick={() => {
               updateWorkspace((cur) => ({
                 ...cur,
-                prefs: { ...cur.prefs, apiKey: keyInput.trim() || undefined },
-              }))
-            }
+                prefs: { ...cur.prefs, apiKey: keyInput.trim() },
+              }));
+              setKeyInput("");
+            }}
           >
             Save key
           </button>
@@ -94,7 +99,7 @@ export default function Settings() {
             </button>
           )}
         </div>
-        {ws.prefs.apiKey && <p className="mt-1 text-xs text-emerald-600">✓ Key stored locally (sk-or-v1-…{ws.prefs.apiKey.slice(-6)})</p>}
+        {ws.prefs.apiKey && !storageError && <p role="status" className="mt-2 text-xs text-emerald-700">Key stored in this browser.</p>}
       </section>
 
       <ProfileSection />
@@ -102,8 +107,8 @@ export default function Settings() {
       <section className="card p-4">
         <h2 className="font-semibold text-ink-900">Workspace backup</h2>
         <p className="mt-1 text-xs leading-relaxed text-ink-500">
-          Restore bookmarks, saved searches and profile from a “Backup JSON” file (made on the Saved page). It is merged
-          with what is already here; nothing in the file is executed.
+          <Link className="font-medium text-accent-700 underline" to="/saved">Download Backup JSON from Saved</Link> or
+          merge an existing backup here. It includes your notes, tasks, eligibility checks and profile. Keep the file private.
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
           <RestoreBackup />
@@ -126,79 +131,91 @@ function ProfileSection() {
         )}
       </div>
       <p className="mt-1 text-xs leading-relaxed text-ink-500">
-        Used only on this device to rank “For You” matches. In Local/Public modes it is never included in AI requests.
+        Set interests, states or a contract range to rank opportunities locally. Separate multiple entries with commas.
       </p>
       <ProfileFields />
     </section>
   );
 }
 
-export function ProfileFields() {
-  const ws = useWorkspace();
-  const [form, setForm] = useState<CompanyProfile>(
-    () =>
-      ws.profile ?? {
-        industries: [],
-        productCategories: [],
-        services: [],
-        preferredStates: [],
-        certifications: [],
-        msme: false,
-        startup: false,
-        pastProjectKeywords: [],
-      },
-  );
+const listFields = [
+  ["industries", "Industries", "Solar, roads, medical equipment"],
+  ["productCategories", "Product categories", "Lighting, cables"],
+  ["services", "Services", "EPC, O&M, installation"],
+  ["preferredStates", "Preferred states", "Maharashtra, Gujarat"],
+] as const;
 
-  const listField = (name: keyof CompanyProfile, label: string, placeholder: string) => (
-    <label className="block text-xs font-medium text-ink-500">
-      {label}
-      <input
-        value={(form[name] as string[]).join(", ")}
-        onChange={(e) =>
-          setForm((f) => ({ ...f, [name]: e.target.value.split(",").map((s) => s.trim()).filter(Boolean) }))
-        }
-        placeholder={placeholder}
-        className="input mt-1 w-full"
-      />
-    </label>
-  );
+export function ProfileFields({ onSaved, onCancel }: { onSaved?: () => void; onCancel?: () => void }) {
+  const { profile } = useWorkspace();
+  const storageError = useWorkspaceStorageError();
+  const [error, setError] = useState("");
+  const [saved, setSaved] = useState(false);
 
-  const numField = (name: keyof CompanyProfile, label: string) => (
-    <label className="block text-xs font-medium text-ink-500">
-      {label} (₹)
-      <input
-        type="number"
-        min={0}
-        value={form[name] != null ? String(form[name]) : ""}
-        onChange={(e) => setForm((f) => ({ ...f, [name]: e.target.value ? Number(e.target.value) : undefined }))}
-        className="input mt-1 w-full"
-      />
-    </label>
-  );
-
-  const save = () => updateWorkspace((cur) => ({ ...cur, profile: form, prefs: { ...cur.prefs, onboarded: true } }));
+  const save = (fields: FormData) => {
+    const next: CompanyProfile = {
+      industries: [], productCategories: [], services: [], preferredStates: [], certifications: [], pastProjectKeywords: [],
+      ...profile, msme: fields.has("msme"), startup: fields.has("startup"),
+    };
+    for (const [name, label] of listFields) {
+      // Split only on submit. Users need to type spaces and commas freely.
+      const items = String(fields.get(name) ?? "").split(",").map(item => item.trim()).filter(Boolean);
+      if (items.some(item => item.length > 200) || items.length > 200) {
+        setError(`${label} allows up to 200 entries of 200 characters each.`);
+        return;
+      }
+      next[name] = [...new Set(items)];
+    }
+    const min = fields.get("minContractSize");
+    const max = fields.get("maxContractSize");
+    next.minContractSize = min ? Number(min) : undefined;
+    next.maxContractSize = max ? Number(max) : undefined;
+    if (min && max && Number(min) > Number(max)) {
+      setError("Minimum contract size must be less than or equal to the maximum.");
+      return;
+    }
+    if (!min && !max && !listFields.some(([key]) => next[key].length)) {
+      setError("Enter an industry, product category, service, state or contract range to find matches.");
+      return;
+    }
+    updateWorkspace(cur => ({ ...cur, profile: next, prefs: { ...cur.prefs, onboarded: true } }));
+    setSaved(true);
+    onSaved?.();
+  };
 
   return (
-    <div className="mt-3 space-y-3">
+    <form key={JSON.stringify(profile)} className="mt-3 space-y-3"
+      onChange={() => { setError(""); setSaved(false); }}
+      onSubmit={e => { e.preventDefault(); save(new FormData(e.currentTarget)); }}>
       <div className="grid gap-3 sm:grid-cols-2">
-        {listField("industries", "Industries", "e.g. solar, roads, medical equipment")}
-        {listField("productCategories", "Product categories", "comma separated")}
-        {listField("services", "Services", "e.g. EPC, O&M, installation")}
-        {listField("preferredStates", "Preferred states", "e.g. Maharashtra, Gujarat")}
-        {numField("minContractSize", "Minimum contract size")}
-        {numField("maxContractSize", "Maximum contract size")}
+        {listFields.map(([name, label, placeholder]) => (
+          <label key={name} className="min-w-0 text-xs font-medium text-ink-600">
+            {label}
+            <input name={name} defaultValue={profile?.[name]?.join(", ")} placeholder={placeholder} className="input mt-1 w-full" />
+          </label>
+        ))}
+        {(["minContractSize", "maxContractSize"] as const).map(name => (
+          <label key={name} className="min-w-0 text-xs font-medium text-ink-600">
+            {name === "minContractSize" ? "Minimum" : "Maximum"} contract size (₹)
+            <input name={name} type="number" step="0.01" min={0} defaultValue={profile?.[name]} className="input mt-1 w-full" />
+          </label>
+        ))}
       </div>
       <div className="flex flex-wrap items-center gap-4 pt-1">
         <label className="flex items-center gap-2 text-sm text-ink-700">
-          <input type="checkbox" checked={form.msme} onChange={(e) => setForm((f) => ({ ...f, msme: e.target.checked }))} />
-          MSME registered
+          <input type="checkbox" name="msme" defaultChecked={profile?.msme} /> MSME registered
         </label>
         <label className="flex items-center gap-2 text-sm text-ink-700">
-          <input type="checkbox" checked={form.startup} onChange={(e) => setForm((f) => ({ ...f, startup: e.target.checked }))} />
-          DPIIT startup
+          <input type="checkbox" name="startup" defaultChecked={profile?.startup} /> DPIIT startup
         </label>
       </div>
-      <button onClick={save} className="btn btn-primary">Save profile</button>
-    </div>
+      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+      <div className="flex flex-wrap items-center gap-2">
+        <button type="submit" className="btn btn-primary">Save profile</button>
+        {onCancel && <button type="button" className="btn" onClick={onCancel}>Cancel</button>}
+        {saved && profile && !storageError && <span role="status" className="text-sm text-ink-700">
+          Profile saved · <Link className="text-accent-700 underline" to="/for-you">View matches</Link>
+        </span>}
+      </div>
+    </form>
   );
 }

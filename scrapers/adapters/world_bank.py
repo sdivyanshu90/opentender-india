@@ -6,11 +6,11 @@ import json
 import re
 from datetime import datetime, timezone
 from pathlib import Path
-from tempfile import NamedTemporaryFile
 from urllib.parse import urlencode
 
 from bs4 import BeautifulSoup
 
+from scrapers.core.award_store import merge_awards, write_snapshot
 from scrapers.core.http import HttpClient
 
 ENDPOINT = "https://search.worldbank.org/api/v2/procnotices"
@@ -39,7 +39,7 @@ def _bidders(html: str) -> list[dict]:
                 continue
             bidder = {"name": name, "role": role}
             row = cell.parent
-            if len(row.select("div.col-sm-5 b")) == 1:
+            if row is not None and len(row.select("div.col-sm-5 b")) == 1:
                 parts = list(row.stripped_strings)
                 for heading, value in zip(parts, parts[1:], strict=False):
                     field = prices.get(heading.casefold().rstrip(":"))
@@ -94,28 +94,13 @@ def _fetch_pages(client: HttpClient, pages: int, start: int = 0, **filters) -> t
     return notices, next_page
 
 
-def _write_snapshot(path: Path, snapshot: dict) -> int:
-    if not snapshot["notices"]:
-        raise ValueError("World Bank returned no usable notices")
-    snapshot["generated_at"] = datetime.now(timezone.utc).isoformat()
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with NamedTemporaryFile(dir=path.parent, encoding="utf-8", mode="w", delete=False) as f:
-        temporary = Path(f.name)
-    try:
-        temporary.write_text(json.dumps(snapshot, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-        temporary.replace(path)
-    finally:
-        temporary.unlink(missing_ok=True)
-    return len(snapshot["notices"])
-
-
 def write_notices(path: Path, *, pages: int = 5) -> int:
     client = HttpClient()
     try:
         notices, _ = _fetch_pages(client, pages)
     finally:
         client.close()
-    return _write_snapshot(path, {"notices": list(notices.values())})
+    return write_snapshot(path, {"generated_at": datetime.now(timezone.utc).isoformat(), "notices": list(notices.values())})
 
 
 def write_indian_awards(path: Path, *, pages: int = 3) -> int:
@@ -125,7 +110,7 @@ def write_indian_awards(path: Path, *, pages: int = 3) -> int:
     client = HttpClient()
     filters = {"notice_type": "Contract Award", "project_ctry_name": "India"}
     try:
-        latest, next_page = _fetch_pages(client, pages, **filters)
+        latest, next_page = _fetch_pages(client, pages, 0, **filters)
         if not latest:
             raise ValueError("World Bank returned no usable Indian awards")
         if cursor > 0 and next_page:
@@ -133,6 +118,4 @@ def write_indian_awards(path: Path, *, pages: int = 3) -> int:
             latest.update({key: value for key, value in older.items() if key not in latest})
     finally:
         client.close()
-    for row in previous.get("notices", []):
-        latest.setdefault(row["id"], row)
-    return _write_snapshot(path, {"notices": list(latest.values()), "next_page": next_page})
+    return merge_awards(path, "world_bank", latest, next_page=next_page)

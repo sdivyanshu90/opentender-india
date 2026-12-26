@@ -7,6 +7,7 @@ on:
   # so redeploy explicitly whenever the daily fetch finishes.
   workflow_run:
     workflows: [fetch-tenders, weekly-reconcile]
+    branches: [main]
     types: [completed]
   workflow_dispatch:
 
@@ -55,7 +56,7 @@ jobs:
           if [ -z "$run" ]; then
             # newest successful ingestion of either kind (daily or weekly full walk)
             run=$(for wf in fetch-tenders.yml weekly-reconcile.yml; do
-                    gh run list --repo "$GITHUB_REPOSITORY" --workflow "$wf" --limit 20 \
+                    gh run list --repo "$GITHUB_REPOSITORY" --workflow "$wf" --branch main --limit 20 \
                       --json databaseId,createdAt,conclusion \
                       -q '[.[] | select(.conclusion == "success")][0] | select(. != null) | "\(.createdAt) \(.databaseId)"'
                   done | sort -r | head -1 | cut -d' ' -f2)
@@ -65,6 +66,9 @@ jobs:
             cp site-data/data/indexes/search-docs.json.gz apps/web/dist/data/index/
             if [ -f site-data/data/indexes/manifest.json ]; then
               cp site-data/data/indexes/manifest.json apps/web/dist/data/index/
+              for part in site-data/data/indexes/{active,history}-*.json.gz; do
+                if [ -f "$part" ]; then cp "$part" apps/web/dist/data/index/; fi
+              done
             else
               # Older artifacts kept the store manifest and search index count separately.
               jq -s '.[0] as $store | .[1] + {generated_at: $store.generated_at, stored_tenders: $store.total_tenders, total_tenders: .[1].count, file: "search-docs.json.gz"}' \
@@ -78,6 +82,9 @@ jobs:
             fi
             if [ -f site-data/data/public/india-awards.json ]; then
               cp site-data/data/public/india-awards.json apps/web/dist/data/
+            fi
+            if [ -f site-data/data/public/coverage.json ]; then
+              cp site-data/data/public/coverage.json apps/web/dist/data/
             fi
             # fresh public health snapshot; the committed status/sources.json is only a fallback
             if [ -f site-data/data/public/status-sources.json ]; then

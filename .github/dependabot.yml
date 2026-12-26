@@ -1,11 +1,11 @@
 version: 2
-# Safe dependency updates (spec #30): weekly, grouped, small PRs.
+# Pause routine version PRs. GitHub manages security updates separately.
 updates:
   - package-ecosystem: pip
     directory: /
     schedule:
       interval: weekly
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 0
     groups:
       python:
         patterns: ["*"]
@@ -14,7 +14,7 @@ updates:
     directory: /apps/web
     schedule:
       interval: weekly
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 0
     groups:
       web:
         patterns: ["*"]
@@ -23,6 +23,7 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    open-pull-requests-limit: 0
     groups:
       actions:
         patterns: ["*"]

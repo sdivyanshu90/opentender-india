@@ -2,118 +2,106 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { ProfileFields } from "./Settings";
 import { useData } from "../App";
-import { useWorkspace } from "../lib/store";
-import { matchTender } from "../lib/match";
-import { formatINRCompact, relativeDeadline } from "../lib/format";
+import { useWorkspace, useWorkspaceStorageError } from "../lib/store";
+import { matchTender, type MatchResult } from "../lib/match";
+import type { TenderDoc } from "../lib/types";
+import { formatAuthority, formatINRCompact, relativeDeadline } from "../lib/format";
+import { SkeletonRows } from "../components/Badges";
 
-/** Personal briefing (spec #33): ranked locally; profile never leaves device. */
+type RankedTender = { doc: TenderDoc; match: MatchResult };
+
 export default function ForYou() {
-  const { docs, loading } = useData();
-  const ws = useWorkspace();
-  const [showSetup, setShowSetup] = useState(!ws.profile);
+  const { docs, loading, error, partial } = useData();
+  const { profile } = useWorkspace();
+  const storageError = useWorkspaceStorageError();
+  const [editing, setEditing] = useState(false);
 
   const ranked = useMemo(() => {
-    if (!ws.profile) return [];
-    return docs
-      .filter((d) => d.status === "active")
-      .map((d) => ({ doc: d, m: matchTender(d, ws.profile) }))
-      .sort((a, b) => b.m.score - a.m.score);
-  }, [docs, ws.profile]);
+    const hits: RankedTender[] = [];
+    if (!profile || editing) return hits;
+    const now = Date.now();
+    for (const doc of docs) {
+      const match = matchTender(doc, profile, now);
+      if (match.score > 0) hits.push({ doc, match });
+    }
+    return hits.sort((a, b) => b.match.score - a.match.score);
+  }, [docs, profile, editing]);
 
-  const strong = ranked.filter((x) => x.m.score >= 60);
-  const maybe = ranked.filter((x) => x.m.score >= 35 && x.m.score < 60);
-
-  if (loading) return null;
-
-  if (!ws.profile) {
+  if (!profile || editing) {
     return (
-      <div className="mx-auto max-w-lg px-4 py-10">
+      <div className="mx-auto max-w-2xl px-4 py-6">
         <h1 className="text-xl font-bold text-ink-900">Opportunities for you</h1>
         <p className="mt-2 text-sm leading-relaxed text-ink-600">
-          Tell us what your company does and OpenTender will rank opportunities locally — your profile stays in this
-          browser and is never uploaded.
+          Enter your interests, preferred states or contract range. Matching runs in this browser.
         </p>
-        <ProfileForm />
+        <div className="card mt-4 p-4">
+          <ProfileFields onSaved={() => setEditing(false)} onCancel={profile ? () => setEditing(false) : undefined} />
+        </div>
       </div>
     );
   }
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-6">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-bold text-ink-900">Today’s opportunities for you</h1>
-          <p className="mt-0.5 text-sm text-ink-500">
-            Ranked on-device from your profile. Nothing personal is sent to any server.
-          </p>
-        </div>
-        <button onClick={() => setShowSetup(true)} className="btn shrink-0">Edit profile</button>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <h1 className="text-xl font-bold text-ink-900">Opportunities for you</h1>
+        <button onClick={() => setEditing(true)} className="btn">Edit profile</button>
       </div>
-
-      {showSetup && (
-        <div className="card mt-4 p-4">
-          <ProfileForm />
-          <button onClick={() => setShowSetup(false)} className="btn mt-3">Done</button>
-        </div>
-      )}
-
-      <MatchGroup title={`${strong.length} strong matches`} items={strong} emptyHint="No strong matches today — check back after the next ingestion run." />
-      <MatchGroup title={`${maybe.length} worth a look`} items={maybe} emptyHint="" />
-
-      {ranked.length > 0 && (
+      <p className="mt-1 text-sm text-ink-600">Active tenders ranked in this browser using your saved preferences.</p>
+      {storageError && <p role="alert" className="mt-2 text-sm text-amber-900">Storage unavailable. Download a backup from Saved before leaving.</p>}
+      <details className="mt-3 text-sm text-ink-600">
+        <summary className="cursor-pointer font-medium text-accent-700">How matches are ranked</summary>
+        <p className="mt-2 leading-relaxed">
+          If you list interests, at least one must appear in the title or category. The score uses only the criteria you set.
+          Interests carry 60 points, state 25 and contract size 15. Missing data earns no points.
+          Check eligibility and exemptions on the official notice.
+        </p>
+      </details>
+      {loading ? <SkeletonRows rows={4} /> : error && !partial ? (
+        <p className="card mt-4 p-4 text-sm">Tender data is unavailable. Your profile is still accessible.</p>
+      ) : ranked.length ? (
         <>
-          <h2 className="mt-8 text-sm font-semibold uppercase tracking-wide text-ink-500">Why these rankings?</h2>
-          <p className="mt-1 text-xs leading-relaxed text-ink-400">
-            Scores are deterministic: industry/category relevance (30), geography (20), contract size fit (25),
-            MSME/startup advantages (7), deadline feasibility (10). Click any row to see per-tender reasons.
-          </p>
+          <MatchGroup title="Strong matches" items={ranked.filter(item => item.match.score >= 70)} />
+          <MatchGroup title="Worth a look" items={ranked.filter(item => item.match.score < 70)} />
         </>
+      ) : (
+        <p className="card mt-4 p-4 text-sm text-ink-600">
+          No active tenders match your preferences. Try a broader industry or{" "}
+          <Link className="text-accent-700 underline" to="/discover">search all tenders</Link>.
+        </p>
       )}
     </div>
   );
 }
 
-function MatchGroup({ title, items, emptyHint }: { title: string; items: { doc: import("../lib/types").TenderDoc; m: ReturnType<typeof matchTender> }[]; emptyHint: string }) {
-  if (items.length === 0) {
-    return emptyHint ? <p className="mt-4 card p-3 text-sm text-ink-400">{emptyHint}</p> : null;
-  }
+function MatchGroup({ title, items }: { title: string; items: RankedTender[] }) {
+  const [limit, setLimit] = useState(12);
+  if (!items.length) return null;
   return (
     <section className="mt-5">
-      <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-ink-500">{title}</h2>
+      <h2 className="mb-2 text-sm font-semibold text-ink-700">{title} · {items.length.toLocaleString("en-IN")}</h2>
       <ul className="card divide-y divide-ink-100">
-        {items.slice(0, 12).map(({ doc, m }) => (
+        {items.slice(0, limit).map(({ doc, match }) => (
           <li key={doc.id}>
-            <Link to={`/tender/${doc.id}`} className="block px-4 py-3 hover:bg-accent-50/40">
+            <Link to={`/tender/${encodeURIComponent(doc.id)}`} className="block rounded-lg px-4 py-3 hover:bg-accent-50/40">
               <div className="flex items-start justify-between gap-3">
-                <span className="min-w-0">
-                  <span className="block truncate font-medium text-ink-800">{doc.title ?? doc.id}</span>
-                  <span className="text-xs text-ink-500">{doc.authority} · {formatINRCompact(doc.value)} · {relativeDeadline(doc.closing_at)}</span>
-                  <span className="mt-1 block truncate text-xs text-emerald-700" title={m.reasons.join("; ")}>
-                    {m.reasons[0] ?? "General fit"}
-                  </span>
+                <span className="min-w-0 [overflow-wrap:anywhere]">
+                  <span className="line-clamp-2 font-medium text-ink-800">{doc.title || doc.tender_number || doc.id}</span>
+                  <span className="text-xs text-ink-500">{[formatAuthority(doc.authority),
+                    doc.value == null ? "Amount unavailable" : formatINRCompact(doc.value),
+                    relativeDeadline(doc.closing_at ?? doc.offline_at)].filter(Boolean).join(" · ")}</span>
+                  <span className="mt-1 block text-xs text-ink-600">{match.reasons.join(" · ")}</span>
                 </span>
                 <span className="shrink-0 text-right">
-                  <span className={`text-sm font-bold ${m.score >= 70 ? "text-emerald-600" : "text-amber-600"}`}>{m.score}%</span>
-                  <span className="block text-[10px] uppercase tracking-wide text-ink-400">match</span>
+                  <span className={`text-sm font-bold ${match.score >= 70 ? "text-emerald-700" : "text-amber-800"}`}>{match.score}%</span>
+                  <span className="block text-xs text-ink-500">match</span>
                 </span>
               </div>
             </Link>
           </li>
         ))}
       </ul>
+      {items.length > limit && <button className="btn mt-3" onClick={() => setLimit(n => n + 24)}>Show more {title.toLowerCase()}</button>}
     </section>
-  );
-}
-
-function ProfileForm({ onDone }: { onDone?: () => void }) {
-  return (
-    <div className="mt-4">
-      <ProfileFields />
-      {onDone && (
-        <button onClick={onDone} className="btn btn-primary mt-3">
-          Save and show matches
-        </button>
-      )}
-    </div>
   );
 }

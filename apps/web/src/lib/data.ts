@@ -1,7 +1,8 @@
+import { effectiveStatus } from "./tenderDecision";
 import type { SourceHealth, TenderDoc } from "./types";
 
 /**
- * Loads the generated dataset. Production: data/indexes/search-docs.json.gz
+ * Loads the generated dataset. Production: data/index/search-docs.json.gz
  * (decompressed in-browser). Development fallback: /data/dev-fixtures.json,
  * which contains clearly-labelled synthetic records (spec #98).
  */
@@ -18,18 +19,53 @@ export function assetUrl(path: string): string {
 
 export class DatasetError extends Error {}
 
-export async function loadDataset(): Promise<LoadedDataset> {
+interface Part { file: string; count: number }
+interface Manifest {
+  generated_at?: string;
+  total_tenders?: number;
+  parts?: { active: Part; history: Part };
+}
+
+async function fetchRows(file: string, count?: number) {
+  const res = await fetch(assetUrl("data/index/" + file));
+  if (!res.ok) throw new Error(`dataset HTTP ${res.status}`);
+  const raw: unknown = JSON.parse(await decodeBody(await res.arrayBuffer()));
+  if (!Array.isArray(raw) || (count != null && raw.length !== count)) {
+    throw new Error("Unexpected dataset contents");
+  }
+  return (raw as TenderDoc[]).map(withCurrentStatus);
+}
+
+/** Loads independently versioned parts. Only combine files from the same manifest. */
+export async function loadDataset(onActive?: (data: LoadedDataset) => void): Promise<LoadedDataset> {
+  const release = await loadManifest();
+  const generatedAt = release?.generated_at ?? null;
+  let preview: LoadedDataset | undefined;
+  if (release?.parts) {
+    const { active, history } = release.parts;
+    if (/^active-[a-f0-9]{16}\.json\.gz$/.test(active?.file)
+        && /^history-[a-f0-9]{16}\.json\.gz$/.test(history?.file)
+        && active.count + history.count === release.total_tenders) {
+      try {
+        const docs = await fetchRows(active.file, active.count);
+        if (!history.count) return { docs, fixture: false, generatedAt };
+        if (docs.length) {
+          preview = { docs, fixture: false, generatedAt };
+          onActive?.(preview);
+        }
+        const archive = await fetchRows(history.file, history.count);
+        return { docs: docs.concat(archive), fixture: false, generatedAt };
+      } catch {
+        // A release may change between requests. Fall back to the atomic legacy file.
+      }
+    }
+  }
   try {
-    const res = await fetch(assetUrl("data/index/search-docs.json.gz"));
-    if (!res.ok) throw new Error(`dataset HTTP ${res.status}`);
-    const text = await decodeBody(await res.arrayBuffer());
-    const parsed: unknown = JSON.parse(text);
-    if (!Array.isArray(parsed)) throw new Error("dataset is not a JSON array");
-    const docs = (parsed as TenderDoc[]).map(withCurrentStatus);
-    return { docs, fixture: false, generatedAt: (await manifestGeneratedAt()) ?? latest(docs) };
+    const docs = await fetchRows("search-docs.json.gz");
+    return { docs, fixture: false, generatedAt: generatedAt ?? latest(docs) };
   } catch (err) {
     // Synthetic fixtures exist for local development only (spec #52: no fake data in production).
-    if (!import.meta.env.DEV) {
+    if (preview || !import.meta.env.DEV) {
       throw new DatasetError(
         `The tender dataset could not be loaded (${err instanceof Error ? err.message : "unknown error"}).`,
       );
@@ -40,7 +76,7 @@ export async function loadDataset(): Promise<LoadedDataset> {
     const payload = (await res.json()) as { docs?: TenderDoc[]; generated_at?: string };
     // Fixture dates are relative to when the seed ran; shift them so the
     // committed file never goes stale (every deadline in the past).
-    const shift = payload.generated_at ? Date.now() - Date.parse(payload.generated_at) : 0;
+    const shift = payload.generated_at ? Math.floor((Date.now() - Date.parse(payload.generated_at)) / 86_400_000) * 86_400_000 : 0;
     return {
       docs: (payload.docs ?? []).map((d) => withCurrentStatus({ ...shiftDates(d, shift), _fixture: true })),
       fixture: true,
@@ -63,8 +99,9 @@ function shiftDates(d: TenderDoc, ms: number): TenderDoc {
 
 /** Status is snapshotted at ingestion; a deadline that has since passed means closed. */
 function withCurrentStatus(d: TenderDoc): TenderDoc {
-  if (d.status === "active" && d.closing_at && Date.parse(d.closing_at) < Date.now())
-    return { ...d, status: "closed" };
+  if (!d.status) return d;
+  const status = effectiveStatus(d);
+  if (status !== d.status) return { ...d, status };
   return d;
 }
 
@@ -82,14 +119,19 @@ export async function decodeBody(buf: ArrayBuffer): Promise<string> {
   return new TextDecoder("utf-8").decode(buf);
 }
 
-async function manifestGeneratedAt(): Promise<string | null> {
+async function loadManifest(): Promise<Manifest | null> {
+  // Optional metadata should not hold up a usable offline or cached dataset.
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 1200);
   try {
-    const res = await fetch(assetUrl("data/index/manifest.json"));
+    const res = await fetch(assetUrl("data/index/manifest.json"), { signal: controller.signal });
     if (!res.ok) return null;
-    const j = (await res.json()) as { generated_at?: unknown };
-    return typeof j.generated_at === "string" ? j.generated_at : null;
+    const j = (await res.json()) as Manifest;
+    return typeof j.generated_at === "string" ? j : null;
   } catch {
     return null;
+  } finally {
+    clearTimeout(timeout);
   }
 }
 
@@ -119,7 +161,7 @@ function latest(docs: TenderDoc[]): string | null {
 
 // ---- derived selectors ------------------------------------------------------
 
-export function uniqueValues(docs: TenderDoc[], key: "state" | "source" | "category"): string[] {
+export function uniqueValues(docs: TenderDoc[], key: "state" | "source" | "category" | "status"): string[] {
   // typed accessor keeps call sites simple
   const set = new Set<string>();
   for (const d of docs) {

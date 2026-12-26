@@ -1,72 +1,64 @@
-/**
- * Local company-profile matching (spec #20). Fully deterministic, fully local:
- * profile data never leaves the device in "local"/"public" privacy modes.
- */
-
+import { stateKey } from "./nlq";
 import type { CompanyProfile } from "./store";
+import { effectiveStatus } from "./tenderDecision";
 import type { TenderDoc } from "./types";
 
 export interface MatchResult {
-  score: number; // 0-100
+  score: number;
   reasons: string[];
 }
 
-export function matchTender(tender: TenderDoc, profile: CompanyProfile | null): MatchResult {
-  if (!profile) return { score: 0, reasons: [] };
+// Match whole words and phrases, including common English plurals. "IT" is
+// an interest, for example, but the letters inside "facility" are not.
+const words = (value: string) => value.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, " ")
+  .replace(/\b([a-z]{3,}[a-rt-z])s\b/g, "$1").trim();
+
+function preferences(profile: CompanyProfile) {
+  const interests = [...profile.industries, ...profile.productCategories, ...profile.services]
+    .map(label => ({ label, phrase: words(label) })).filter(i => i.phrase);
+  const states = new Set(profile.preferredStates.map(stateKey).filter(Boolean));
+  const size = profile.minContractSize != null || profile.maxContractSize != null;
+  const total = (interests.length ? 60 : 0) + (states.size ? 25 : 0) + (size ? 15 : 0);
+  return { interests, states, size, total };
+}
+
+// The workspace replaces its profile on save. Reuse prepared criteria while
+// ranking a release, including when the same profile is used in search.
+const prepared = new WeakMap<CompanyProfile, ReturnType<typeof preferences>>();
+
+/** Fraction of the bidder's stated preferences that have supporting data. */
+export function matchTender(tender: TenderDoc, profile: CompanyProfile | null, now = Date.now()): MatchResult {
+  if (!profile || effectiveStatus(tender, now) !== "active") return { score: 0, reasons: [] };
+  let criteria = prepared.get(profile);
+  if (!criteria) {
+    criteria = preferences(profile);
+    prepared.set(profile, criteria);
+  }
+  const { interests, states, size, total } = criteria;
   const reasons: string[] = [];
-  let score = 0;
-
-  // industry / category relevance (max 30)
-  const cat = (tender.category ?? "").toLowerCase();
-  const title = (tender.title ?? "").toLowerCase();
-  const interests = [...profile.industries, ...profile.productCategories, ...profile.services].map((s) => s.toLowerCase());
-  const hit = interests.find((i) => i && (cat.includes(i) || title.includes(i)));
-  if (hit) {
-    score += 30;
-    reasons.push(`Matches your interest "${hit}"`);
+  let points = 0;
+  if (interests.length) {
+    const title = ` ${words(tender.title ?? "")} `;
+    const category = ` ${words(tender.category ?? "")} `;
+    const hit = interests.find(i => title.includes(` ${i.phrase} `) || category.includes(` ${i.phrase} `));
+    if (!hit) return { score: 0, reasons: ["No listed interest matched the title or category"] };
+    points += 60;
+    reasons.push(`Matches your interest “${hit.label}”`);
   }
-
-  // geographic relevance (max 20)
-  if (profile.preferredStates.length === 0) {
-    score += 10;
-  } else if (tender.state && profile.preferredStates.includes(tender.state)) {
-    score += 20;
-    reasons.push(`In your preferred state (${tender.state})`);
+  if (states.size) {
+    if (states.has(stateKey(tender.state))) {
+      points += 25;
+      reasons.push(`Preferred state · ${tender.state}${tender.state_inferred ? " (inferred)" : ""}`);
+    } else reasons.push(tender.state ? "Outside your preferred states" : "State unavailable");
   }
-
-  // contract size fit (max 25)
-  if (tender.value != null) {
-    const min = profile.minContractSize ?? 0;
-    const max = profile.maxContractSize ?? Infinity;
-    if (tender.value >= min && tender.value <= max) {
-      score += 25;
+  if (size) {
+    if (tender.value == null || !Number.isFinite(tender.value)) reasons.push("Contract value unavailable");
+    else if (tender.value < (profile.minContractSize ?? 0)) reasons.push("Below your minimum contract size");
+    else if (tender.value > (profile.maxContractSize ?? Infinity)) reasons.push("Above your maximum contract size");
+    else {
+      points += 15;
       reasons.push("Contract size fits your range");
-    } else if (tender.value < min) {
-      reasons.push("Below your minimum contract size");
-    } else {
-      reasons.push("Above your maximum contract size");
     }
   }
-
-  // certification fit (max 15): unknown certifications required -> neutral;
-  // MSME exemption noted + MSME status = bonus
-  if (profile.msme || profile.startup) {
-    score += 7;
-    reasons.push(profile.msme ? "MSME status may earn exemptions" : "Startup status may earn exemptions");
-  }
-
-  // deadline feasibility (max 10)
-  if (tender.closing_at) {
-    const days = (new Date(tender.closing_at).getTime() - Date.now()) / 86_400_000;
-    if (days >= 7) {
-      score += 10;
-    } else if (days >= 3) {
-      score += 5;
-      reasons.push("Deadline is tight (<7 days)");
-    } else if (days >= 0) {
-      reasons.push("Closes very soon — review immediately");
-    }
-  }
-
-  return { score: Math.min(100, Math.round(score)), reasons };
+  return { score: total ? Math.round(points * 100 / total) : 0, reasons };
 }

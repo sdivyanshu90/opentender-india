@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useMatch } from "react-router-dom";
+import { Link, useMatch, useSearchParams } from "react-router-dom";
 import { useData } from "../App";
 import { useWorkspace } from "../lib/store";
 import { assetUrl, decodeBody } from "../lib/data";
 import { askTender, type AIAnswer } from "../lib/ai";
+import { useTenderDetails } from "../lib/details";
+import { effectiveStatus, fieldLabel, isFixed, safeHref } from "../lib/tenderDecision";
 
 const SUGGESTED: Record<string, string[]> = {
   overview: ["What is being procured?", "What are the important deadlines?", "Is there a pre-bid meeting?"],
@@ -25,8 +27,13 @@ export default function AiPanel({
 }) {
   const routeContext = useMatch("/tender/:id")?.params.id;
   const contextId = contextIdProp ?? routeContext;
+  const [params] = useSearchParams();
   const ws = useWorkspace();
-  const { byId } = useData();
+  const hasKey = !!ws.prefs.apiKey;
+  const mode = ws.prefs.aiMode;
+  const { byId, loading, partial, error: dataError } = useData();
+  const record = contextId && open && hasKey && mode !== "local" ? byId.get(contextId) : undefined;
+  const { docs: [doc], state: detail } = useTenderDetails([record]);
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState<AIAnswer | null>(null);
   const [busy, setBusy] = useState(false);
@@ -40,39 +47,61 @@ export default function AiPanel({
     setQuestion("");
     setBusy(false);
     return () => request.current?.abort();
-  }, [contextId, open, ws.prefs.aiMode]);
+  }, [contextId, open, mode, ws.prefs.apiKey]);
 
   if (!open) return null;
 
-  const hasKey = !!ws.prefs.apiKey;
-  const mode = ws.prefs.aiMode;
-  const suggestions = SUGGESTED[contextId ?? "default"] ?? SUGGESTED.default;
+  const tab = params.get("tab") ?? "overview";
+  const suggestions = Object.prototype.hasOwnProperty.call(SUGGESTED, tab) ? SUGGESTED[tab] : SUGGESTED.default;
 
   const ask = async (q: string) => {
-    if (!q.trim() || !ws.prefs.apiKey || mode === "local" || !contextId || busy) return;
+    if (!q.trim() || !ws.prefs.apiKey || mode === "local" || !doc || busy) return;
     const controller = new AbortController();
     request.current = controller;
     setBusy(true);
+    setAnswer(null);
     setError(null);
     try {
-      const doc = byId.get(contextId);
-      if (!doc) throw Error("This tender is unavailable.");
       const tenderMeta: Record<string, unknown> = {
+        tender_number: doc.tender_number,
+        reference: doc.ref,
+        status: effectiveStatus(doc),
+        replaced_by: doc.replaced_by,
+        replaces: doc.replaces,
         title: doc.title,
         authority: doc.authority,
         state: doc.state,
         value_inr: doc.value,
-        emd_inr: doc.emd,
+        emd_inr: isFixed(doc.emd, doc.emd_status) ? doc.emd : null,
+        emd_status: doc.emd_status,
+        fee_inr: isFixed(doc.fee, doc.fee_status) ? doc.fee : null,
+        fee_status: doc.fee_status,
+        turnover_requirement: doc.turnover_requirement,
+        experience_requirement: doc.experience_requirement,
+        pre_bid_meeting_at: doc.pre_bid_meeting_at,
+        clarification_end: doc.clarification_end,
         closing_at: doc.closing_at,
+        offline_at: doc.offline_at,
         category: doc.category,
-        official_url: doc.url,
+        official_url: safeHref(doc.buyer_url) ?? safeHref(doc.url),
       };
-      let chunks = [];
+      const chunks: { doc: string; page?: number | null; text: string }[] = [];
       const res = await fetch(assetUrl(`data/index/chunks/${encodeURIComponent(doc.id)}.json.gz`), { signal: controller.signal });
       if (res.ok && !res.headers.get("content-type")?.includes("text/html")) {
-        chunks = JSON.parse(await decodeBody(await res.arrayBuffer()));
+        const data: unknown = JSON.parse(await decodeBody(await res.arrayBuffer()));
+        if (!Array.isArray(data)) throw Error("Tender evidence could not be read.");
+        for (const chunk of data) {
+          if (typeof chunk?.doc !== "string" || typeof chunk?.text !== "string") continue;
+          chunks.push({ doc: chunk.doc, text: chunk.text, page: Number.isInteger(chunk.page) ? chunk.page : null });
+          if (chunks.length === 10) break;
+        }
       } else if (!res.ok && res.status !== 404) {
         throw Error("Tender evidence could not be loaded.");
+      }
+      for (const item of doc.evidence ?? []) {
+        if (chunks.length === 10) break;
+        const page = safeHref(item.url)?.match(/#page=(\d+)/)?.[1];
+        chunks.push({ doc: `Source evidence · ${fieldLabel(item.field)}`, text: item.text, page: page ? Number(page) : null });
       }
       const result = await askTender(ws.prefs.apiKey, {
         question: q,
@@ -91,7 +120,7 @@ export default function AiPanel({
   };
 
   return (
-    <aside className="fixed inset-0 z-40 flex flex-col bg-white lg:relative lg:inset-auto lg:w-[380px] lg:shrink-0 lg:border-l lg:border-ink-200" aria-label="Tender Copilot">
+    <aside className="fixed inset-0 z-40 flex flex-col bg-white [overflow-wrap:anywhere] lg:sticky lg:inset-auto lg:top-0 lg:h-dvh lg:w-[380px] lg:shrink-0 lg:border-l lg:border-ink-200" aria-label="Tender Copilot">
       <div className="flex items-center justify-between border-b border-ink-200 px-4 py-3">
         <h2 className="text-sm font-bold text-ink-900">Tender Copilot</h2>
         <div className="flex items-center gap-2">
@@ -106,17 +135,20 @@ export default function AiPanel({
             Live AI answers use <b>your own</b> OpenRouter API key stored only in this browser — OpenTender’s key never
             ships to clients. Precomputed AI summaries still appear on tender pages without any key.
           </p>
-          <Link to="/settings" className="btn btn-primary mt-3 w-full">Add your API key in Settings</Link>
+          <Link to="/settings" onClick={onClose} className="btn btn-primary mt-3 w-full">Add your API key in Settings</Link>
           <p className="mt-3 text-xs leading-relaxed text-ink-400">
             Without AI, everything else keeps working: search, filters, bookmarks, calendar exports and deterministic
             change tracking.
           </p>
         </div>
       ) : mode === "local" || !contextId ? (
-        <p className="p-4 text-sm">{mode === "local" ? <Link to="/settings">Enable public tender AI in privacy settings to ask a question.</Link> : "Open a tender to ask about its evidence."}</p>
+        <p className="p-4 text-sm">{mode === "local" ? <Link onClick={onClose} to="/settings">Enable public tender AI in privacy settings to ask a question.</Link> : "Open a tender to ask about its evidence."}</p>
+      ) : !doc || detail === "loading" ? (
+        <p className="p-4 text-sm" role="status">{detail === "loading" || (!dataError && (loading || partial)) ? "Loading tender…" : "This tender is unavailable."}</p>
       ) : (
         <>
-          <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto p-4">
+          <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto p-4" aria-live="polite">
+            {detail === "unavailable" && <p className="text-xs text-amber-900">Some details are unavailable. Check answers against the official notice.</p>}
             {!answer && !busy && (
               <>
                 <p className="text-xs font-semibold uppercase tracking-wide text-ink-400">Suggested questions</p>
@@ -139,6 +171,7 @@ export default function AiPanel({
           <form
             onSubmit={(e) => {
               e.preventDefault();
+              if (busy || !question.trim()) return;
               void ask(question);
               setQuestion("");
             }}

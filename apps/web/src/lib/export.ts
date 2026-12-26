@@ -1,7 +1,26 @@
 /** Local .ics generation (spec #65) and safe CSV export (spec #66). */
+import { effectiveStatus, isFixed, safeHref } from "./tenderDecision";
+import type { TenderDoc } from "./types";
 
 function icsEscape(s: string): string {
-  return s.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
+  return s.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r\n?|\n/g, "\\n");
+}
+
+/** Calendar lines are limited to 75 UTF-8 bytes, including the continuation space. */
+function foldLine(line: string): string {
+  let folded = "";
+  let length = 0;
+  for (const char of line) {
+    const point = char.codePointAt(0)!;
+    const bytes = point < 0x80 ? 1 : point < 0x800 ? 2 : point < 0x10000 ? 3 : 4;
+    if (length + bytes > 75) {
+      folded += "\r\n ";
+      length = 1;
+    }
+    folded += char;
+    length += bytes;
+  }
+  return folded;
 }
 
 function toIcsStamp(d: Date): string {
@@ -17,20 +36,22 @@ export function buildIcs(events: { uid: string; title: string; start: Date; url?
     "METHOD:PUBLISH",
   ];
   for (const ev of events) {
+    if (!Number.isFinite(ev.start.getTime())) continue;
+    const href = safeHref(ev.url);
     lines.push(
       "BEGIN:VEVENT",
-      `UID:${ev.uid}@opentender`,
+      `UID:${icsEscape(ev.uid)}@opentender`,
       `DTSTAMP:${toIcsStamp(new Date())}`,
       `DTSTART:${toIcsStamp(ev.start)}`,
       `SUMMARY:${icsEscape(ev.title)}`,
-      ...(ev.url ? [`URL:${ev.url}`] : []),
+      ...(href ? [`URL:${href}`] : []),
       ...(ev.remind ? ["BEGIN:VALARM", "ACTION:DISPLAY", "TRIGGER:-P1D",
         `DESCRIPTION:${icsEscape(ev.title)}`, "END:VALARM"] : []),
       "END:VEVENT",
     );
   }
   lines.push("END:VCALENDAR");
-  return new Blob([lines.join("\r\n")], { type: "text/calendar;charset=utf-8" });
+  return new Blob([lines.map(foldLine).join("\r\n") + "\r\n"], { type: "text/calendar;charset=utf-8" });
 }
 
 export function downloadBlob(blob: Blob, filename: string): void {
@@ -48,11 +69,11 @@ export function downloadBlob(blob: Blob, filename: string): void {
 export function buildCsv(rows: Record<string, unknown>[], columns: string[]): Blob {
   const esc = (v: unknown): string => {
     let s = v == null ? "" : String(v);
-    if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+    if (typeof v !== "number" && /^(?:[\t\r\n]|[\s\u0000-\u001f]*[=+\-@])/.test(s)) s = `'${s}`;
     if (/[",\n\r]/.test(s)) s = `"${s.replace(/"/g, '""')}"`;
     return s;
   };
-  const head = columns.join(",");
+  const head = columns.map(esc).join(",");
   const body = rows.map((r) => columns.map((c) => esc(r[c])).join(",")).join("\r\n");
   return new Blob(["\uFEFF" + head + "\r\n" + body], { type: "text/csv;charset=utf-8" });
 }
@@ -74,13 +95,51 @@ export const TENDER_EXPORT_COLUMNS = [
   "source",
   "corrigenda_count",
   "url",
+  "ref",
+  "aliases",
+  "state_inferred",
+  "district",
+  "emd_status",
+  "fee_status",
+  "clarification_end",
+  "pre_bid_meeting_at",
+  "offline_at",
+  "change_count",
+  "latest_change_at",
+  "replaced_by",
+  "buyer_url",
+  "buyer_source",
+  "buyer_title",
+  "mirror_source",
+  "buyer_published_at",
+  "buyer_observed_at",
+  "submission_url",
+  "last_seen_at",
+  "replaces",
+  "quantity",
+  "turnover_requirement",
+  "experience_requirement",
+  "performance_security_pct",
+  "bid_start_at",
 ] as const;
 
-type ExportableTender = { [K in (typeof TENDER_EXPORT_COLUMNS)[number]]?: unknown };
+type ExportableTender = Partial<Pick<TenderDoc, (typeof TENDER_EXPORT_COLUMNS)[number]>>;
 
 /** Flat export rows; undisclosed values stay empty (null), never 0. */
 export function tenderExportRows(docs: ExportableTender[]): Record<string, unknown>[] {
-  return docs.map((d) => Object.fromEntries(TENDER_EXPORT_COLUMNS.map((c) => [c, d[c] ?? null])));
+  const now = Date.now();
+  return docs.map(d => {
+    const row: Record<string, unknown> = Object.fromEntries(TENDER_EXPORT_COLUMNS.map(c => [c, d[c] ?? null]));
+    if (d.status) row.status = effectiveStatus({
+      status: d.status, closing_at: d.closing_at ?? null, offline_at: d.offline_at, replaced_by: d.replaced_by,
+    }, now);
+    if (!isFixed(d.emd, d.emd_status)) row.emd = null;
+    if (!isFixed(d.fee, d.fee_status)) row.fee = null;
+    row.url = safeHref(d.url) ?? null;
+    row.buyer_url = safeHref(d.buyer_url) ?? null;
+    row.submission_url = row.status === "active" ? safeHref(d.submission_url) ?? null : null;
+    return row;
+  });
 }
 
 export function buildTendersCsv(docs: ExportableTender[]): Blob {

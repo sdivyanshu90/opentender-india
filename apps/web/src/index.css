@@ -29,7 +29,7 @@
       focus:border-accent-500 focus:outline-none focus:ring-2 focus:ring-accent-500/30;
   }
   .card {
-    @apply rounded-lg border border-ink-200 bg-white shadow-sm;
+    @apply rounded-xl border border-ink-200 bg-white shadow-sm;
   }
   .chip {
     @apply inline-flex items-center gap-1 rounded-full border border-ink-200 bg-ink-100 px-2.5 py-0.5
@@ -39,4 +39,37 @@
     @apply sticky top-0 z-10 bg-ink-100/95 backdrop-blur text-left text-xs font-semibold uppercase
       tracking-wide text-ink-500 px-3 py-2.5 border-b border-ink-200;
   }
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 4rem;
+    scroll-padding-bottom: 5rem;
+  }
+  :focus-visible {
+    outline: 2px solid theme(colors.accent.500);
+    outline-offset: 2px;
+  }
+  input, select, button {
+    min-width: 0;
+  }
+  @media (max-width: 639px) {
+    input.input, textarea.input { font-size: 16px; }
+    .btn, select.input { min-height: 2.5rem; }
+  }
+}
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.search-banner {
+  background: linear-gradient(110deg, #112855 0%, #143579 52%, #1856b2 100%);
+}
+.search-banner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(90deg, #112855 0%, #133370 42%, transparent 78%);
+  pointer-events: none;
 }

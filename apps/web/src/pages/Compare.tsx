@@ -1,125 +1,133 @@
 import { Link } from "react-router-dom";
 import { useData } from "../App";
-import { formatINRCompact, relativeDeadline } from "../lib/format";
+import { formatINRCompact } from "../lib/format";
 import { EmptyState } from "../components/Badges";
 import { matchTender } from "../lib/match";
 import { useWorkspace } from "../lib/store";
 import { useTenderDetails } from "../lib/details";
+import { clearCompare } from "../lib/compare";
+import { bidDateLabel, effectiveStatus, eligibilityRequirements, emdLabel, feeLabel } from "../lib/tenderDecision";
+import type { TenderDoc } from "../lib/types";
+
+function title(d: TenderDoc) {
+  return d.title || d.tender_number || d.id;
+}
+
+function findReq(d: TenderDoc, re: RegExp): string {
+  const r = d.ai?.eligibility?.requirements?.find(x => re.test(x.requirement));
+  return r ? [r.requirement, r.operator, r.value, r.period, "(AI extraction)"].filter(Boolean).join(" ") : "—";
+}
 
 /** Side-by-side comparison of 2–5 tenders (spec #29). */
 export default function Compare({ compareIds, toggleCompare }: { compareIds: string[]; toggleCompare: (id: string) => void }) {
-  const { byId } = useData();
+  const { byId, loading, partial, error } = useData();
   const ws = useWorkspace();
+  const missing = compareIds.filter(id => !byId.has(id));
+  const pending = missing.length > 0 && !error && (loading || partial);
+  const { docs: merged, state: detailState, retry } = useTenderDetails(compareIds.map(id => byId.get(id)));
+  const docs = merged.filter((d): d is TenderDoc => !!d);
+  const enough = docs.length >= 2;
 
-  const base = compareIds.map((id) => byId.get(id)).filter(Boolean) as NonNullable<ReturnType<typeof byId.get>>[];
-  const { docs: merged, state: detailState } = useTenderDetails(base);
-  const docs = merged as typeof base;
-
-  if (docs.length < 2) {
-    return (
-      <div className="mx-auto max-w-4xl px-4 py-6">
-        <h1 className="text-lg font-bold text-ink-900">Compare</h1>
-        <EmptyState
-          title={docs.length === 0 ? "No tenders selected" : "Select at least one more tender"}
-          hint="Use the checkbox column in Discover or the Compare button on a tender page. Select 2–5 tenders."
-        />
-      </div>
-    );
-  }
-
-  const rows: { label: string; get: (d: (typeof docs)[number]) => string; highlight?: boolean }[] = [
-    { label: "Authority", get: (d) => d.authority ?? "—" },
-    { label: "Location", get: (d) => [d.city, d.state].filter(Boolean).join(", ") || "—" },
-    { label: "Scope", get: (d) => d.category ?? d.type ?? "—" },
-    { label: "Value", get: (d) => formatINRCompact(d.value), highlight: true },
-    { label: "EMD", get: (d) => formatINRCompact(d.emd), highlight: true },
-    { label: "Fee", get: (d) => formatINRCompact(d.fee) },
-    { label: "Deadline", get: (d) => `${formatDateSafe(d.closing_at)} (${relativeDeadline(d.closing_at)})`, highlight: true },
-    { label: "Status", get: (d) => d.status },
-    {
-      label: "Eligibility",
-      get: (d) =>
-        d.ai?.eligibility?.requirements?.length
-          ? `${d.ai.eligibility.requirements.length} extracted requirement(s)`
-          : "not yet extracted",
-    },
-    {
-      label: "Turnover req.",
-      get: (d) => findReq(d, /turnover/i) ?? "—",
-    },
-    {
-      label: "Experience req.",
-      get: (d) => findReq(d, /experience|similar work/i) ?? "—",
-    },
-    {
-      label: "Certifications",
-      get: (d) => findReq(d, /(iso|certif|licen[cs])/i) ?? "—",
-    },
-    {
-      label: "Major risks",
-      get: (d) => (d.ai?.risk?.flags?.length ? d.ai.risk.flags.map((f) => f.label).join(", ") : "not yet analysed"),
-    },
-    { label: "Match with profile", get: (d) => (ws.profile ? `${matchTender(d, ws.profile).score}%` : "set up profile") },
+  const rows: { label: string; get: (d: TenderDoc) => string; highlight?: boolean }[] = [
+    { label: "Tender ID", get: d => d.tender_number || d.ref || d.id },
+    { label: "Status", get: d => effectiveStatus(d) },
+    { label: "Authority", get: d => d.authority ?? "—" },
+    { label: "Location", get: d => [...new Set([d.city, d.district, d.state].filter(Boolean))].join(", ") || "—" },
+    { label: "Scope", get: d => d.category ?? d.type ?? "—" },
+    { label: "Value", get: d => formatINRCompact(d.value), highlight: true },
+    { label: "EMD", get: emdLabel, highlight: true },
+    { label: "Fee", get: feeLabel },
+    { label: "Deadline", get: d => bidDateLabel(d.closing_at), highlight: true },
+    { label: "Offline submission", get: d => bidDateLabel(d.offline_at) },
+    { label: "Pre-bid meeting", get: d => bidDateLabel(d.pre_bid_meeting_at) },
+    { label: "Clarifications", get: d => bidDateLabel(d.clarification_end) },
+    { label: "Eligibility", get: d => {
+      const n = eligibilityRequirements(d).length;
+      return n ? `${n} checklist item${n === 1 ? "" : "s"}` : "Unknown";
+    } },
+    { label: "Turnover", get: d => d.turnover_requirement || findReq(d, /turnover/i) },
+    { label: "Experience", get: d => d.experience_requirement || findReq(d, /experience|similar work/i) },
+    { label: "Performance security", get: d => d.performance_security_pct == null ? "—" : `${d.performance_security_pct}%` },
+    { label: "Certifications", get: d => findReq(d, /(iso|certif|licen[cs])/i) },
+    { label: "Major risks", get: d => d.ai?.risk?.flags?.map(f => f.label).join(", ") || "No analysis available" },
+    { label: "Match with profile", get: d => effectiveStatus(d) !== "active" ? "—" : ws.profile ? `${matchTender(d, ws.profile).score}%` : "Set up profile" },
   ];
 
-  return (
-    <div className="mx-auto max-w-6xl px-4 py-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-lg font-bold text-ink-900">Compare ({docs.length})</h1>
-        <button onClick={() => docs.forEach((d) => toggleCompare(d.id))} className="btn">Clear all</button>
-      </div>
+  const remove = (id: string, label: string) => (
+    <button onClick={() => toggleCompare(id)} aria-label={`Remove ${label}`} className="py-1 text-xs font-medium text-ink-600 hover:text-red-600">
+      Remove
+    </button>
+  );
 
-      <div className="card mt-3 overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="border-b border-ink-200">
-              <th className="table-header w-40">Attribute</th>
-              {docs.map((d) => (
-                <th key={d.id} className="table-header min-w-48 align-top">
-                  <Link to={`/tender/${d.id}`} className="block max-w-56 whitespace-normal font-semibold leading-snug !normal-case hover:text-accent-700">
-                    {d.title ?? d.tender_number ?? d.id}
-                  </Link>
-                  <button onClick={() => toggleCompare(d.id)} className="mt-1 text-[10px] font-medium text-ink-400 hover:text-red-600">
-                    remove
-                  </button>
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-ink-100">
-            {rows.map((row) => (
-              <tr key={row.label}>
-                <th scope="row" className="bg-ink-50/60 px-3 py-2.5 text-left text-xs font-semibold uppercase tracking-wide text-ink-500">
-                  {row.label}
-                </th>
-                {docs.map((d) => (
-                  <td key={d.id} className={`px-3 py-2.5 align-top ${row.highlight ? "font-semibold text-ink-800" : "text-ink-700"}`}>
-                    {row.get(d)}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
+  return (
+    <div className="mx-auto max-w-6xl space-y-3 px-4 py-6 [overflow-wrap:anywhere]">
+      <div className="flex items-center justify-between">
+        <h1 className="text-lg font-bold text-ink-900">Compare{docs.length > 0 && ` (${docs.length})`}</h1>
+        {compareIds.length > 0 && <button onClick={clearCompare} className="btn">Clear all</button>}
       </div>
-      <p className="mt-3 text-xs text-ink-400">
-        Differences in value, EMD and deadline are highlighted rows. Eligibility rows come from AI extraction where
-        available and are marked “not yet extracted” otherwise — always verify against official documents.
-        {detailState === "loading" && " Loading fee, location and AI details…"}
-        {detailState === "unavailable" && " Some details (fee, location, AI extraction) are unavailable for these tenders."}
-      </p>
+      {pending ? <p role="status">Loading selected tenders…</p> : missing.length > 0 && (
+        <div className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
+          <p>{error ? "Some selected tenders could not be loaded." : "These selections are missing from the current release."}</p>
+          {missing.map(id => (
+            <div key={id} className="mt-1 flex items-center justify-between gap-2"><code>{id}</code>{remove(id, id)}</div>
+          ))}
+        </div>
+      )}
+      {!enough && docs.map(d => (
+        <div key={d.id} className="card flex items-center justify-between gap-3 p-3 text-sm">
+          <Link className="font-medium text-accent-700 hover:underline" to={`/tender/${encodeURIComponent(d.id)}`}>{title(d)}</Link>
+          {remove(d.id, title(d))}
+        </div>
+      ))}
+      {!enough && !pending && (
+        <>
+          {!compareIds.length || docs.length === 1 ? (
+            <EmptyState title={docs.length ? "Select at least one more tender" : "No tenders selected"}
+              hint="Use the checkboxes in Discover or the Compare button on a tender page. Select 2–5 tenders." />
+          ) : null}
+          <Link className="btn" to="/discover">Find tenders</Link>
+        </>
+      )}
+      {enough && (
+        <>
+          {detailState === "loading" && <p role="status" className="text-sm text-ink-600">Loading details…</p>}
+          {detailState === "unavailable" && (
+            <p role="status" className="text-sm text-amber-900">Some details are unavailable. <button className="font-semibold underline" onClick={retry}>Retry details</button></p>
+          )}
+          <p className="text-xs text-ink-600 sm:hidden">Swipe sideways to compare the selected tenders.</p>
+          <div className="card overflow-x-auto" role="region" aria-label="Tender comparison" tabIndex={0}>
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-ink-200">
+                  <th scope="col" className="table-header sticky left-0 z-20 w-28 min-w-28 bg-ink-50 sm:w-40">Attribute</th>
+                  {docs.map(d => (
+                    <th scope="col" key={d.id} className="table-header min-w-44 align-top">
+                      <Link to={`/tender/${encodeURIComponent(d.id)}`} className="block max-w-56 whitespace-normal font-semibold leading-snug !normal-case hover:text-accent-700">{title(d)}</Link>
+                      {remove(d.id, title(d))}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-ink-100">
+                {rows.map(row => {
+                  const values = docs.map(row.get);
+                  const highlight = row.highlight && new Set(values).size > 1;
+                  return (
+                    <tr key={row.label}>
+                      <th scope="row" className="sticky left-0 bg-ink-50 px-3 py-2.5 text-left text-xs font-semibold text-ink-600">{row.label}</th>
+                      {docs.map((d, i) => <td key={d.id} className={`px-3 py-2.5 align-top ${highlight ? "font-semibold text-ink-900" : "text-ink-700"}`}>{values[i]}</td>)}
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <p className="text-xs text-ink-600">
+            Dates are recorded schedules. Check status and the latest official documents before bidding.
+            Differences in value, EMD and deadline appear in bold.
+          </p>
+        </>
+      )}
     </div>
   );
-}
-
-function formatDateSafe(v: string | null): string {
-  if (!v) return "—";
-  return new Date(v).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", day: "2-digit", month: "short" });
-}
-
-function findReq(d: { ai?: { eligibility?: { requirements?: { requirement: string; value?: string | null }[] } | null } | null }, re: RegExp): string | null {
-  const reqs = d.ai?.eligibility?.requirements;
-  if (!reqs) return null;
-  const r = reqs.find((x) => re.test(x.requirement));
-  return r ? [r.requirement, r.value].filter(Boolean).join(": ") : null;
 }

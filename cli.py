@@ -20,7 +20,7 @@ import json
 import logging
 import os
 import re
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 import typer
@@ -170,6 +170,10 @@ def fetch(
         if adapter is None:
             typer.secho(f"{cfg.id}: skipped ({cfg.declared_status if cfg.enabled else 'DISABLED'})", fg=typer.colors.YELLOW)
             continue
+        if cfg.id == "gem_bids" and hasattr(adapter, "reconcile_refs"):
+            from scrapers.core.reconcile import gem_recheck_numbers, read_buyers
+
+            adapter.reconcile_refs = gem_recheck_numbers(store, read_buyers(DATA_DIR), datetime.now().astimezone())
         order.append(cfg.id)
         groups.setdefault(urlparse(cfg.base_url).hostname or cfg.id, []).append((cfg, adapter))
     if not order:
@@ -213,7 +217,8 @@ def fetch(
             issue = f"{type(exc).__name__}: {exc}"
             typer.secho(f"  FATAL: {type(exc).__name__}: {exc}", fg=typer.colors.RED)
         network_failure = bool(re.search(r"\b(?:HTTP [45]\d\d|ConnectError|ConnectTimeout|ReadTimeout|NetworkError|RemoteProtocolError|certificate verify failed)\b", issue or "", re.I))
-        degraded = tracker.record(
+        # A deliberately truncated test run is never a full portal check.
+        degraded = limit is None and tracker.record(
             cfg.id,
             ok=ok,
             issue=issue,
@@ -229,7 +234,7 @@ def fetch(
         if degraded:
             typer.secho("  ⚠ anomaly detected → DEGRADED", fg=typer.colors.YELLOW)
         typer.echo(f"[{cfg.id}] discovered={discovered} new={new} changed={changed}")
-        summary[cfg.id] = f"| {cfg.id} | {'✅' if ok and not degraded else '⚠️'} | {discovered} | {new} | {changed} |"
+        summary[cfg.id] = f"| {cfg.id} | {'✅' if ok and discovered and not degraded else '⚠️'} | {discovered} | {new} | {changed} |"
         totals["fetched"] += discovered
         totals["new"] += new
         totals["changed"] += changed
@@ -569,15 +574,16 @@ def build_index(
     retention_days: int = typer.Option(30, help="Drop tenders that closed more than N days ago from the frontend index."),
     max_drop: float = typer.Option(0.5, help="Refuse to publish if the index shrinks by more than this fraction."),
     force: bool = typer.Option(False, help="Publish even when the quality gate fails."),
+    skip_store_shards: bool = typer.Option(False, "--skip-store-shards", help="Skip the separate full-store export."),
 ) -> None:
     """Generate frontend datasets + evidence chunk indexes + feeds."""
     store = _store()
     count, previous = _write_search_docs(store, retention_days=retention_days, max_drop=max_drop, force=force)
-    manifest = store.export_hot_shards(DATA_DIR / "index")
+    if not skip_store_shards:
+        store.export_hot_shards(DATA_DIR / "index")
     _job_summary(["## Index", "", f"{count} tenders published (previous: {previous if previous is not None else 'n/a'})"])
     n_chunks = _build_chunk_indexes(store)
-    _write_digest(store)
-    typer.echo(f"index built: {count} searchable tenders, {manifest['total_tenders']} in store, {n_chunks} evidence chunks")
+    typer.echo(f"index built: {count} searchable tenders, {len(store._state)} in store, {n_chunks} evidence chunks")
 
 
 def _portal_timestamp(value: datetime | None) -> str | None:
@@ -588,6 +594,7 @@ def _portal_timestamp(value: datetime | None) -> str | None:
 
 def _write_search_docs(store, *, retention_days: int, max_drop: float, force: bool) -> tuple[int, int | None]:
     from scrapers.core.geo import infer_geography
+    from scrapers.core.reconcile import read_buyers, reconcile, searchable_evidence
 
     out_dir = DATA_DIR / "indexes"
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -602,15 +609,19 @@ def _write_search_docs(store, *, retention_days: int, max_drop: float, force: bo
     horizon = now.timestamp() - retention_days * 86400
     docs = []
     for cid in sorted(store._state):
+        state = store._state[cid]
+        if state.get("source") != "cppp_epublish" and state.get("closing_at") and (
+            datetime.fromisoformat(state["closing_at"]).timestamp() < horizon
+        ):
+            continue
         rec = store.existing(cid)
         if rec is None:
             continue
         closing = rec.dates.bid_submission_end
-        if closing is not None and closing.timestamp() < horizon:
-            continue  # long closed: kept in the store/archive, not shipped to browsers
+        # Apply the final retention and status checks after checking buyer extensions.
+        if closing is not None and closing.timestamp() < horizon and rec.identity.source != "cppp_epublish":
+            continue
         status = rec.status
-        if status == "active" and closing is not None and closing < now:
-            status = "closed"  # sources only re-list open tenders, so derive it here
         ai_summary = _load_ai_artifact(cid, "tender_summary")
         eligibility = _load_ai_artifact(cid, "eligibility_extraction") or _load_ai_artifact(cid, "summary")
         risk = _load_ai_artifact(cid, "risk_analysis")
@@ -628,6 +639,7 @@ def _write_search_docs(store, *, retention_days: int, max_drop: float, force: bo
             "published_at": _portal_timestamp(rec.dates.published_at),
             "closing_at": _portal_timestamp(closing),
             "pre_bid_meeting_at": _portal_timestamp(rec.dates.pre_bid_meeting_at),
+            "bid_start_at": _portal_timestamp(rec.dates.bid_submission_start),
             "opening_at": _portal_timestamp(rec.dates.bid_opening_at),
             "status": status,
             "source": rec.identity.source,
@@ -641,7 +653,13 @@ def _write_search_docs(store, *, retention_days: int, max_drop: float, force: bo
             "first_seen_at": rec.provenance.first_seen_at.isoformat(),
             "last_seen_at": store.last_seen_at(cid) or rec.provenance.last_seen_at.isoformat(),
             "documents": [d.model_dump(mode="json") for d in rec.documents],
-            "corrigenda_count": len(rec.corrigenda),
+            "corrigenda": [c.model_dump(mode="json") for c in rec.corrigenda
+                            if "frontendlatestactivecorrigendums" not in (c.source_url or "").lower()],
+            "prequalification_text": rec.eligibility.prequalification_text,
+            "turnover_requirement": rec.eligibility.turnover_requirement_text,
+            "experience_requirement": rec.eligibility.experience_requirement_text,
+            "performance_security_pct": rec.financial.performance_security_pct,
+            "clarification_end": _portal_timestamp(rec.dates.clarification_end),
             "changes": store._state[cid].get("changes", []),
             "award": rec.award.model_dump(mode="json") if rec.award else None,
             "ai": {
@@ -661,6 +679,12 @@ def _write_search_docs(store, *, retention_days: int, max_drop: float, force: bo
                 if tag.district and not rec.geography.district:
                     doc["district"] = tag.district
         docs.append(doc)
+    docs = reconcile(docs, read_buyers(DATA_DIR), now)
+    docs = [d for d in docs if not d.get("closing_at") or datetime.fromisoformat(d["closing_at"]).timestamp() >= horizon]
+    text_dir = DATA_DIR / "extracted-text"
+    available = {f.name.removesuffix(".json.gz") for f in text_dir.glob("*.json.gz")}
+    for d in docs:
+        searchable_evidence(d, text_dir, available)
     # quality gate (spec 8/46): never overwrite a good dataset with an empty or collapsed one
     collapsed = previous is not None and previous > 0 and len(docs) < previous * (1 - max_drop)
     if not force and (not docs or collapsed):
@@ -674,15 +698,23 @@ def _write_search_docs(store, *, retention_days: int, max_drop: float, force: bo
     for d in docs:
         item = {k: v for k, v in d.items() if k not in DETAIL_FIELDS}
         # The list displays discovery times to the minute. Atom uses the full instant.
-        if not item["city"]:
-            del item["city"]
+        for name in ("city", "turnover_requirement", "experience_requirement"):
+            if not item.get(name):
+                item.pop(name, None)
+        for name in ("pre_bid_meeting_at", "last_seen_at", "fee", "clarification_end"):
+            if d.get(name) is not None:
+                item[name] = d[name]
         item["first_seen_at"] = datetime.fromisoformat(d["first_seen_at"]).isoformat(timespec="minutes")
         slim.append(item)
     blob = gzip.compress(json.dumps(slim, ensure_ascii=False).encode("utf-8"), mtime=0)
     (out_dir / "search-docs.json.gz").write_bytes(blob)
     metadata = {"count": len(docs), "sha256": hashlib.sha256(blob).hexdigest()}
     (out_dir / "search-docs.meta.json").write_text(json.dumps(metadata, indent=1), "utf-8")
+    # Keep the original file for clients and services. The browser only needs the
+    # smaller active part before displaying useful results on a slow connection.
+    parts = write_search_parts(out_dir, slim)
     manifest = {
+        "parts": parts,
         "generated_at": now.isoformat(), "total_tenders": len(docs), "stored_tenders": len(store._state),
         "sources_in_index": len({row["source"] for row in docs}),
         "tenders_with_estimates": sum(row["value"] is not None for row in docs),
@@ -690,13 +722,28 @@ def _write_search_docs(store, *, retention_days: int, max_drop: float, force: bo
     }
     (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=1), "utf-8")
     _write_feeds(docs, DATA_DIR / "feeds")
+    _write_digest(docs, now)
     return len(docs), previous
+
+
+def write_search_parts(out_dir: Path, rows: list[dict]) -> dict:
+    parts = {}
+    for key in ("active", "history"):
+        items = [row for row in rows if (row["status"] == "active") == (key == "active")]
+        raw = json.dumps(items, ensure_ascii=False, separators=(",", ":")).encode()
+        digest = hashlib.sha256(raw).hexdigest()
+        file = f"{key}-{digest[:16]}.json.gz"
+        (out_dir / file).write_bytes(gzip.compress(raw, compresslevel=5, mtime=0))
+        parts[key] = {"file": file, "count": len(items)}
+    return parts
 
 
 # Fields only the tender page needs. They ship in 256 small shards keyed by the
 # first two hex chars of the id, so the list every visitor downloads stays slim
 # at ~60k tenders (spec 37: no gigantic homepage dataset).
-DETAIL_FIELDS = ("changes", "documents", "ai", "award", "portal", "fee", "pre_bid_meeting_at", "opening_at", "last_seen_at")
+DETAIL_FIELDS = ("changes", "documents", "ai", "award", "portal", "fee", "pre_bid_meeting_at", "opening_at",
+                 "bid_start_at", "last_seen_at", "evidence", "corrigenda", "clarification_end", "performance_security_pct",
+                 "prequalification_text")
 
 
 def _write_detail_shards(docs: list[dict], out_dir: Path) -> None:
@@ -706,7 +753,7 @@ def _write_detail_shards(docs: list[dict], out_dir: Path) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     shards: dict[str, dict[str, dict]] = {}
     for d in docs:
-        shards.setdefault(d["id"][:2].lower(), {})[d["id"]] = {k: d.get(k) for k in DETAIL_FIELDS}
+        shards.setdefault(d["id"][:2].lower(), {})[d["id"]] = {k: d[k] for k in DETAIL_FIELDS if k in d}
     for key, payload in shards.items():
         blob = gzip.compress(json.dumps(payload, ensure_ascii=False).encode("utf-8"), mtime=0)
         (out_dir / f"{key}.json.gz").write_bytes(blob)
@@ -728,6 +775,15 @@ def _xml_text(value) -> str:
     return _XML_BAD.sub("", str(value))
 
 
+def _feed_updated(doc: dict) -> str:
+    """Keep the original publication stable across routine rechecks of the same notice."""
+    dates = [doc["first_seen_at"]]
+    if doc.get("latest_change_at"):
+        dates.append(doc["latest_change_at"])
+    dates.extend(c["published_at"] for c in doc.get("corrigenda", []) if c.get("published_at"))
+    return max(dates, key=lambda stamp: datetime.fromisoformat(stamp).timestamp())
+
+
 def _atom_feed(title: str, feed_id: str, docs: list[dict]) -> bytes:
     import xml.etree.ElementTree as ET
 
@@ -742,19 +798,24 @@ def _atom_feed(title: str, feed_id: str, docs: list[dict]) -> bytes:
 
     add(feed, "title", title)
     add(feed, "id", f"urn:opentender-india:feed:{feed_id}")
-    add(feed, "updated", max((d["first_seen_at"] for d in docs), default="1970-01-01T00:00:00+00:00"))
+    add(feed, "updated", max(map(_feed_updated, docs), key=lambda stamp: datetime.fromisoformat(stamp).timestamp(),
+                             default="1970-01-01T00:00:00+00:00"))
     for d in docs:
         entry = add(feed, "entry")
         add(entry, "title", d.get("title") or "Untitled tender")
         add(entry, "id", f"urn:opentender-india:tender:{d['id']}")
-        add(entry, "updated", d.get("last_seen_at") or d["first_seen_at"])
+        add(entry, "updated", _feed_updated(d))
         add(entry, "published", d["first_seen_at"])
         url = d.get("url") or ""
         if url.startswith(("http://", "https://")):  # never emit javascript:/data: links from scraped text
             add(entry, "link", rel="alternate", href=url)
+        if d.get("replaced_by") and (d.get("buyer_url") or "").startswith(("http://", "https://")):
+            add(entry, "link", rel="related", href=d["buyer_url"])
         add(entry, "author").append(_name_el(d.get("authority") or d.get("portal") or "Unknown authority"))
         parts = [
             f"Authority: {d.get('authority') or 'n/a'}",
+            f"Status: {d.get('status') or 'unknown'}",
+            *([f"Replacement: {d['replaced_by']}"] if d.get("replaced_by") else []),
             f"Closing: {d.get('closing_at') or 'n/a'}",
             f"Tender number: {d.get('tender_number') or 'n/a'}",
             f"Official link: {url or 'n/a'}",
@@ -779,6 +840,10 @@ def _write_feeds(docs: list[dict], out_dir: Path) -> None:
         old.unlink()  # feeds for sources/states that vanished must not linger
     newest = sorted(docs, key=lambda d: (d["first_seen_at"], d["id"]), reverse=True)
     groups: list[tuple[str, str, list[dict]]] = [("OpenTender India - all tenders", "all", newest)]
+    changed = [d for d in newest if d.get("change_count") or d.get("corrigenda_count")]
+    if changed:
+        changed.sort(key=lambda d: datetime.fromisoformat(_feed_updated(d)).timestamp(), reverse=True)
+        groups.append(("OpenTender India - changes and amendments", "changes", changed))
     by_source: dict[str, list[dict]] = {}
     by_state: dict[str, list[dict]] = {}
     for d in newest:
@@ -822,9 +887,9 @@ def _build_chunk_indexes(store) -> int:
     text_dir = DATA_DIR / "extracted-text"
     if not text_dir.exists():
         return 0
-    for cid in sorted(store._state):
-        tfile = text_dir / f"{cid}.json.gz"
-        if not tfile.exists():
+    for tfile in sorted(text_dir.glob("*.json.gz")):
+        cid = tfile.name.removesuffix(".json.gz")
+        if cid not in store._state:
             continue
         try:
             pages = json.loads(gzip.decompress(tfile.read_bytes()))
@@ -838,30 +903,38 @@ def _build_chunk_indexes(store) -> int:
     return count
 
 
-def _write_digest(store) -> None:
-    """Deterministic daily digest (spec #32): verified numbers only, no AI."""
-    now = datetime.now().astimezone()
+def _write_digest(docs: list[dict], generated_at: datetime) -> None:
+    """Use the same reconciled status, amounts and deadlines bidders see in search."""
+    from scrapers.core.dates import IST, parse_datetime
+
+    now = generated_at.astimezone(IST)
     lines = [
         "# OpenTender India — Daily Digest",
         "",
-        f"_Generated {now.strftime('%d %b %Y %H:%M IST')} from verified portal data._",
+        f"_Generated {now.strftime('%d %b %Y %H:%M IST')} from public portal data._",
         "",
     ]
-    sections = [
-        ("New Today", lambda r: r["rec"].provenance.first_seen_at.date() == now.date()),
-        ("Closing Soon (7 days)", lambda r: r["rec"].status == "active" and r["rec"].dates.bid_submission_end is not None and 0 <= (r["rec"].dates.bid_submission_end - now).days <= 7),
-    ]
-    all_records = [(store.existing(cid), ) for cid in sorted(store._state)]
-    all_records = [{"rec": pair[0]} for pair in all_records if pair[0] is not None]
-    for title, pred in sections:
-        items = [r for r in all_records if pred(r)]
+    new, closing = [], []
+    for doc in docs:
+        if doc["status"] != "active":
+            continue
+        if datetime.fromisoformat(doc["first_seen_at"]).astimezone(IST).date() == now.date():
+            new.append(doc)
+        deadline = parse_datetime(doc.get("closing_at"))
+        if deadline and now < deadline <= now + timedelta(days=7):
+            closing.append(doc)
+    for title, items in (("New Today", new), ("Closing Soon (7 days)", closing)):
         lines.append(f"## {title} ({len(items)})")
         lines.append("")
-        for r in sorted(items, key=lambda x: x["rec"].financial.estimated_value or 0, reverse=True)[:15]:
-            rec = r["rec"]
-            value = f"₹{rec.financial.estimated_value / 1e7:.2f} Cr" if rec.financial.estimated_value else "value not disclosed"
-            close = rec.dates.bid_submission_end.strftime("%d %b %H:%M") if rec.dates.bid_submission_end else "—"
-            lines.append(f"- [{rec.procurement.title or 'Untitled'}]({rec.provenance.official_source_url}) — {rec.organization.authority or ''} — {value} — closes {close}")
+        for item in sorted(items, key=lambda x: x.get("value") or 0, reverse=True)[:15]:
+            value = f"₹{item['value'] / 1e7:.2f} Cr" if item.get("value") is not None else "value not disclosed"
+            deadline = parse_datetime(item.get("closing_at"))
+            pattern = "%d %b (verify time)" if len(item.get("closing_at") or "") == 10 else "%d %b %H:%M IST"
+            close = deadline.strftime(pattern) if deadline else "—"
+            title_text = _xml_text(item.get("title") or "Untitled").replace("[", "（").replace("]", "）")
+            url = item.get("url") or ""
+            link = f"[{title_text}]({url})" if url.startswith(("http://", "https://")) else title_text
+            lines.append(f"- {link} — {item.get('authority') or ''} — {value} — closes {close}")
         if not items:
             lines.append("- none")
         lines.append("")

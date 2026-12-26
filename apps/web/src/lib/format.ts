@@ -1,12 +1,13 @@
 /** India-specific formatting (spec #71). Raw numbers in; display strings out. */
 
+const rupees = new Intl.NumberFormat("en-IN", {
+  style: "currency",
+  currency: "INR",
+  maximumFractionDigits: 0,
+});
+
 export function formatINR(value: number | null | undefined): string {
-  if (value == null || Number.isNaN(value)) return "—";
-  return new Intl.NumberFormat("en-IN", {
-    style: "currency",
-    currency: "INR",
-    maximumFractionDigits: 0,
-  }).format(value);
+  return value == null || Number.isNaN(value) ? "—" : rupees.format(value);
 }
 
 export function formatINRCompact(value: number | null | undefined): string {
@@ -49,27 +50,34 @@ export function formatDate(s: string | null | undefined): string {
 export function formatDateTime(s: string | null | undefined): string {
   const d = parseISO(s);
   if (!d) return "—";
+  if (s?.length === 10) return ist.format(d);
   return `${ist.format(d)}, ${istTime.format(d)}`;
 }
 
-const istDay = new Intl.DateTimeFormat("en-CA", {
-  timeZone: "Asia/Kolkata",
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-});
+// Modern Indian procurement dates use UTC+05:30 year-round.
+const IST_OFFSET = 19_800_000;
+const DAY = 86_400_000;
+
+function istDayNumber(time: number): number {
+  return Math.floor((time + IST_OFFSET) / DAY);
+}
 
 /** Calendar day in IST as YYYY-MM-DD (never use UTC slices: India is UTC+5:30). */
 export function istDateKey(v: Date | string | number | null | undefined): string | null {
   if (v == null) return null;
-  const d = v instanceof Date ? v : new Date(v);
-  return Number.isNaN(d.getTime()) ? null : istDay.format(d);
+  const time = typeof v === "string" ? Date.parse(v) : Number(v);
+  const local = new Date(time + IST_OFFSET);
+  return Number.isNaN(local.getTime()) ? null : local.toISOString().slice(0, 10);
+}
+
+export function istDayEnd(now: Date): number {
+  return (istDayNumber(now.getTime()) + 1) * DAY - IST_OFFSET - 1;
 }
 
 /** Last millisecond of the current IST month. */
 export function istMonthEnd(now: Date): number {
-  const [y, m] = istDay.format(now).split("-").map(Number);
-  return Date.UTC(y, m, 1) - 19_800_000 - 1;
+  const local = new Date(now.getTime() + IST_OFFSET);
+  return Date.UTC(local.getUTCFullYear(), local.getUTCMonth() + 1, 1) - IST_OFFSET - 1;
 }
 
 /** Tenders first seen in the last 48 hours count as new. */
@@ -95,16 +103,20 @@ export function formatAuthority(a: string | null | undefined): string {
   return authorityParts(a).join(" › ");
 }
 
-/** Days remaining until a deadline (negative = passed). */
-export function daysRemaining(s: string | null | undefined): number | null {
-  const d = parseISO(s);
-  if (!d) return null;
-  return Math.ceil((d.getTime() - Date.now()) / 86_400_000);
+/** IST calendar days remaining. A past deadline is always negative, even earlier today. */
+export function daysRemaining(s: string | null | undefined, now = Date.now()): number | null {
+  if (!s) return null;
+  const deadline = Date.parse(s);
+  if (Number.isNaN(deadline)) return null;
+  const days = istDayNumber(deadline) - istDayNumber(now);
+  if (s.length === 10) return days;
+  return deadline <= now ? Math.min(-1, days) : days;
 }
 
-export function relativeDeadline(s: string | null | undefined): string {
-  const days = daysRemaining(s);
+export function relativeDeadline(s: string | null | undefined, now = Date.now()): string {
+  const days = daysRemaining(s, now);
   if (days == null) return "no deadline";
+  if (days === -1 && istDateKey(s) === istDateKey(now)) return "closed today";
   if (days < 0) return `closed ${-days}d ago`;
   if (days === 0) return "closes today";
   if (days === 1) return "closes tomorrow";

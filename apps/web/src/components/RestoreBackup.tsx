@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { MAX_BACKUP_BYTES, mergeBackup, parseBackup } from "../lib/backup";
-import { updateWorkspace } from "../lib/store";
+import { getWorkspace, updateWorkspace } from "../lib/store";
 
 /** "Restore from backup": validates the chosen JSON file and merges it into the local workspace. */
 export default function RestoreBackup() {
@@ -12,11 +12,32 @@ export default function RestoreBackup() {
     try {
       if (file.size > MAX_BACKUP_BYTES) throw new Error("File is too large to be a workspace backup.");
       const parsed = parseBackup(await file.text());
-      updateWorkspace((cur) => mergeBackup(cur, parsed));
-      setMsg({
-        ok: true,
-        text: `Restored ${Object.keys(parsed.bookmarks).length} bookmarks and ${parsed.savedSearches.length} saved searches (merged with existing data).`,
-      });
+      const current = getWorkspace();
+      const merged = mergeBackup(current, parsed);
+      const bids = Object.keys(parsed.bookmarks).filter(id => merged.bookmarks[id] !== current.bookmarks[id]).length;
+      const searches = merged.savedSearches.filter((s, i) => s !== current.savedSearches[i]).length;
+      let checks = 0;
+      for (const [id, rows] of Object.entries(parsed.compliance)) {
+        for (const key of Object.keys(rows)) {
+          if (merged.compliance[id][key] !== current.compliance[id]?.[key]) checks++;
+        }
+      }
+      const profile = merged.profile !== current.profile;
+      if (!bids && !searches && !checks && !profile) {
+        setMsg({ ok: true, text: "No changes. This backup has no new or newer records for this browser." +
+          (parsed.warning ? ` ${parsed.warning}` : "") });
+      } else {
+        updateWorkspace(cur => ({
+          ...cur, profile: merged.profile, bookmarks: bids ? merged.bookmarks : cur.bookmarks,
+          savedSearches: searches ? merged.savedSearches : cur.savedSearches,
+          compliance: checks ? merged.compliance : cur.compliance,
+        }));
+        const summary = `Restored ${bids} bookmark${bids === 1 ? "" : "s"} and ${searches} saved search${searches === 1 ? "" : "es"}.`;
+        setMsg({ ok: true, text: [
+          summary, checks ? `Restored ${checks} eligibility check${checks === 1 ? "" : "s"}.` : "",
+          profile ? "Restored your company profile." : "", parsed.warning,
+        ].filter(Boolean).join(" ") });
+      }
     } catch (e) {
       setMsg({ ok: false, text: e instanceof Error ? e.message : "Could not read that file." });
     }

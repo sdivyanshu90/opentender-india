@@ -72,6 +72,11 @@ class TestParsing:
         t = a._row_to_tender(parse_rows(fx("day_page0.html"))[0], "u")
         assert t.identity.source_tender_id == "telangana:735179"
 
+    def test_mixed_case_gepnic_id_is_not_state_prefixed(self):
+        row = parse_rows(fx("day_gepnic_ids.html"))[0]
+        row["tender_id"] = "2026_pwd_102720_1"
+        assert make_adapter()._row_to_tender(row, "u").identity.source_tender_id == "2026_pwd_102720_1"
+
     def test_central_psu_rows_keep_org_not_state(self):
         a = make_adapter()
         t = a._row_to_tender(parse_rows(fx("central_psu_rows.html"))[0], "u")
@@ -170,8 +175,29 @@ class TestRun:
 
     def test_http_error_stops(self):
         http = FakeHttp(status=503)
-        make_adapter(http, days_ahead=5).fetch_outcome(today=date(2026, 10, 4))
-        assert len(http.calls) == 1
+        out = make_adapter(http, days_ahead=5).fetch_outcome(today=date(2026, 10, 4))
+        assert len(http.calls) == 1 and not out.ok and "503" in out.errors[0]
+
+    def test_application_shell_is_not_an_empty_listing(self):
+        http = FakeHttp(html='<title>GeM-CPPP</title><div id="app"></div>')
+        out = make_adapter(http, days_ahead=45).fetch_outcome()
+        assert not out.ok and not out.tenders and len(http.calls) == 1
+
+    def test_explicit_empty_days_are_still_processed(self):
+        http = FakeHttp(html="<span>Total Tenders : 0</span>")
+        out = make_adapter(http, days_ahead=3).fetch_outcome()
+        assert out.ok and not out.tenders and len(http.calls) == 3
+
+    def test_partial_outage_keeps_rows_but_reports_failure(self):
+        replies = iter([(200, fx("day_page0.html")), (404, "<title>Not Found</title>")])
+
+        def get(url):
+            status, text = next(replies)
+            return SimpleNamespace(status_code=status, text=text)
+
+        out = make_adapter(SimpleNamespace(get=get), days_ahead=5).fetch_outcome()
+        assert not out.ok and "404" in out.errors[0]
+        assert len(out.tenders) == 4
 
 
 class TestRegistry:

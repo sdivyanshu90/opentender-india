@@ -19,13 +19,12 @@ Technical model (verified across deployments):
 
 from __future__ import annotations
 
-import hashlib
 import logging
 import os
 import re
 from collections.abc import Iterator
 from datetime import datetime
-from urllib.parse import urljoin
+from urllib.parse import parse_qs, urljoin, urlsplit
 
 from selectolax.lexbor import LexborHTMLParser as HTMLParser
 
@@ -36,16 +35,23 @@ from scrapers.core.http import HttpClient, detect_captcha
 from scrapers.core.models import (
     CanonicalTender,
     CorrigendumRef,
+    DateInfo,
+    GeographyInfo,
+    OrganizationInfo,
+    ProcurementInfo,
     ProvenanceInfo,
+    Status,
     TenderDocument,
     TenderIdentity,
+    gepnic_provisional_id,
 )
 from scrapers.core.registry import SourceConfig
 from scrapers.core.textutil import clean_text
 
 log = logging.getLogger("opentender.gepnic")
 
-TENDER_ID_RE = re.compile(r"\[(\d{4}_[A-Z0-9]+_\d+_\d+)\]")
+# Keep portal casing: UBoI, MoRTH and pwd all occur in published IDs.
+TENDER_ID_RE = re.compile(r"\[(\d{4}_[A-Za-z0-9]+_\d+_\d+)\]")
 REF_RE = re.compile(r"\[([^\[\]]{3,60})\]")
 WIDGET_SERIAL_RE = re.compile(r"^\d+\.\s*")
 
@@ -57,8 +63,10 @@ BRACKET_RE = re.compile(r"\[([^\[\]]+)\]")
 
 # Label aliases on GePNIC tender-detail pages (tolerant to version skew).
 _LABEL_MAP = {
+    "title": ("procurement.title",),
     "tender title": ("procurement.title",),
     "tender ref no": ("identity.reference_number",),
+    "tender reference number": ("identity.reference_number",),
     "tender id": ("identity.source_tender_id",),
     "organisation name": ("organization.authority",),
     "organisation chain": ("organization.authority",),
@@ -77,27 +85,56 @@ _LABEL_MAP = {
     "tender fee": ("financial.tender_fee",),
     "document fee": ("financial.tender_fee",),
     "work item description": ("work.scope",),
+    "work description": ("work.scope",),
+    "nda/pre qualification": ("eligibility.prequalification_text",),
     "work item title": ("procurement.title",),
     "bid submission start date": ("dates.bid_submission_start",),
     "bid submission end date": ("dates.bid_submission_end",),
     "bid opening date": ("dates.bid_opening_at",),
     "pre-bid meeting date": ("dates.pre_bid_meeting_at",),
+    "pre bid meeting date": ("dates.pre_bid_meeting_at",),
     "pre bid meeting place": (None,),
     "publish date": ("dates.published_at",),
-    "document download start date": (None,),
-    "document download end date": ("dates.clarification_end",),
+    "published date": ("dates.published_at",),
     "clarification start date": ("dates.clarification_start",),
     "clarification end date": ("dates.clarification_end",),
     "period of work": ("work.period_of_work_days",),
+    "period of work(days)": ("work.period_of_work_days",),
     "contract period": ("work.period_of_work_days",),
     "bid validity days": ("work.bid_validity_days",),
+    "bid validity(days)": ("work.bid_validity_days",),
     "location": ("geography.location_text",),
     "pincode": ("geography.pincode",),
 }
 
 
-def _maintenance(html: str) -> bool:
-    return bool(re.search(r"<title[^>]*>\s*Portal (?:Under )?Maintenance\s*</title>", html, re.I))
+class _GatedDetail(Exception):
+    """No more requests after a CAPTCHA, including to other organisations."""
+
+
+class _UnavailableDetail(Exception):
+    """The host refused detail reads. Retain the already downloaded rows."""
+
+
+def _portal_problem(html: str) -> str | None:
+    """Some retired GePNIC routes return HTTP 200 with a sign-in or error page."""
+    if "GePNIC_2X_Home_UI" in html:
+        return "GePNIC 2X returned a JavaScript application without listing data"
+    if "nggepnic_home_service" in html and "WebRightMenuLogin" in html and "activeTenders" not in html:
+        return "GePNIC 2X returned a login page at the legacy listing URL"
+    if "redirectError()" in html and "page=CommonErrorPage" in html:
+        return "GePNIC redirected the legacy listing to an error page"
+    if re.search(r"session\s+in\s+the\s+client\s+area\s+has\s+expired|stale session", html, re.I):
+        return "GePNIC reported an expired session at the legacy listing URL"
+    if re.search(r"<title[^>]*>\s*Portal (?:Under )?Maintenance\s*</title>", html, re.I):
+        return "Portal under maintenance"
+    if re.search(r">\s*Unauthori[sz]ed Access[.!]?\s*<", html, re.I):
+        return "GePNIC denied access to the listing"
+    return None
+
+
+def _challenge(html: str) -> bool:
+    return detect_captcha(html) or bool(re.search(r"""<input\b[^>]*\bname\s*=\s*['"]?captchaText\b""", html, re.I))
 
 
 def _set_path(tender: CanonicalTender, path: str, value: object) -> None:
@@ -150,31 +187,60 @@ class GePNICAdapter:
         outcome = FetchOutcome()
         seen: set[str] = set()
         attempts = 0
+        detail_failures = 0
         try:
             for row in self._listing_rows(outcome):
                 tid = row.get("tender_id")
                 if tid and tid in seen:
                     continue
-                if tid:
-                    seen.add(tid)
                 tender = self._row_to_tender(row)
                 if tender is None:
-                    outcome.errors.append(f"unparseable row: {row.get('title', '')[:80]}")
+                    outcome.degraded = True
+                    outcome.notes.append(f"unparseable row: {(row.get('title') or '')[:80]}")
                     continue
-                if attempts < self.max_detail_per_run and row.get("detail_href"):
+                if (
+                    not outcome.captcha_hit
+                    and not outcome.errors
+                    and detail_failures < 3
+                    and attempts < self.max_detail_per_run
+                    and row.get("detail_href")
+                    and row.get("read_detail", True)
+                ):
                     attempts += 1
                     try:
                         enriched = self._fetch_detail(row["detail_href"], tender)
                         if enriched is not None:
                             tender = enriched
+                            detail_failures = 0
+                        else:
+                            detail_failures += 1
+                    except _GatedDetail:
+                        outcome.captcha_hit = True
+                        outcome.notes.append("Tender details are CAPTCHA-gated. Kept the public listing.")
+                    except _UnavailableDetail as exc:
+                        outcome.errors.append(str(exc))
                     except Exception as exc:  # noqa: BLE001
                         # failure isolation: the listing-level record still ships
+                        detail_failures += 1
                         outcome.notes.append(
-                            f"detail failed for {tender.identity.source_tender_id}: {exc}"
+                            f"detail failed for {tender.identity.source_tender_id}: {type(exc).__name__}"
                         )
+                    if detail_failures == 3:
+                        outcome.degraded = True
+                        outcome.notes.append("Stopped detail reads after three consecutive failures.")
+                if tender.identity.source_tender_id in seen:
+                    continue
+                seen.add(tender.identity.source_tender_id)
                 outcome.tenders.append(tender)
         except Exception as exc:
             outcome.errors.append(f"listing failed: {type(exc).__name__}: {exc}")
+        if attempts:
+            outcome.notes.append(
+                f"detail reads: {attempts}, "
+                f"{sum(t.financial.estimated_value is not None for t in outcome.tenders)} estimates, "
+                f"{sum(t.financial.emd_amount is not None for t in outcome.tenders)} EMD amounts, "
+                f"{sum(len(t.corrigenda) for t in outcome.tenders)} corrigenda"
+            )
         return outcome
 
     def _listing_rows(self, outcome: FetchOutcome) -> Iterator[dict]:
@@ -186,15 +252,10 @@ class GePNICAdapter:
             elif strategy == "home_widget":
                 yield from self._fetch_home_widget(outcome)
             elif strategy == "org_walk":
-                found = False
-                for row in self._fetch_org_walk(outcome):
-                    found = True
-                    yield row
-                if not found and not outcome.captcha_hit and not outcome.errors:
-                    yield from self._fetch_home_widget(outcome)
+                yield from self._fetch_org_walk(outcome)
             else:
                 outcome.notes.append(f"unknown harvest strategy {strategy}")
-            if outcome.captcha_hit:
+            if outcome.captcha_hit or outcome.errors:
                 break
 
     def healthcheck(self) -> dict[str, object]:
@@ -203,14 +264,16 @@ class GePNICAdapter:
         try:
             res = self._http.get(self.app_url)
             html = res.text
-            if _maintenance(html):
-                error = "Portal under maintenance"
-            elif detect_captcha(html):
+            if res.status_code != 200:
+                error = f"GePNIC landing page HTTP {res.status_code}"
+            elif _challenge(html):
                 error = "captcha on landing page"
-            elif "Tapestry".lower() in html.lower() or "nicgep" in html or "GePNIC".lower() in html.lower():
-                ok = True
             else:
-                error = "expected GePNIC markers missing"
+                error = _portal_problem(html)
+                if not error:
+                    ok = any(marker in html.lower() for marker in ("tapestry", "nicgep", "gepnic"))
+                    if not ok:
+                        error = "expected GePNIC markers missing"
         except Exception as exc:  # noqa: BLE001
             error = f"{type(exc).__name__}: {exc}"
         return {
@@ -233,9 +296,12 @@ class GePNICAdapter:
             outcome.errors.append(f"{page_name}: HTTP {res.status_code}")
             return []
         html = res.text
-        if detect_captcha(html):
+        if _challenge(html):
             outcome.captcha_hit = True
             outcome.notes.append(f"{page_name} is CAPTCHA-gated; skipped politely")
+            return []
+        if problem := _portal_problem(html):
+            outcome.errors.append(problem)
             return []
         rows = self._parse_listing(html, outcome)
         if not rows:
@@ -244,34 +310,25 @@ class GePNICAdapter:
 
     def _fetch_closing_by_date(self, outcome: FetchOutcome) -> list[dict]:
         """CAPTCHA-free window verified on CPPP ePublishing."""
-        url = f"{self.app_url}?page={PAGE_CLOSING_BY_DATE}&service=page"
-        res = self._http.get(url)
-        if res.status_code != 200:
-            outcome.errors.append(f"closing_by_date: HTTP {res.status_code}")
-            return []
-        html = res.text
-        if detect_captcha(html):
-            outcome.captcha_hit = True
-            outcome.notes.append("closing-by-date is CAPTCHA-gated here")
-            return []
-        rows = self._parse_listing(html, outcome)
-        if not rows:
-            outcome.degraded = True
-        return rows
+        return self._fetch_listing(PAGE_CLOSING_BY_DATE, outcome)
 
     def _fetch_home_widget(self, outcome: FetchOutcome) -> list[dict]:
-        """Always-open fallback: 10 latest tenders widget on the app root."""
+        """Check the latest tenders widget where the portal still publishes it."""
         res = self._http.get(self.app_url)
         if res.status_code != 200:
             outcome.errors.append(f"home: HTTP {res.status_code}")
             return []
         html = res.text
-        if detect_captcha(html):
+        if _challenge(html):
             outcome.captcha_hit = True
+            return []
+        if problem := _portal_problem(html):
+            outcome.errors.append(problem)
             return []
         rows = self._parse_home_widget(html)
         if not rows:
             outcome.degraded = True
+            outcome.notes.append("GePNIC returned no public Latest Tenders table")
         return rows
 
     def _fetch_org_walk(self, outcome: FetchOutcome) -> Iterator[dict]:
@@ -288,21 +345,36 @@ class GePNICAdapter:
         if res.status_code != 200:
             outcome.errors.append(f"{PAGE_BY_ORGANISATION}: HTTP {res.status_code}")
             return
-        if _maintenance(res.text):
-            outcome.errors.append("Portal under maintenance")
-            return
         orgs = self._parse_org_list(res.text)
         if not orgs:
-            if detect_captcha(res.text):
+            if _challenge(res.text):
                 outcome.captcha_hit = True
                 outcome.notes.append("organisation list is CAPTCHA-gated; skipped politely")
+            elif problem := _portal_problem(res.text):
+                outcome.errors.append(problem)
+            else:
+                # Some deployments return the public home page at this URL.
+                # Keep any open notices without declaring full coverage.
+                widget = self._parse_home_widget(res.text) or self._fetch_home_widget(outcome)
+                if widget:
+                    outcome.degraded = True
+                    outcome.notes.append("GePNIC organisation list missing. Only the Latest Tenders widget was available.")
+                    yield from widget
             return
         orgs.sort(key=lambda o: o["count"], reverse=True)
         visit = orgs[: self.max_orgs]
+        # Sample across the whole walk and rotate through the listing each
+        # day. Spending the full budget on the first organisation left every
+        # other buyer permanently without details. The walk remains in order
+        # so each selected session link is used before opening the next list.
+        advertised_visit = max(1, sum(o["count"] for o in visit))
+        rotation = datetime.now(tz=IST).date().toordinal()
         row_count = 0
         failures = 0
         visited = 0
         for org in visit:
+            if outcome.captcha_hit or outcome.errors:
+                break
             visited += 1
             try:
                 res = self._http.get(org["href"])
@@ -316,17 +388,25 @@ class GePNICAdapter:
                 continue
             failures = 0
             html = res.text
-            if res.status_code != 200 or "stale session" in html.lower():
+            if res.status_code != 200:
                 outcome.degraded = True
                 outcome.notes.append(f"org {org['name'][:40]}: HTTP {res.status_code}, walk stopped")
                 break
             org_rows = self._parse_listing(html, outcome)
-            if not org_rows and detect_captcha(html):
-                outcome.captcha_hit = True
-                outcome.notes.append("organisation tender list is CAPTCHA-gated; walk stopped")
-                break
-            for r in org_rows:
+            if not org_rows:
+                if _challenge(html):
+                    outcome.captcha_hit = True
+                    outcome.notes.append("organisation tender list is CAPTCHA-gated; walk stopped")
+                    break
+                if problem := _portal_problem(html):
+                    outcome.errors.append(problem)
+                    break
+                if org["count"]:
+                    outcome.degraded = True
+                    outcome.notes.append(f"org {org['name'][:40]}: no rows for {org['count']} advertised notices")
+            for index, r in enumerate(org_rows, start=row_count):
                 r["source_url"] = list_url
+                r["read_detail"] = _sample_detail(index, advertised_visit, self.max_detail_per_run, rotation)
             row_count += len(org_rows)
             yield from org_rows  # resolve session-bound detail links before visiting the next organisation
         advertised = sum(o["count"] for o in orgs)
@@ -353,8 +433,8 @@ class GePNICAdapter:
             link = _first_link(tr)
             if not (link and texts[0].isdigit() and texts[2].isdigit()):
                 continue
-            href = urljoin(self.app_url, link.attributes.get("href", ""))
-            if href in seen:
+            href = _portal_link(self.app_url, link.attributes.get("href"))
+            if not href or href in seen:
                 continue
             seen.add(href)
             orgs.append({"name": texts[1], "count": int(texts[2]), "href": href})
@@ -384,20 +464,21 @@ class GePNICAdapter:
                 if not re.match(r"\d+", texts[0]):  # header / layout rows
                     continue
                 link_node = _first_link(tr)
+                title_block = texts[4]
                 row = {
                     "published_raw": texts[1],
                     "closing_raw": texts[2],
                     "opening_raw": texts[3],
-                    "title_block": texts[4],
+                    "title_block": title_block,
                     "org_chain": texts[-1] if len(texts) > 5 else None,
-                    "detail_href": urljoin(self.app_url, link_node.attributes.get("href", ""))
+                    "detail_href": _portal_link(self.app_url, link_node.attributes.get("href"))
                     if link_node
                     else None,
                 }
-                m_tid = TENDER_ID_RE.search(row["title_block"])
+                m_tid = TENDER_ID_RE.search(title_block)
                 if m_tid:
                     row["tender_id"] = m_tid.group(1)
-                row["title"], row["reference_number"] = _split_title_block(row["title_block"])
+                row["title"], row["reference_number"] = _split_title_block(title_block)
                 rows.append(row)
         return rows
 
@@ -422,7 +503,7 @@ class GePNICAdapter:
                     "opening_raw": texts[3],
                     "published_raw": None,
                     "org_chain": None,
-                    "detail_href": urljoin(self.app_url, link_node.attributes.get("href", ""))
+                    "detail_href": _portal_link(self.app_url, link_node.attributes.get("href"))
                     if link_node
                     else None,
                 }
@@ -435,17 +516,16 @@ class GePNICAdapter:
         if not tender_id and not title:
             return None
         now = datetime.now(tz=IST)
-        fallback_key = f"{title}|{row.get('reference_number') or ''}"
-        source_id = tender_id or f"hash:{hashlib.sha256(fallback_key.encode()).hexdigest()[:16]}"
+        source_id = tender_id or gepnic_provisional_id(title, row.get("reference_number"))
         closing = parse_datetime(row.get("closing_raw"))
-        status = "active" if (closing and closing > now) else "closed" if closing else "unknown"
+        status: Status = "active" if (closing and closing > now) else "closed" if closing else "unknown"
         provenance = ProvenanceInfo(
             official_source_url=self.app_url,
             source_listing_url=row.get("source_url"),
             scraped_at=now,
             first_seen_at=now,
             last_seen_at=now,
-            parser_version=f"gepnic-{self.cfg.id}-1.0.0",
+            parser_version=f"gepnic-{self.cfg.id}-2.0.0",
             content_hash="pending",
         )
         tender = CanonicalTender(
@@ -456,14 +536,14 @@ class GePNICAdapter:
                 source_tender_id=source_id,
                 reference_number=clean_text(row.get("reference_number"), max_len=200),
             ),
-            procurement={"title": title},
-            organization={"authority": _org_chain(row.get("org_chain"))},
-            geography={"state": self.state},
-            dates={
-                "published_at": parse_datetime(row.get("published_raw")),
-                "bid_submission_end": closing,
-                "bid_opening_at": parse_datetime(row.get("opening_raw")),
-            },
+            procurement=ProcurementInfo(title=title),
+            organization=OrganizationInfo(authority=_org_chain(row.get("org_chain"))),
+            geography=GeographyInfo(state=self.state),
+            dates=DateInfo(
+                published_at=parse_datetime(row.get("published_raw")),
+                bid_submission_end=closing,
+                bid_opening_at=parse_datetime(row.get("opening_raw")),
+            ),
             status=status,
             provenance=provenance,
         )
@@ -475,13 +555,20 @@ class GePNICAdapter:
     def _fetch_detail(self, href: str, tender: CanonicalTender) -> CanonicalTender | None:
         """Resolve a session-bound $DirectLink immediately after listing fetch."""
         res = self._http.get(href)
+        html = res.text
+        if _challenge(html):
+            raise _GatedDetail
+        if res.status_code in {401, 403, 429, 503}:
+            raise _UnavailableDetail(f"GePNIC detail HTTP {res.status_code}. Stopped after the current listing.")
         if res.status_code != 200:
             return None
-        html = res.text
-        if detect_captcha(html) or "stale session" in html.lower():
-            return None
+        if problem := _portal_problem(html):
+            raise _UnavailableDetail(problem)
         tree = HTMLParser(html)
         applied = False
+        # A stale session can return another valid notice with HTTP 200.
+        # Validate its identity before mutating any listing fields.
+        pairs: list[tuple[str, str]] = []
         for cell in tree.css("tr > td, tr > th"):
             if cell.css_first("table") is not None:
                 continue
@@ -490,26 +577,32 @@ class GePNICAdapter:
                 adjacent = adjacent.next
             if adjacent is None or adjacent.tag not in ("td", "th"):
                 continue
-            label = _cell_text(cell).lower().strip(" :₹")
+            label = " ".join(_cell_text(cell).lower().split()).strip(" :₹*")
             value = _cell_text(adjacent)
-            if not label or not value:
+            if label not in _LABEL_MAP or value.casefold() in {"", "na", "n/a", "-", "--"}:
                 continue
-            paths = _LABEL_MAP.get(label)
-            if not paths:
-                continue
-            for path in paths:
+            if label == "tender id":
+                actual_id = value.strip(" []")
+                if not TENDER_ID_RE.fullmatch(f"[{actual_id}]"):
+                    return None
+                source_id = tender.identity.source_tender_id
+                if not source_id.startswith("hash:") and actual_id != source_id:
+                    return None
+            pairs.append((label, value))
+        for label, value in pairs:
+            for path in _LABEL_MAP[label]:
                 if path is None:
                     continue
                 current = _get_path(tender, path)
                 # widget rows carry a provisional hash key until the detail page
                 # reveals the real Tender ID
                 rekey = path == "identity.source_tender_id" and str(current).startswith("hash:")
-                if current and not rekey:
+                if current is not None and not rekey and not path.startswith("dates."):
                     continue
                 parsed_value: object
-                if path.startswith(("financial.",)) :
-                    parsed_value = parse_plain_number(value) or parse_amount(value)
-                elif path.startswith(("dates.",)):
+                if path.startswith("financial."):
+                    parsed_value = _rupees(value, allow_zero=path != "financial.estimated_value")
+                elif path.startswith("dates."):
                     parsed_value = parse_datetime(value)
                 elif path in ("work.period_of_work_days", "work.bid_validity_days"):
                     num = re.search(r"\d+", value.replace(",", ""))
@@ -517,7 +610,7 @@ class GePNICAdapter:
                 elif path == "identity.source_tender_id":
                     m = TENDER_ID_RE.search(value)
                     parsed_value = m.group(1) if m else value.strip()
-                elif path.startswith(("geography.",)):
+                elif path.startswith("geography."):
                     parsed_value = clean_text(value, max_len=300)
                 elif label == "organisation chain":
                     parsed_value = _org_chain(value)
@@ -537,46 +630,95 @@ class GePNICAdapter:
             applied = True
         corr_links = self._parse_corrigenda_links(tree)
         if corr_links:
-            tender.corrigenda = [
-                CorrigendumRef(source_ref=ref, source_url=urljoin(self.app_url, href_))
-                for ref, href_ in corr_links
-            ]
+            tender.corrigenda = [CorrigendumRef(source_ref=ref, title=ref, source_url=url) for ref, url in corr_links]
             applied = True
         if applied:
+            if tender.dates.bid_submission_end:
+                tender.status = "active" if tender.dates.bid_submission_end > datetime.now(tz=IST) else "closed"
             tender.provenance.content_hash = tender.compute_content_hash()
             return tender
         return None
 
     def _parse_documents(self, tree: HTMLParser) -> list[TenderDocument]:
         docs: list[TenderDocument] = []
-        seen: set[str] = set()
+        seen: set[tuple[str, str]] = set()
+
+        def append(title: str, url: str, kind: str) -> None:
+            if not title or (title, url) in seen:
+                return
+            seen.add((title, url))
+            docs.append(TenderDocument(title=title, source_url=url, type="boq" if "boq" in title.lower() else kind))
+
         for node in tree.css("a[href]"):
-            href = node.attributes.get("href") or ""
-            if any(
-                k in href.lower()
-                for k in ("docdownoad", "docdownload", "downloadtenderdocs", "frontendetenderdetails")
-            ) and href not in seen:
-                seen.add(href)
-                docs.append(
-                    TenderDocument(
-                        title=_cell_text(node) or "tender-document",
-                        source_url=urljoin(self.app_url, href),
-                        type="nit",
-                    )
-                )
+            href = _portal_link(self.app_url, node.attributes.get("href"))
+            if href and any(k in href.lower() for k in ("docdownoad", "docdownload", "downloadtenderdocs")):
+                append(_cell_text(node), _public_link(self.app_url, href), "nit")
+        # Current portals render file names as plain text beside a popup
+        # icon. The portal is the entry point when a fresh session is needed.
+        for row in tree.css("table#workItemDocumenttable tr"):
+            cells = row.css("td")
+            if len(cells) >= 3 and _cell_text(cells[0]).rstrip(".").isdigit():
+                append(_cell_text(cells[2]), self.app_url, "other")
         return docs
 
     def _parse_corrigenda_links(self, tree: HTMLParser) -> list[tuple[str, str]]:
+        # The site-wide Corrigendum menu appears even on notices without
+        # amendments. A real notice has table entries or a per-notice link.
         out: list[tuple[str, str]] = []
+        for row in tree.css("table#corrigendumDocumenttable tr"):
+            cells = [_cell_text(cell) for cell in row.css("td")]
+            if len(cells) < 3 or not cells[0].rstrip(".").isdigit() or not cells[1]:
+                continue
+            title = cells[1] + (f" ({cells[2]})" if cells[2] else "")
+            out.append((title, self.app_url))
+        if out:
+            return out
         for node in tree.css("a[href]"):
             text = _cell_text(node)
-            href = node.attributes.get("href") or ""
-            if text and ("corrigendum" in text.lower() or "corrigendums" in href.lower()):
-                out.append((text, href))
+            href = _portal_link(self.app_url, node.attributes.get("href"))
+            if not text or not href:
+                continue
+            params = parse_qs(urlsplit(href).query)
+            if params.get("page") == ["FrontEndTenderCorrigendum"] and params.get("service") == ["direct"]:
+                out.append((text, _public_link(self.app_url, href)))
         return out
 
 
 # -- small helpers -------------------------------------------------------------
+
+
+def _sample_detail(index: int, total: int, budget: int, day: int) -> bool:
+    """Space exactly min(budget, total) reads over a stable list, shifting daily."""
+    return (index + day) * budget % total < budget
+
+
+def _rupees(text: str, *, allow_zero: bool) -> float | None:
+    """Parse a single INR amount, never an instalment, rate or conditional floor."""
+    amount = re.sub(r"^(?:rs\.?|inr|₹)\s*", "", text, flags=re.I).removesuffix("/-").strip()
+    if allow_zero and re.fullmatch(r"0+(?:\.0+)?", amount):
+        return 0.0
+    if re.fullmatch(r"[\d,]+(?:\.\d+)?\s*(?:lakhs?|crores?|cr\.?)", amount, re.I):
+        return parse_amount(f"INR {amount}")
+    return parse_plain_number(amount)
+
+
+def _portal_link(base: str, href: str | None) -> str | None:
+    if not href or href.startswith("#"):
+        return None
+    try:
+        target = urljoin(base, href)
+        parts = urlsplit(target)
+    except ValueError:
+        return None
+    if parts.scheme != urlsplit(base).scheme or parts.netloc != urlsplit(base).netloc:
+        return None
+    return target
+
+
+def _public_link(base: str, href: str) -> str:
+    """Keep transient session actions out of exported links and content hashes."""
+    params = parse_qs(urlsplit(href).query)
+    return base if "session" in params or "sp" in params or params.get("service") == ["direct"] else href
 
 
 def _split_title_block(block: str) -> tuple[str | None, str | None]:
@@ -588,6 +730,7 @@ def _split_title_block(block: str) -> tuple[str | None, str | None]:
     groups = [g.strip() for g in BRACKET_RE.findall(block)]
     non_id = [g for g in groups if not TENDER_ID_RE.fullmatch(f"[{g}]")]
     outside = (clean_text(BRACKET_RE.sub(" ", block)) or "").strip(" :-")
+    title: str | None
     if outside:
         title, refs = outside, non_id
     else:
