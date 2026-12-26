@@ -8,7 +8,8 @@ import "./index.css";
 void initWorkspace().then(() => {
   ReactDOM.createRoot(document.getElementById("root")!).render(
     <React.StrictMode>
-      <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, "") || "/"}>
+      {/* URL-backed controls need the latest filters for consecutive input events. */}
+      <BrowserRouter useTransitions={false} basename={import.meta.env.BASE_URL.replace(/\/$/, "") || "/"}>
         <App />
       </BrowserRouter>
     </React.StrictMode>,

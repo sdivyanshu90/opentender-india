@@ -1,6 +1,6 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { StaticRouter } from "react-router-dom/server";
+import { StaticRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 import type { Filters } from "../lib/filters";
 import type { TenderDoc } from "../lib/types";
