@@ -25,6 +25,9 @@ from scrapers.core.dates import IST, now_ist, parse_datetime
 from scrapers.core.http import HttpClient, detect_captcha
 from scrapers.core.models import (
     CanonicalTender,
+    DateInfo,
+    GeographyInfo,
+    OrganizationInfo,
     ProcurementInfo,
     ProvenanceInfo,
     TenderIdentity,
@@ -170,7 +173,11 @@ class IrepsWorksAdapter:
         if detect_captcha(html) or "Authenticate Yourself" in html:
             outcome.notes.append(f"{zone_name}: guest gate encountered; skipping")
             return []
-        return [self._row_to_tender(row, zone_name) for row in self._parse_results(html)]
+        return [
+            tender
+            for row in self._parse_results(html)
+            if (tender := self._row_to_tender(row, zone_name)) is not None
+        ]
 
     def _parse_results(self, html: str) -> list[dict]:
         """Parse result table rows defensively (Struts-era markup varies)."""
@@ -220,9 +227,9 @@ class IrepsWorksAdapter:
                 tender_number=row.get("tender_no"),
             ),
             procurement=ProcurementInfo(title=title, procurement_type="works"),
-            organization={"authority": f"Indian Railways — {zone_name}"},
-            geography={"state": None},
-            dates={"bid_submission_end": closing},
+            organization=OrganizationInfo(authority=f"Indian Railways — {zone_name}"),
+            geography=GeographyInfo(state=None),
+            dates=DateInfo(bid_submission_end=closing),
             status="active" if (closing and closing > now) else "closed" if closing else "unknown",
             provenance=provenance,
         )

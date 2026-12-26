@@ -5,8 +5,8 @@ name: fetch-tenders
 # Storage (ADR-005): the tender store (data/hot + data/state.json) is carried
 # between runs in the Actions cache, and the built datasets are handed to
 # deploy.yml as the `site-data` artifact. Only small status files are committed,
-# so ~25k daily-rewritten records never churn git history. Every run re-walks
-# all active tenders, so a cache eviction loses revision history, not data.
+# keeping daily records out of git. A cache eviction can lose records from
+# limited sources. Check the coverage report before replacing a release.
 on:
   schedule:
     - cron: "47 20 * * *" # 02:17 IST
@@ -69,6 +69,14 @@ jobs:
           key: tender-evidence-${{ github.run_id }}
           restore-keys: tender-evidence-
 
+      # Keep the existing evidence paths stable so prior cache versions still match.
+      - name: Restore buyer references and amendments
+        uses: actions/cache@v4
+        with:
+          path: data/buyer-notices.json
+          key: tender-buyers-${{ github.run_id }}
+          restore-keys: tender-buyers-
+
       - name: Discover + fetch permitted sources
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }} # never printed; masked by Actions
@@ -88,6 +96,12 @@ jobs:
 
       - name: Refresh Indian World Bank award history
         run: opentender india-awards || echo "::warning::Indian award refresh failed. Any previous snapshot is retained."
+
+      - name: Refresh domestic awards
+        run: opentender domestic-awards || echo "::warning::MSTC register unavailable. Retaining earlier awards."
+
+      - name: Refresh buyer references and amendments
+        run: opentender refresh-buyers || echo "::warning::Buyer refresh unavailable. Retaining earlier evidence."
 
       - name: Validate canonical schema
         run: opentender validate
@@ -110,7 +124,15 @@ jobs:
 
       # quality gate inside build-index: refuses an empty or collapsed dataset
       - name: Build indexes, feeds, digest
-        run: opentender build-index
+        run: opentender build-index --skip-store-shards
+
+      - name: Measure coverage, completeness and discovery lag
+        run: |
+          python scripts/audit-coverage.py --as-of "$(jq -r .generated_at data/indexes/manifest.json)" > data/public/coverage.json
+          jq -r '.totals | "Indexed \(.rows) notices. Median discovery lag in hours \(.discovery_lag_hours.median // "unknown")."' data/public/coverage.json >> "$GITHUB_STEP_SUMMARY"
+
+          jq -r '.national | "Active \(.active). \(.regions_with_active) regions with active notices, \(.regions_with_recent_state_import) with recent state imports. \(.active_unassigned) active without a state.\n\nNo state portal feed for \(.regions_without_state_feed | join(", "))."' data/public/coverage.json >> "$GITHUB_STEP_SUMMARY"
+          jq -r '.sources | to_entries[] | select(.value.health == "DEGRADED" or (.value.last_success_age_hours // 0) > 48) | "::warning::Check coverage for \(.key), last success \(.value.last_success // "unknown")."' data/public/coverage.json
 
       - name: Run test suite
         run: python -m pytest tests/ -q
@@ -135,6 +157,8 @@ jobs:
           path: |
             data/indexes/chunks
             data/indexes/search-docs.json.gz
+            data/indexes/active-*.json.gz
+            data/indexes/history-*.json.gz
             data/indexes/search-docs.meta.json
             data/indexes/manifest.json
             data/feeds
@@ -142,6 +166,7 @@ jobs:
             data/public/world-bank.json
             data/public/india-awards.json
             data/public/status-sources.json
+            data/public/coverage.json
             status/sources.json
 
       - name: Commit status + digest

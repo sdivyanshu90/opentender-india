@@ -1,0 +1,14 @@
+sources:
+  - id: surat_municipal
+    family: surat
+    name: Surat Municipal Corporation
+    base_url: https://www.suratmunicipal.gov.in
+    region: Gujarat
+    status: EXPERIMENTAL
+    enabled: true
+    crawl_delay: 4.0
+    max_details: 5
+    policy_notes: >-
+      The municipal register lists current and upcoming works. Find the work title
+      and select View Tender Details. Only a rotating sample has financial details.
+      The separate bid submission portal and attachments are outside this feed.

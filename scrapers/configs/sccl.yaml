@@ -1,0 +1,13 @@
+sources:
+  - id: sccl_civil
+    family: sccl
+    name: The Singareni Collieries Company Limited (SCCL)
+    base_url: https://scclmines.com/scclnew/tenders_civil_civil-tenders.asp
+    region: Telangana
+    status: EXPERIMENTAL
+    enabled: true
+    crawl_delay: 5.0
+    policy_notes: >-
+      The public civil works register shows enquiry and closing days only. Verify
+      the cutoff time and any changes in the official notice. Bundled notices
+      and separate amendments are excluded. Documents are linked only.

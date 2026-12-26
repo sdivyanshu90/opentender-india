@@ -65,6 +65,9 @@ jobs:
             cp site-data/data/indexes/search-docs.json.gz apps/web/dist/data/index/
             if [ -f site-data/data/indexes/manifest.json ]; then
               cp site-data/data/indexes/manifest.json apps/web/dist/data/index/
+              for part in site-data/data/indexes/{active,history}-*.json.gz; do
+                if [ -f "$part" ]; then cp "$part" apps/web/dist/data/index/; fi
+              done
             else
               # Older artifacts kept the store manifest and search index count separately.
               jq -s '.[0] as $store | .[1] + {generated_at: $store.generated_at, stored_tenders: $store.total_tenders, total_tenders: .[1].count, file: "search-docs.json.gz"}' \
@@ -78,6 +81,9 @@ jobs:
             fi
             if [ -f site-data/data/public/india-awards.json ]; then
               cp site-data/data/public/india-awards.json apps/web/dist/data/
+            fi
+            if [ -f site-data/data/public/coverage.json ]; then
+              cp site-data/data/public/coverage.json apps/web/dist/data/
             fi
             # fresh public health snapshot; the committed status/sources.json is only a fallback
             if [ -f site-data/data/public/status-sources.json ]; then

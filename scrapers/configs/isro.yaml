@@ -1,0 +1,13 @@
+sources:
+  - id: isro_tenders
+    family: isro
+    name: Indian Space Research Organisation (ISRO)
+    base_url: https://eproc.isro.gov.in/home.html
+    region: Central Government
+    status: EXPERIMENTAL
+    enabled: true
+    crawl_delay: 5.0
+    policy_notes: >-
+      The public register lists closing and opening times in IST. Document and
+      corrigendum links lead to ISRO. Check the linked pages for amendments,
+      publication dates and financial terms. Vendor login is outside this feed.

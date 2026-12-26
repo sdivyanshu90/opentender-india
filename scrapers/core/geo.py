@@ -210,6 +210,15 @@ def _org_is_place_only(org: dict[str, set[str]]) -> bool:
     return all(e.startswith("place:") for evs in org.values() for e in evs)
 
 
+# Source-scoped buyer locations per https://www.isro.gov.in/isro_centre.html.
+# Omit multi-campus LPSC and geographically distributed ISTRAC. A work site
+# named by the buyer takes precedence over a centre's office location.
+_ISRO_CENTRES = {
+    "HSFC": "Bengaluru", "LEOS": "Bengaluru", "URSC": "Bengaluru", "IISU": "Thiruvananthapuram",
+    "VSSC": "Thiruvananthapuram", "SAC": "Ahmedabad", "SDSC SHA": "Nellore", "SDSC SHAR": "Nellore",
+}
+
+
 def infer_geography(tender) -> GeoTag | None:
     """Infer geography for a CanonicalTender whose geography.state is empty (else returns None)."""
     geo = tender.geography
@@ -218,4 +227,6 @@ def infer_geography(tender) -> GeoTag | None:
     org = tender.organization
     work = [tender.procurement.title, geo.location_text, geo.city, geo.district]
     authority = [org.authority, org.ministry, org.department, org.organization, org.division]
+    if tender.identity.source == "isro_tenders" and org.department in _ISRO_CENTRES:
+        authority.append(_ISRO_CENTRES[org.department])
     return infer_from_text(work, authority, geo.pincode)

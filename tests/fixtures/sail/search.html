@@ -1,0 +1,28 @@
+<!-- Public controls, labels and action paths from /Home/AdvancedSearch, 2026-12-26.
+     No executable scripts, login fields or session data. -->
+<div id="tabNonIntegrated">
+  <select id="DocType"><option value="T">Tender</option></select>
+  <div id="dvTend">
+    <select id="tenderType">
+      <option value="all">All</option>
+      <option value="Open-Indigenous">Open - Indigenous</option>
+      <option value="Open-Global">Open - Global</option>
+    </select>
+    <button type="button" id="btnTendSrch">Search</button>
+    <table id="tblTendet">
+      <thead>
+        <tr>
+          <th>Tender Title</th>
+          <th>Tender No &amp; date</th>
+          <th>Plant/Unit</th>
+          <th>Tender issue date and time</th>
+          <th class="BidClosingDT">Bid Submission Closing date and Time</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+<!-- url: '/Home/GetTendDet' -->
+<!-- href='/Home/TendDetails?hTend=${result[0].Data[i].procurementId}' -->

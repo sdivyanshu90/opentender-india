@@ -300,3 +300,74 @@ def test_manifest_counts_searchable_rows_and_validation_catches_missing_records(
     store._tender_path(old.canonical_id).unlink()
     result = runner.invoke(cli.app, ["validate"])
     assert result.exit_code == 1 and old.canonical_id in result.output
+
+
+def test_public_reference_is_filled_once_across_rotating_detail_checks(env):
+    store = TenderStore(env / "data")
+    tender = _tender(63, closing_days=4)
+    for reference in (None, "ABC-63", "DEF-64", None):
+        tender.identity.reference_number = reference
+        store.upsert(tender)
+    assert store.existing(tender.canonical_id).identity.reference_number == "ABC-63"
+
+
+def test_health_flags_widget_sized_import_and_recovers(tmp_path):
+    tracker = SourceHealthTracker(tmp_path / "test.json")
+
+    def record(size):
+        return tracker.record("x", ok=True, discovered=size, new_tenders=0, changed_tenders=0)
+
+    for size in (450, 600, 500):
+        assert not record(size)
+    before = tracker.snapshot()["sources"]["x"]
+    assert record(5)
+    partial = tracker.snapshot()["sources"]["x"]
+    assert partial["status"] == "DEGRADED" and "500" in partial["last_issue"]
+    assert partial["last_success"] == before["last_success"]
+    assert not record(310)
+    assert tracker.snapshot()["sources"]["x"]["status"] == "ACTIVE"
+
+
+def test_gem_rechecks_prioritize_reissues_and_future_bids(env):
+    from scrapers.core.reconcile import gem_recheck_numbers
+
+    store = TenderStore(env / "data")
+    for n, days in enumerate((-3, -1, 4, 1, 2, 3, 5, -12)):
+        direct = n in (3, 6)
+        tender = _tender(n, closing_days=days, source="gem_bids" if direct else "cppp_epublish")
+        number = f"GEM/2026/B/{1000+n}"
+        if direct:
+            tender.identity.tender_number = number
+        else:
+            tender.identity.reference_number = number
+        if n == 6:
+            tender.status = "cancelled"
+        store.upsert(tender)
+    refs = gem_recheck_numbers(store, {"2026_X_2_1": {"gem_number": "GEM/2026/B/1234"}}, datetime.now(IST))
+    assert refs == [f"GEM/2026/B/{n}" for n in (1002, 1234, 1003, 1004, 1005, 1001, 1000)]
+
+
+def test_date_only_register_keeps_civil_day_through_digest(env):
+    work = _tender(29, source="sccl_civil", closing_days=4)
+    work.dates.published_at = datetime.now(IST).replace(hour=0, minute=0, second=0, microsecond=0)
+    work.dates.bid_submission_end = work.dates.published_at + timedelta(days=4)
+    store = TenderStore(env / "data")
+    store.upsert(work)
+    cli._write_search_docs(store, retention_days=30, max_drop=0.25, force=False)
+    doc, = json.loads(gzip.decompress((env / "data/indexes/search-docs.json.gz").read_bytes()))
+    assert doc["published_at"] == work.dates.published_at.date().isoformat()
+    assert doc["closing_at"] == work.dates.bid_submission_end.date().isoformat()
+    assert doc["status"] == "active"
+    assert "(verify time)" in (env / "status/feeds/daily-digest.md").read_text()
+
+
+def test_snapshot_only_restore_does_not_erase_other_portals_last_run(tmp_path):
+    path = tmp_path / "sources.json"
+    path.write_text(json.dumps({"sources": {"a": {
+        "status": "DEGRADED", "name": "Portal A", "last_issue": "No rows", "discovered_last_run": 0,
+    }}}))
+    tracker = SourceHealthTracker(path)
+    tracker.record("b", ok=True, discovered=8, new_tenders=2, changed_tenders=1)
+    restored = tracker.snapshot()["sources"]["a"]
+    assert restored["discovered_last_run"] == 0 and restored["last_issue"] == "No rows"
+    assert restored["name"] == "Portal A"

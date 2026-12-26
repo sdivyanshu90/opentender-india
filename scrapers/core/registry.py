@@ -103,6 +103,26 @@ def build_adapter(cfg: SourceConfig, *, allow_policy_restricted: bool | None = N
         from scrapers.adapters.s3waas import S3WaaSAdapter
 
         return S3WaaSAdapter(cfg)
+    if cfg.family == "surat":
+        from scrapers.adapters.surat import SuratAdapter
+
+        return SuratAdapter(cfg)
+    if cfg.family == "isro":
+        from scrapers.adapters.isro import IsroAdapter
+
+        return IsroAdapter(cfg)
+    if cfg.family == "world_bank":
+        from scrapers.adapters.world_bank import WorldBankIndiaAdapter
+
+        return WorldBankIndiaAdapter(cfg)
+    if cfg.family == "sccl":
+        from scrapers.adapters.sccl import ScclAdapter
+
+        return ScclAdapter(cfg)
+    if cfg.family == "sail":
+        from scrapers.adapters.sail import SailAdapter
+
+        return SailAdapter(cfg)
     if cfg.family == "cppp_state":
         from scrapers.adapters.cppp_state import CpppStateAdapter
 

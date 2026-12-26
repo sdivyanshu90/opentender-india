@@ -1,0 +1,14 @@
+sources:
+  - id: sail_tenders
+    family: sail
+    name: Steel Authority of India Limited (SAIL)
+    base_url: https://sailtenders.co.in/Home/AdvancedSearch
+    region: Central Government
+    status: EXPERIMENTAL
+    enabled: true
+    crawl_delay: 6.0
+    policy_notes: >-
+      The first page of each domestic and global open tender search on
+      SAIL Tenders is checked. Dates use IST. Check the linked tender and
+      any GeM bid number for amendments and documents. The separate eProc
+      Systems search and vendor login are outside this feed.

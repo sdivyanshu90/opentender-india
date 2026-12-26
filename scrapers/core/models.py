@@ -167,6 +167,11 @@ class CanonicalTender(BaseModel):
         """
         merged = self.model_copy(deep=True)
         changed = False
+        # Detail pages may reveal a public reference on a later visit. Never
+        # replace an existing identifier or re-key the record on that evidence.
+        if not merged.identity.reference_number and fresh.identity.reference_number:
+            merged.identity.reference_number = fresh.identity.reference_number
+            changed = True
         for section in ("procurement", "organization", "geography", "financial", "dates", "eligibility", "work"):
             new_vals = getattr(fresh, section).model_dump(exclude_none=True)
             cur = getattr(merged, section)
@@ -183,7 +188,9 @@ class CanonicalTender(BaseModel):
         if fresh.award and fresh.award != merged.award:
             merged.award = fresh.award
             changed = True
-        if fresh.status != merged.status:
+        # A stale ongoing page may re-list a cancelled GeM bid. A reissue has a new bid number.
+        cancelled = self.identity.source == "gem_bids" and self.status == "cancelled"
+        if fresh.status != merged.status and not cancelled:
             merged.status = fresh.status
             changed = True
         if fresh.possible_duplicate_group and fresh.possible_duplicate_group != merged.possible_duplicate_group:
@@ -202,3 +209,9 @@ class CanonicalTender(BaseModel):
 
 def canonical_id_for(source: str, source_tender_id: str) -> str:
     return CanonicalTender.make_canonical_id(source, source_tender_id)
+
+
+def gepnic_provisional_id(title: str | None, reference: str | None) -> str:
+    """Listing key used before a GePNIC detail page supplies the public lot ID."""
+    digest = hashlib.sha256(f"{title}|{reference or ''}".encode()).hexdigest()
+    return f"hash:{digest[:16]}"

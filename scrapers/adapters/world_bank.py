@@ -4,14 +4,28 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Iterator
 from datetime import datetime, timezone
 from pathlib import Path
-from tempfile import NamedTemporaryFile
 from urllib.parse import urlencode
 
 from bs4 import BeautifulSoup
 
+from scrapers.core.adapter import AdapterMeta, FetchOutcome, TenderSourceAdapter
+from scrapers.core.award_store import merge_awards, write_snapshot
+from scrapers.core.dates import IST, now_ist
 from scrapers.core.http import HttpClient
+from scrapers.core.models import (
+    CanonicalTender,
+    DateInfo,
+    GeographyInfo,
+    OrganizationInfo,
+    ProcurementInfo,
+    ProvenanceInfo,
+    TenderIdentity,
+    canonical_id_for,
+)
+from scrapers.core.registry import SourceConfig
 
 ENDPOINT = "https://search.worldbank.org/api/v2/procnotices"
 FIELDS = (
@@ -39,7 +53,7 @@ def _bidders(html: str) -> list[dict]:
                 continue
             bidder = {"name": name, "role": role}
             row = cell.parent
-            if len(row.select("div.col-sm-5 b")) == 1:
+            if row is not None and len(row.select("div.col-sm-5 b")) == 1:
                 parts = list(row.stripped_strings)
                 for heading, value in zip(parts, parts[1:], strict=False):
                     field = prices.get(heading.casefold().rstrip(":"))
@@ -68,11 +82,11 @@ def normalize_notice(raw: dict) -> dict | None:
     }
 
 
-def _fetch_pages(client: HttpClient, pages: int, start: int = 0, **filters) -> tuple[dict, int]:
+def _fetch_pages(client: HttpClient, pages: int, start: int = 0, *, fields: str = FIELDS, **filters) -> tuple[dict, int]:
     notices = {}
     next_page = start
     for page in range(start, start + pages):
-        params = urlencode({"format": "json", "rows": 50, "os": page * 50, "fl": FIELDS,
+        params = urlencode({"format": "json", "rows": 50, "os": page * 50, "fl": fields,
                             "srt": "submission_date", "order": "desc", **filters})
         response = client.get(f"{ENDPOINT}?{params}")
         if response.status_code != 200:
@@ -94,28 +108,13 @@ def _fetch_pages(client: HttpClient, pages: int, start: int = 0, **filters) -> t
     return notices, next_page
 
 
-def _write_snapshot(path: Path, snapshot: dict) -> int:
-    if not snapshot["notices"]:
-        raise ValueError("World Bank returned no usable notices")
-    snapshot["generated_at"] = datetime.now(timezone.utc).isoformat()
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with NamedTemporaryFile(dir=path.parent, encoding="utf-8", mode="w", delete=False) as f:
-        temporary = Path(f.name)
-    try:
-        temporary.write_text(json.dumps(snapshot, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-        temporary.replace(path)
-    finally:
-        temporary.unlink(missing_ok=True)
-    return len(snapshot["notices"])
-
-
 def write_notices(path: Path, *, pages: int = 5) -> int:
     client = HttpClient()
     try:
         notices, _ = _fetch_pages(client, pages)
     finally:
         client.close()
-    return _write_snapshot(path, {"notices": list(notices.values())})
+    return write_snapshot(path, {"generated_at": datetime.now(timezone.utc).isoformat(), "notices": list(notices.values())})
 
 
 def write_indian_awards(path: Path, *, pages: int = 3) -> int:
@@ -125,7 +124,7 @@ def write_indian_awards(path: Path, *, pages: int = 3) -> int:
     client = HttpClient()
     filters = {"notice_type": "Contract Award", "project_ctry_name": "India"}
     try:
-        latest, next_page = _fetch_pages(client, pages, **filters)
+        latest, next_page = _fetch_pages(client, pages, 0, **filters)
         if not latest:
             raise ValueError("World Bank returned no usable Indian awards")
         if cursor > 0 and next_page:
@@ -133,6 +132,84 @@ def write_indian_awards(path: Path, *, pages: int = 3) -> int:
             latest.update({key: value for key, value in older.items() if key not in latest})
     finally:
         client.close()
-    for row in previous.get("notices", []):
-        latest.setdefault(row["id"], row)
-    return _write_snapshot(path, {"notices": list(latest.values()), "next_page": next_page})
+    return merge_awards(path, "world_bank", latest, next_page=next_page)
+
+
+OPPORTUNITIES = "https://projects.worldbank.org/en/projects-operations/opportunities"
+# No award documents, free-form HTML or contact details needed for bid discovery.
+BID_FIELDS = FIELDS.removesuffix(",notice_text")
+BID_TYPES = ("Invitation for Bids", "Request for Expression of Interest")
+
+
+def _india_tender(row: dict, source: str, now: datetime) -> CanonicalTender | None:
+    """World Bank submission times are local to the procuring country."""
+    if row["country"] != "India" or row["type"] not in BID_TYPES:
+        raise ValueError("Unexpected country or notice type")
+    deadline = datetime.strptime(f"{row['deadline']} {row['time']}", "%Y-%m-%d %H:%M").replace(tzinfo=IST)
+    published = datetime.strptime(row["published"], "%d-%b-%Y").replace(tzinfo=IST)
+    if deadline <= now:
+        return None
+    if published > now or deadline < published:
+        raise ValueError("Inconsistent publication date")
+    number = row["id"]
+    tender = CanonicalTender(
+        canonical_id=canonical_id_for(source, number),
+        identity=TenderIdentity(source=source, source_portal=OPPORTUNITIES, source_tender_id=number,
+                                tender_number=number, reference_number=row["reference"]),
+        procurement=ProcurementInfo(title=row["title"], description=row["project"], tender_type=row["type"],
+                                    procurement_type="eoi" if row["type"] == BID_TYPES[1] else None),
+        organization=OrganizationInfo(authority=row["buyer"]),
+        # Project titles are useful for location inference, never an explicit state label.
+        geography=GeographyInfo(location_text=row["project"]),
+        dates=DateInfo(published_at=published, bid_submission_end=deadline),
+        status="active",
+        provenance=ProvenanceInfo(official_source_url=row["url"], source_listing_url=OPPORTUNITIES,
+                                  scraped_at=now, first_seen_at=now, last_seen_at=now,
+                                  parser_version="wb-india-1", content_hash=""),
+    )
+    tender.provenance.content_hash = tender.compute_content_hash()
+    return tender
+
+
+class WorldBankIndiaAdapter(TenderSourceAdapter):
+    """Include current India-specific notices in domestic search alongside the global feed."""
+
+    def __init__(self, cfg: SourceConfig):
+        self.meta = AdapterMeta(cfg.id, cfg.name, cfg.family, cfg.base_url, cfg.region, cfg.crawl_delay,
+                                supports_corrigenda=False, policy_notes=cfg.policy_notes)
+        self.pages = (int(cfg.options["invitation_pages"]), int(cfg.options["expression_pages"]))
+        super().__init__()
+
+    def _read(self, kind: str, pages: int) -> dict:
+        records, _ = _fetch_pages(self.http, pages, fields=BID_FIELDS, project_ctry_name="India", notice_type=kind)
+        return records
+
+    def _healthcheck_impl(self) -> bool:
+        return bool(self._read(BID_TYPES[0], 1))
+
+    def fetch_incremental(self, *, since: datetime | None = None) -> Iterator[CanonicalTender]:
+        yield from self.fetch_outcome().tenders
+
+    def fetch_outcome(self) -> FetchOutcome:
+        outcome = FetchOutcome()
+        now = now_ist()
+        notices: dict[str, dict] = {}
+        for kind, pages in zip(BID_TYPES, self.pages, strict=True):
+            try:
+                rows = self._read(kind, pages)
+                if not rows:
+                    outcome.errors.append(f"No {kind} notices returned")
+                notices.update(rows)
+            except Exception as exc:  # Keep the other type searchable if one query fails.
+                outcome.errors.append(f"{kind}: {type(exc).__name__}: {exc}")
+        for row in notices.values():
+            try:
+                tender = _india_tender(row, self.meta.source_code, now)
+            except (TypeError, ValueError, KeyError):
+                outcome.errors.append(f"Skipped invalid World Bank notice {row.get('id')}")
+                continue
+            if tender:
+                outcome.tenders.append(tender)
+        if not outcome.tenders and not outcome.errors:
+            outcome.notes.append("No current India opportunities with confirmed submission times")
+        return outcome

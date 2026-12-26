@@ -6,12 +6,22 @@ import re
 import sqlite3
 from pathlib import Path
 
+GEM_REFERENCE = re.compile(r"\bGEM[\s/_-]+(\d{4})[\s/_-]+(RA|B|R)[\s/_-]+(\d+)\b", re.I)
+
+
+def _gem_references(row: dict) -> set[str]:
+    fields = [row.get("tender_number"), row.get("ref"), row.get("title"), *row.get("aliases", [])]
+    return {f"gem/{year}/{kind.lower()}/{number}" for text in fields if text
+            for year, kind, number in GEM_REFERENCE.findall(text)}
+
 
 class Catalog:
     def __init__(self, data: Path):
         self.data = data
         rows = json.loads(gzip.decompress((data / "indexes/search-docs.json.gz").read_bytes()))
         self.by_id = {row["id"]: row for row in rows}
+        # Public references can be shared by multiple lots. Only explicit internal IDs resolve old links.
+        self.previous_ids = {old: row["id"] for row in rows for old in row.get("previous_ids", []) if old not in self.by_id}
         path = data / "public/india-awards.json"
         self.indian_awards = json.loads(path.read_text("utf-8"))["notices"] if path.exists() else None
 
@@ -20,7 +30,8 @@ class Catalog:
         evidence.row_factory = sqlite3.Row
         evidence.execute("CREATE VIRTUAL TABLE excerpts USING fts5(tender_id UNINDEXED, document, page UNINDEXED, text)")
         for file in (self.data / "indexes/chunks").glob("*.json.gz"):
-            tender_id = file.name.removesuffix(".json.gz")
+            original = file.name.removesuffix(".json.gz")
+            tender_id = self.previous_ids.get(original, original)
             if tender_id not in self.by_id:
                 continue
             chunks = json.loads(gzip.decompress(file.read_bytes()))
@@ -43,16 +54,24 @@ class Catalog:
 
     @staticmethod
     def search_text(row: dict) -> str:
-        fields = ("id", "title", "authority", "ref", "tender_number", "state", "district", "city", "category", "source")
-        return " ".join(row.get(k) or "" for k in fields).casefold()
+        fields = ("id", "title", "authority", "ref", "tender_number", "state", "district", "city", "category",
+                  "source", "mirror_source", "buyer_source", "buyer_title", "document_text", "boq_text", "replaces", "replaced_by")
+        values = [row.get(k) or "" for k in fields]
+        return " ".join([*values, *row.get("aliases", []), *row.get("previous_ids", [])]).casefold()
 
     def matching(self, query: str, state: str, source: str):
-        terms = query.casefold().split()
+        gem_ids = _gem_references({"title": query})
+        terms = GEM_REFERENCE.sub(" ", query).casefold().split()
         for row in self.by_id.values():
             if state and (row.get("state") or "").casefold() != state.casefold():
                 continue
-            if source and row.get("source") != source:
+            mirror_check = source == "gem_bids" and row.get("source") != source
+            if source and source not in (row.get("source"), row.get("buyer_source"), row.get("mirror_source")) and not mirror_check:
                 continue
+            if mirror_check or gem_ids:
+                refs = _gem_references(row)
+                if not refs or not gem_ids.issubset(refs):
+                    continue
             if terms:
                 text = self.search_text(row)
                 if not all(term in text for term in terms):
@@ -93,6 +112,7 @@ class Catalog:
         return {"total": total, "items": items, "offset": offset, "limit": limit}
 
     def tender(self, tender_id: str):
+        tender_id = self.previous_ids.get(tender_id, tender_id)
         if tender_id not in self.by_id:
             return None
         shard = self.data / "details" / f"{tender_id[:2].lower()}.json.gz"

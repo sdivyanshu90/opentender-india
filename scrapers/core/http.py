@@ -71,9 +71,9 @@ class HttpClient:
     jitter: float = 1.5
     respect_robots: bool = True
     extra_headers: dict[str, str] = field(default_factory=dict)
-    _client: httpx.Client | None = None
-    _policy: PolitenessPolicy | None = None
-    _robots: dict[str, urllib.robotparser.RobotFileParser] | None = None
+    _client: httpx.Client = field(init=False)
+    _policy: PolitenessPolicy = field(init=False)
+    _robots: dict[str, urllib.robotparser.RobotFileParser | bool] = field(init=False, default_factory=dict)
 
     def __post_init__(self) -> None:
         self._client = httpx.Client(
@@ -82,7 +82,6 @@ class HttpClient:
             headers={"User-Agent": USER_AGENT, **self.extra_headers},
         )
         self._policy = PolitenessPolicy(self.min_delay, self.jitter)
-        self._robots = {}
 
     # -- public API ---------------------------------------------------------
 
@@ -115,7 +114,10 @@ class HttpClient:
         self._policy.wait(host)
         started = time.monotonic()
         try:
-            resp = self._client.request(method, url, data=data, json=json, headers=headers)
+            if isinstance(data, bytes):
+                resp = self._client.request(method, url, content=data, json=json, headers=headers)
+            else:
+                resp = self._client.request(method, url, data=data, json=json, headers=headers)
         except httpx.RemoteProtocolError:
             # Some portals close the idle connection between the listing and robots requests.
             if method != "GET":
@@ -150,20 +152,19 @@ class HttpClient:
         if rp is None:
             self._policy.wait(parsed.netloc)
             rules = self._client.get(f"{base}/robots.txt")
-            rp = urllib.robotparser.RobotFileParser()
             if rules.status_code in (401, 403):
-                rp.disallow_all = True
+                rp = False
             elif rules.status_code in (404, 410):
-                rp.allow_all = True
+                rp = True
             else:
                 rules.raise_for_status()
+                rp = urllib.robotparser.RobotFileParser()
                 rp.parse(rules.text.splitlines())
             self._robots[base] = rp
-        return rp.can_fetch(USER_AGENT, url)
+        return rp if isinstance(rp, bool) else rp.can_fetch(USER_AGENT, url)
 
     def close(self) -> None:
-        if self._client is not None:
-            self._client.close()
+        self._client.close()
 
 
 class RobotsDisallowedError(RuntimeError):

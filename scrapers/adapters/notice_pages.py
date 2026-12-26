@@ -30,7 +30,17 @@ from selectolax.lexbor import LexborHTMLParser as HTMLParser
 from scrapers.core.adapter import AdapterMeta, FetchOutcome
 from scrapers.core.dates import IST, now_ist, parse_datetime
 from scrapers.core.http import HttpClient
-from scrapers.core.models import CanonicalTender, ProcurementInfo, ProvenanceInfo, TenderIdentity
+from scrapers.core.models import (
+    CanonicalTender,
+    DateInfo,
+    GeographyInfo,
+    OrganizationInfo,
+    ProcurementInfo,
+    ProvenanceInfo,
+    Status,
+    TenderDocument,
+    TenderIdentity,
+)
 from scrapers.core.registry import SourceConfig
 from scrapers.core.textutil import clean_text
 
@@ -49,7 +59,7 @@ _PDF_TS = re.compile(r"_(\d{14})\d{0,6}\.pdf$", re.I)
 _NOTICE_NO = re.compile(r"Notice\s*No\.?\s*:?\s*([A-Za-z0-9()./\-]+)", re.I)
 
 
-def status_for(closing: datetime | None, now: datetime | None = None) -> str:
+def status_for(closing: datetime | None, now: datetime | None = None) -> Status:
     if closing is None:
         return "unknown"
     return "active" if closing > (now or now_ist()) else "closed"
@@ -84,10 +94,10 @@ def build_tender(
             title=clean_text(title, max_len=500), description=clean_text(description, max_len=2000),
             procurement_type="unknown",
         ),
-        organization={"authority": authority, "department": department},
-        geography={"state": STATE, "district": district},
-        dates={"published_at": published, "bid_submission_start": start, "bid_submission_end": closing},
-        documents=[{"title": title, "source_url": official_url, "type": "notice"}]
+        organization=OrganizationInfo(authority=authority, department=department),
+        geography=GeographyInfo(state=STATE, district=district),
+        dates=DateInfo(published_at=published, bid_submission_start=start, bid_submission_end=closing),
+        documents=[TenderDocument(title=title, source_url=official_url, type="notice")]
         if urlparse(official_url).path.lower().endswith(".pdf") else [],
         status=status_for(closing, now),
         provenance=ProvenanceInfo(
@@ -195,9 +205,8 @@ def parse_msedcl(html: str) -> tuple[list[dict], int | None]:
             "published": published,
         })
     nav = tree.css_first("nav.pp-posts-pagination")
-    total = None
-    if nav is not None and (nav.attributes.get("data-total") or "").isdigit():
-        total = int(nav.attributes["data-total"])
+    raw_total = nav.attributes.get("data-total") if nav is not None else None
+    total = int(raw_total) if raw_total and raw_total.isdigit() else None
     return posts, total
 
 

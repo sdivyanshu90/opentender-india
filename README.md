@@ -17,11 +17,21 @@ rebuilt after every daily ingestion).
 
 ## Coverage
 
-On 1 December 2026 the public search index contained 183,762 unique Indian tender records from 55 sources. The latest hosted run reported 217 discoveries across 22 of 68 monitored sources. It recorded zero discoveries for GeM and CPPP ePublishing. Coverage and source availability change between runs. [Published search index](https://sdivyanshu90.github.io/opentender-india/data/index/search-docs.json.gz) · [Source health](https://sdivyanshu90.github.io/opentender-india/data/status-sources.json).
+On 26 December 2026 the [published index](https://sdivyanshu90.github.io/opentender-india/data/index/manifest.json) contained 60,744 searchable records from 54 sources, with 1,859 marked active at generation. The [source report](https://sdivyanshu90.github.io/opentender-india/data/status-sources.json) showed 1,123 discoveries from CPPP ePublishing and zero from the dedicated GeM adapter. Some CPPP notices carry GeM references. Coverage and freshness vary by source.
 
-See the [TenderKart comparison and verification report](docs/tenderkart-comparison.md) for measured coverage, commercial feature gaps, and instructions for the optional publishing, document search, alert and client services.
+The [national coverage review](docs/coverage-and-qa.md) measures five experimental feeds against that release. The [state and portal inventory](docs/nationwide-source-gaps.md) covers all 36 states and union territories, including those without a direct feed. In the updated app, open **Sources → States & union territories** to check local counts, import health and official links.
+
+The [eight-platform comparison](docs/platform-comparison.md) checks search, deadlines, document access and pricing against TenderKart, Tender247, BidAssist, TenderTiger, TenderDetail, TendersOnTime, GeM and CPPP. The [implementation and validation report](docs/search-upgrade.md) describes the local changes, observed improvements and outstanding coverage gaps. The [earlier TenderKart review](docs/tenderkart-comparison.md#running-the-optional-services) includes setup instructions for the optional services.
 
 ---
+
+## Search and track a bid
+
+1. Paste a CPPP tender ID, GeM number, reference or supported buyer ID. For discovery, try `road construction Maharashtra above ₹1 crore` or `"solar power" -rental`.
+2. Choose **Work title** to remove matches from buyer names. **Documents** and **BOQ** search indexed names and excerpts when available. Open **Filters** on mobile for state, status, exclusions and custom IST closing dates.
+3. Check the deadline, EMD terms, pre-bid meeting, documents, eligibility and amendments. Follow the source link to verify the current version and submission instructions.
+4. Save the search or bookmark a notice. **Saved** shows changes since review, task owners, evidence, deadlines and follow-ups. Export a backup before moving browsers. These items live on the device.
+5. Use **Sources** to check import age, active coverage and financial completeness. **Indian awards** separates observed prices, L1 information and confirmed recipients.
 
 ## What it does
 
@@ -109,27 +119,38 @@ pip install -e ".[dev]"
 opentender sources          # list registered sources + statuses
 opentender health           # smoke-test every portal
 opentender fetch --all      # polite crawl of permitted sources
+opentender refresh-buyers   # check SECI and IREL buyer evidence
+opentender india-awards     # World Bank contracts in India
+opentender domestic-awards  # MSTC concluded contracts
+opentender collect-evidence --limit 10
 opentender validate         # validate stored data against canonical schema
 opentender dedupe           # cross-source possible-duplicate groups
 opentender build-index      # generate frontend datasets + digest
 opentender stats
+python scripts/audit-coverage.py > data/public/coverage.json
 ```
 
 `opentender fetch --all` walks GePNIC portals through their "Tenders by
-Organisation" pages: largest organisations first, capped at `max_orgs` (60)
-per portal. Set `OPEN_TENDER_MAX_ORGS` to override the cap, for example
+Organisation" pages: largest organisations first, capped per portal by `max_orgs` (100 for CPPP ePublishing and 60 for many state portals). Set `OPEN_TENDER_MAX_ORGS` to override the cap, for example
 `OPEN_TENDER_MAX_ORGS=100000` to walk every organisation (what the weekly
 reconcile does). A single source: `opentender fetch gepnic_kerala`. Exit codes:
 `0` ok, `2` no source given, `3` nothing was fetched from any source.
 
 `opentender build-index` writes `data/indexes/search-docs.json.gz` and its
-`.meta.json`. Options:
+`.meta.json`. The browser reads `manifest.json` in the same directory, loads a
+versioned active file first and fills in history in the background. The full
+file supports older clients and recovery when the release changes mid-load.
+Search-result exports wait for the full release. The changes feed is
+`data/feeds/changes.xml` when a release has revisions or published amendments.
+
+### Index options
 
 | Option | Default | Effect |
 |---|---|---|
 | `--retention-days` | 30 | drop tenders that closed more than N days ago from the browser index (they stay in the store/archive) |
 | `--max-drop` | 0.5 | quality gate: refuse to publish if the index shrinks by more than this fraction versus the previous build |
 | `--force` | off | publish even if the gate fails |
+| `--skip-store-shards` | off | skip the separate export of all stored notices, as the daily site build does |
 
 The gate also refuses an empty index. On failure it exits with code `4` and
 leaves the previously published index untouched.
@@ -146,10 +167,14 @@ opentender ai run
 ### Tests
 
 ```bash
-pytest tests/ -q                 # Python: parsers, adapters, storage, AI layer
-cd apps/web && npm run typecheck # frontend types
-npm run build                    # production build
-ruff check scrapers packages cli.py tests
+pip install -e ".[dev,services]"
+pytest tests/ -q
+ruff check scrapers packages cli.py tests scripts
+cd apps/web
+npm test
+npm run typecheck
+npm run build
+npm run e2e                      # requires Playwright Chromium
 ```
 
 ## Storage model
@@ -162,8 +187,9 @@ ruff check scrapers packages cli.py tests
   `archive/`, immutable `source_YYYY_MM.json.gz` partitions that
   `opentender archive` writes monthly for tenders closed more than 180 days.
 - **Between runs:** the store lives in the GitHub Actions cache
-  (`tender-store-*`). Each run re-walks all active tenders, so an evicted
-  cache loses revision history, not current data.
+  (`tender-store-*`). The separate `tender-evidence-*` cache holds
+  `data/buyer-notices.json`, extracted text and award snapshots. Cache loss
+  can remove history and notices outside the next successful crawl.
 
 ## CI topology
 
@@ -183,7 +209,7 @@ concurrency group so only one writes the store or pushes to `main` at a time.
 
 ## Known limitations
 
-- **GeM coverage depends on the runner.** A live one-page fetch on 1 December 2026 returned 10 bids. The hosted run that day returned zero. The adapter normally reads up to 50 pages of ongoing bids per run. Set the Actions variable `OPENTENDER_INGEST_RUNNER` to an approved runner label if using a different network.
+- **GeM coverage depends on the runner.** A live one-page fetch on 1 December 2026 returned 10 bids. The hosted run that day returned zero. The configured run reads up to 50 pages of ongoing bids, three pages of cancellations and 20 targeted references when reachable. Set the Actions variable `OPENTENDER_INGEST_RUNNER` to an approved runner label if using a different network.
 - **GePNIC listings behind CAPTCHA are skipped, never bypassed.** On 4 Oct 2026
   "Latest Active Tenders" and "Tenders by Closing Date" were CAPTCHA-gated on all
   seven configured portals, hence the organisation walk.

@@ -1,8 +1,9 @@
 """CPPP national state-tenders listing adapter.
 
-https://eprocure.gov.in/cppp/statetendersclosingbydays/byday/byYYYY-MM-DD lists
-every state/UT tender closing that day (10 rows/page, "Total Tenders : N").
-Listing pages are server-rendered and open; the detail pages are CAPTCHA-gated
+The legacy /cppp/statetendersclosingbydays/byday/byYYYY-MM-DD route listed
+state/UT tenders closing that day (10 rows/page, "Total Tenders : N").
+Accept only public listing pages. An HTTP error or a replacement app shell is
+an outage, never evidence of zero live tenders. Detail pages are CAPTCHA-gated
 and are never fetched, so rows are listing-level only (title, reference,
 Tender ID, dates, state). There is no state filter: states_include only
 filters rows after they are paged through.
@@ -28,7 +29,16 @@ from scrapers.core.adapter import AdapterMeta, FetchOutcome
 from scrapers.core.dates import IST, parse_datetime
 from scrapers.core.geo_data import STATE_NAMES
 from scrapers.core.http import HttpClient, detect_captcha
-from scrapers.core.models import CanonicalTender, ProvenanceInfo, TenderIdentity
+from scrapers.core.models import (
+    CanonicalTender,
+    DateInfo,
+    GeographyInfo,
+    OrganizationInfo,
+    ProcurementInfo,
+    ProvenanceInfo,
+    Status,
+    TenderIdentity,
+)
 from scrapers.core.registry import SourceConfig
 from scrapers.core.textutil import clean_text
 
@@ -37,7 +47,7 @@ log = logging.getLogger("opentender.cppp_state")
 DAY_PATH = "/cppp/statetendersclosingbydays/byday/by"
 ROWS_PER_PAGE = 10
 TOTAL_RE = re.compile(r"Total Tenders\s*:\s*(\d+)", re.I)
-GEPNIC_ID_RE = re.compile(r"^\d{4}_[A-Z0-9]+_\d+_\d+$")
+GEPNIC_ID_RE = re.compile(r"^\d{4}_[A-Za-z0-9]+_\d+_\d+$")
 
 _STATE_LOOKUP: dict[str, str] = {}
 for _canon, _names in STATE_NAMES.items():
@@ -172,10 +182,13 @@ class CpppStateAdapter:
         started = datetime.now()
         ok, error = False, None
         try:
-            html = self._http.get(day_url(self.cfg.base_url, datetime.now(tz=IST).date() + timedelta(days=1))).text
-            if detect_captcha(html) and not parse_rows(html):
+            res = self._http.get(day_url(self.cfg.base_url, datetime.now(tz=IST).date() + timedelta(days=1)))
+            html = res.text
+            if res.status_code != 200:
+                error = f"CPPP state listing unavailable (HTTP {res.status_code})"
+            elif detect_captcha(html) and not parse_rows(html):
                 error = "captcha on listing"
-            elif TOTAL_RE.search(html):
+            elif parse_total(html) == 0 or parse_rows(html):
                 ok = True
             else:
                 error = "expected CPPP listing markers missing"
@@ -202,13 +215,14 @@ class CpppStateAdapter:
         failures = 0
         stopped = False
 
-        def get(url: str):
-            """One polite page read; returns html, or None to skip/stop (flags set on outcome)."""
+        def get(url: str) -> tuple[int, list[dict]] | None:
+            """Read a public listing, stopping early on migration or a challenge."""
             nonlocal pages_read, failures, stopped
             pages_read += 1  # failed attempts cost a request too
             try:
                 res = self._http.get(url)
             except Exception as exc:  # noqa: BLE001 - one dropped connection must not lose the run
+                outcome.degraded = True
                 failures += 1
                 outcome.notes.append(f"{url[-60:]}: {type(exc).__name__}, skipped")
                 if failures >= 3:
@@ -218,28 +232,37 @@ class CpppStateAdapter:
             failures = 0
             html = res.text
             if res.status_code != 200:
-                outcome.notes.append(f"HTTP {res.status_code} for {url[-60:]}, crawl stopped")
+                outcome.degraded = True
+                outcome.errors.append(f"CPPP state listing unavailable (HTTP {res.status_code})")
                 stopped = True
                 return None
-            if detect_captcha(html) and not parse_rows(html):
+            rows = parse_rows(html)
+            if detect_captcha(html) and not rows:
                 outcome.captcha_hit = True
                 outcome.notes.append("listing is CAPTCHA-gated; stopped politely")
                 stopped = True
                 return None
-            return html
+            total = parse_total(html)
+            if total is None and not rows:
+                outcome.degraded = True
+                outcome.errors.append("CPPP state listing missing. Neither a tender table nor a total was returned.")
+                stopped = True
+                return None
+            if total and not rows:
+                outcome.notes.append(f"{url[-60:]}: total {total} but no rows parsed")
+                outcome.degraded = True
+                stopped = True
+                return None
+            return total or len(rows), rows
 
         # phase 1: page 0 of every day (also yields that day's total)
         for d in days:
             if stopped or pages_read >= self.max_pages:
                 break
-            html = get(day_url(self.cfg.base_url, d))
-            if html is None:
+            page = get(day_url(self.cfg.base_url, d))
+            if page is None:
                 continue
-            totals[d] = parse_total(html) or 0
-            rows_by_day[d] = parse_rows(html)
-            if totals[d] and not rows_by_day[d]:
-                outcome.notes.append(f"{d}: total {totals[d]} but no rows parsed")
-                outcome.degraded = True
+            totals[d], rows_by_day[d] = page
 
         # phase 2: spread the remaining budget proportionally over the days
         planned = 0
@@ -251,9 +274,9 @@ class CpppStateAdapter:
                 for p in plan[d]:
                     if stopped:
                         break
-                    html = get(page_url(base, p))
-                    if html is not None:
-                        rows_by_day[d] += parse_rows(html)
+                    page = get(page_url(base, p))
+                    if page is not None:
+                        rows_by_day[d] += page[1]
                 if stopped:
                     break
 
@@ -307,7 +330,7 @@ class CpppStateAdapter:
             digest = hashlib.sha256(f"{title}|{row.get('reference_number') or ''}".encode()).hexdigest()[:16]
             source_id = f"hash:{digest}"
         closing = parse_datetime(row.get("closing_raw"))
-        status = "active" if (closing and closing > now) else "closed" if closing else "unknown"
+        status: Status = "active" if (closing and closing > now) else "closed" if closing else "unknown"
         provenance = ProvenanceInfo(
             official_source_url=listing_url,
             source_listing_url=listing_url,
@@ -325,15 +348,15 @@ class CpppStateAdapter:
                 source_tender_id=source_id,
                 reference_number=row.get("reference_number"),
             ),
-            procurement={"title": title},
+            procurement=ProcurementInfo(title=title),
             # the State Name column holds PSU/ministry names for central tenders
-            organization={"authority": None if state else clean_text(state_raw, max_len=500)},
-            geography={"state": state},
-            dates={
-                "published_at": parse_datetime(row.get("published_raw")),
-                "bid_submission_end": closing,
-                "bid_opening_at": parse_datetime(row.get("opening_raw")),
-            },
+            organization=OrganizationInfo(authority=None if state else clean_text(state_raw, max_len=500)),
+            geography=GeographyInfo(state=state),
+            dates=DateInfo(
+                published_at=parse_datetime(row.get("published_raw")),
+                bid_submission_end=closing,
+                bid_opening_at=parse_datetime(row.get("opening_raw")),
+            ),
             status=status,
             provenance=provenance,
         )

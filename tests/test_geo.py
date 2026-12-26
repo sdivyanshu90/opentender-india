@@ -195,3 +195,17 @@ def test_build_index_marks_inferred_state_only(tmp_path, monkeypatch):
     assert docs[f"{7:024x}"]["city"] == "Kochi" and docs[f"{7:024x}"]["district"] == "Ernakulam"
     # the stored record itself is untouched
     assert TenderStore(tmp_path / "data").existing(f"{8:024x}").geography.state is None
+
+
+def test_isro_centres_infer_only_in_their_source_and_work_location_wins():
+    tender = _tender()
+    tender.organization.department = "SAC"
+    tender.procurement.title = "RF amplifiers"
+    assert infer_geography(tender) is None
+    tender.identity.source = "isro_tenders"
+    assert infer_geography(tender).state == "Gujarat"
+    tender.procurement.title = "RF amplifiers for Pune"
+    assert infer_geography(tender).state == "Maharashtra"
+    tender.procurement.title = "RF amplifiers"
+    tender.organization.department = "LPSC"
+    assert infer_geography(tender) is None

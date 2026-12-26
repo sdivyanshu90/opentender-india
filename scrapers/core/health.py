@@ -6,6 +6,7 @@ import json
 from collections import deque
 from datetime import datetime, timedelta
 from pathlib import Path
+from statistics import median
 from typing import Any
 
 from scrapers.core.registry import SourceConfig
@@ -36,6 +37,14 @@ def _load_records(raw: dict[str, Any]) -> dict[str, Any]:
                 "status": snap.get("status", "RESEARCHING"),
                 "last_success": snap.get("last_success"),
                 "last_attempt": snap.get("last_attempt"),
+                "last_run": {
+                    "discovered": snap.get("discovered_last_run"),
+                    "new": snap.get("new_last_run"),
+                    "changed": snap.get("changed_last_run"),
+                    "issue": snap.get("last_issue"),
+                },
+                **{k: snap[k] for k in ("name", "portal_url", "parser_version") if k in snap},
+                "last_latency_ms": snap.get("latency_ms"),
                 "http_failures": snap.get("http_failures_total", 0),
                 "parser_failures": snap.get("parser_failures_total", 0),
             }
@@ -88,6 +97,8 @@ class SourceHealthTracker:
         captcha_hit: bool = False,
         latency_ms: int | None = None,
         parser_version: str | None = None,
+        name: str | None = None,
+        portal_url: str | None = None,
     ) -> bool:
         """Record one run. Returns True when the source looks DEGRADED."""
         rec = self._data.setdefault(
@@ -99,6 +110,10 @@ class SourceHealthTracker:
             },
         )
         now = datetime.now().astimezone()
+        if name:
+            rec["name"] = name
+        if portal_url:
+            rec["portal_url"] = portal_url
         rec["last_attempt"] = now.isoformat()
         rec["http_failures"] = int(rec.get("http_failures", 0)) + http_errors
         rec["parser_failures"] = int(rec.get("parser_failures", 0)) + parser_errors
@@ -108,6 +123,13 @@ class SourceHealthTracker:
             rec["parser_version"] = parser_version
         # baseline of prior non-zero runs, captured before this run is appended
         prior = [int(x) for x in rec.get("discovered_baseline", [])]
+        # A portal can replace a full listing with a small home-page widget
+        # while still returning HTTP 200. Keep partial rows but surface the drop.
+        baseline = median(prior) if len(prior) >= 3 else 0
+        collapsed = ok and baseline >= 100 and 0 < discovered < baseline * 0.1
+        if collapsed:
+            issue = issue or f"Only {discovered} listings. Median of previous successful imports was {baseline:g}."
+            ok = False
         if ok and discovered > 0:
             rec["last_success"] = now.isoformat()
             rec["consecutive_failures"] = 0
@@ -123,7 +145,7 @@ class SourceHealthTracker:
             "captcha_hit": captcha_hit,
             "issue": issue,
         }
-        degraded = False
+        degraded = collapsed
         if ok and discovered == 0 and len(prior) >= 3:
             degraded = True  # HTTP 200 but zero results vs. historical norm
         elif not ok and rec["consecutive_failures"] >= 2:
@@ -147,6 +169,7 @@ class SourceHealthTracker:
         for source, rec in sorted(self._data.items()):
             last_run = rec.get("last_run") or {}
             out["sources"][source] = {
+                **{k: rec[k] for k in ("name", "portal_url") if k in rec},
                 "status": rec.get("status", "RESEARCHING"),
                 "last_issue": last_run.get("issue"),
                 "last_success": rec.get("last_success"),
@@ -161,7 +184,7 @@ class SourceHealthTracker:
             }
         for cfg in self.configs:
             row = out["sources"].setdefault(cfg.id, {"status": "PENDING"})
-            row.update(name=cfg.name, region=cfg.region, policy_notes=cfg.policy_notes)
+            row.update(name=cfg.name, region=cfg.region, policy_notes=cfg.policy_notes, portal_url=cfg.base_url)
             if not cfg.enabled:
                 row["status"] = "DISABLED"
             elif cfg.declared_status == "POLICY_RESTRICTED" and not row.get("last_attempt"):

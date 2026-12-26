@@ -1,0 +1,15 @@
+sources:
+  - id: world_bank_india
+    family: world_bank
+    name: World Bank project opportunities in India
+    base_url: https://search.worldbank.org/api/v2/procnotices
+    region: India
+    enabled: true
+    status: EXPERIMENTAL
+    crawl_delay: 4.0
+    invitation_pages: 4
+    expression_pages: 2
+    policy_notes: >-
+      Current Indian invitations and expressions of interest with published local
+      submission times. Check the buyer notice for amendments. Awards and advance
+      procurement plans are excluded.

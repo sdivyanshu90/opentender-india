@@ -1,206 +1,229 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useData } from "../App";
-import { updateWorkspace, useWorkspace } from "../lib/store";
-import { formatINRCompact, formatDate } from "../lib/format";
-import { EmptyState } from "../components/Badges";
-import { buildCsv, downloadBlob } from "../lib/export";
-import { copyText, discoverUrl } from "../lib/share";
-import { filtersFromSearchParams } from "../lib/filters";
-import { parseQuery } from "../lib/nlq";
-import { mergeParsed, runQuery } from "../lib/query";
-import type { SavedSearch } from "../lib/store";
+import { EmptyState, StatusBadge } from "../components/Badges";
+import BidTasks from "../components/BidTasks";
 import RestoreBackup from "../components/RestoreBackup";
+import SavedSearches from "../components/SavedSearches";
+import { workspaceBackup } from "../lib/backup";
+import { buildCsv, downloadBlob } from "../lib/export";
+import { formatAuthority, formatDate, formatINRCompact, istDateKey } from "../lib/format";
+import {
+  updateBookmark, updateWorkspace, useWorkspace, useWorkspaceStorageError, WORKFLOW_STATUSES, type Bookmark,
+} from "../lib/store";
+import type { TenderDoc } from "../lib/types";
+import { dateLabel } from "../lib/tenderDecision";
+import { bookmarkChanges, followUpState, tenderSnapshot } from "../lib/watch";
 
-const STATUSES = ["new", "reviewing", "interested", "bid", "skip", "submitted"] as const;
+function savedRow(id: string, meta: Bookmark, doc: TenderDoc | undefined, now: number) {
+  const snapshot = doc && tenderSnapshot(doc, now);
+  const title = doc?.title || doc?.tender_number || meta.snapshot?.title || meta.snapshot?.number || id;
+  const changes = snapshot ? bookmarkChanges(meta, snapshot) : [];
+  const followUp = followUpState(meta, snapshot, now);
+  return { id, meta, doc, snapshot, changes, followUp, title };
+}
+
+type SavedRow = ReturnType<typeof savedRow>;
+
+function exportBookmarks(rows: SavedRow[]) {
+  const data = rows.map(({ id, doc, snapshot, meta, title }) => ({
+    id: doc?.id ?? id, title, authority: doc?.authority, value: doc?.value != null ? Math.round(doc.value) : "",
+    closing_at: snapshot?.closing, status: snapshot?.status ?? "unavailable", url: doc?.url,
+    replaced_by: snapshot?.replacement, workflow: meta.status,
+  }));
+  downloadBlob(buildCsv(data, ["id", "title", "authority", "value", "closing_at", "status", "url", "replaced_by", "workflow"]),
+    "opentender-bookmarks.csv");
+}
+
+function exportTasks(rows: SavedRow[]) {
+  const data = rows.flatMap(({ id, title, doc, meta }) => (meta.tasks ?? []).map(task => ({
+    tender_id: doc?.id ?? id, title, task: task.title, owner: task.owner, due_date_ist: task.dueDate,
+    status: task.status, evidence: task.evidence,
+  })));
+  downloadBlob(buildCsv(data, ["tender_id", "title", "task", "owner", "due_date_ist", "status", "evidence"]),
+    "opentender-bid-tasks.csv");
+}
 
 export default function Saved() {
-  const { byId } = useData();
+  const { byId, loading, partial, error } = useData();
   const ws = useWorkspace();
-  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const storageError = useWorkspaceStorageError();
+  const [backupNote, setBackupNote] = useState("");
+  const [view, setView] = useState("all");
+  const [removed, setRemoved] = useState<SavedRow | null>(null);
+  const pending = !error && (loading || partial);
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const rows = useMemo(() => Object.entries(ws.bookmarks)
+    .map(([id, meta]) => savedRow(id, meta, byId.get(id), now))
+    .sort((a, b) => b.meta.at - a.meta.at), [ws.bookmarks, byId, now]);
+  // Give legacy bookmarks a starting point without dismissing pending updates.
+  useEffect(() => {
+    if (pending || error) return;
+    const legacy = rows.filter(row => row.snapshot && !row.meta.snapshot && !row.changes.length);
+    if (!legacy.length) return;
+    updateWorkspace(cur => {
+      const bookmarks = { ...cur.bookmarks };
+      for (const { id, snapshot } of legacy) {
+        if (bookmarks[id] && !bookmarks[id].snapshot) bookmarks[id] = { ...bookmarks[id], snapshot };
+      }
+      return { ...cur, bookmarks };
+    });
+  }, [rows, pending, error]);
+  const changed = rows.filter(row => row.changes.length);
+  const due = rows.filter(row => row.followUp?.urgent).sort((a, b) => a.followUp!.due.localeCompare(b.followUp!.due));
+  const visible = view === "changed" ? changed : view === "due" ? due : rows;
 
-  const savedDocs = useMemo(
-    () =>
-      Object.entries(ws.bookmarks)
-        .map(([id, meta]) => ({ doc: byId.get(id), meta }))
-        .filter((x) => x.doc)
-        .sort((a, b) => b.meta.at - a.meta.at) as { doc: NonNullable<ReturnType<typeof byId.get>>; meta: (typeof ws.bookmarks)[string] }[],
-    [ws.bookmarks, byId],
-  );
+  const exportJson = () => {
+    try {
+      const { blob, compact } = workspaceBackup(ws);
+      downloadBlob(blob, `opentender-workspace-${istDateKey(Date.now())}.json`);
+      setBackupNote(compact ? "This large backup includes saved search review dates. After restoring, check updates to rebuild the list of previous matches." : "");
+    } catch (e) {
+      setBackupNote(e instanceof Error ? e.message : "Could not create the backup.");
+    }
+  };
 
-  if (savedDocs.length === 0 && ws.savedSearches.length === 0) {
-    return (
-      <div className="mx-auto max-w-4xl px-4 py-6">
-        <h1 className="mb-1 text-lg font-bold text-ink-900">Saved</h1>
-        <EmptyState
-          title="No bookmarks yet"
-          hint="Bookmark tenders from search results to build your workspace. Everything is stored locally in this browser."
-        />
-        <div className="mt-3 flex flex-wrap gap-2">
-          <RestoreBackup />
-        </div>
-      </div>
-    );
-  }
-
-  const setStatus = (id: string, status: string) =>
-    updateWorkspace((cur) => ({
-      ...cur,
-      bookmarks: { ...cur.bookmarks, [id]: { ...cur.bookmarks[id], status: status as never } },
-    }));
-
-  const setNotes = (id: string, notes: string) =>
-    updateWorkspace((cur) => ({
-      ...cur,
-      bookmarks: { ...cur.bookmarks, [id]: { ...cur.bookmarks[id], notes } },
-    }));
-
-  const exportJson = () =>
-    downloadBlob(
-      new Blob([JSON.stringify({ bookmarks: ws.bookmarks, savedSearches: ws.savedSearches, profile: ws.profile }, null, 1)], {
-        type: "application/json",
-      }),
-      `opentender-workspace-${new Date().toISOString().slice(0, 10)}.json`,
-    );
-
-  const exportCsvAll = () => {
-    downloadBlob(
-      buildCsv(
-        savedDocs.map(({ doc }) => ({
-          title: doc.title ?? "",
-          authority: doc.authority ?? "",
-          value: doc.value != null ? Math.round(doc.value) : "",
-          closing_at: doc.closing_at ?? "",
-          status: doc.status,
-          url: doc.url,
-        })),
-        ["title", "authority", "value", "closing_at", "status", "url"],
-      ),
-      "opentender-bookmarks.csv",
-    );
+  const remove = (row: SavedRow) => {
+    setRemoved(row);
+    updateWorkspace(cur => {
+      const bookmarks = { ...cur.bookmarks };
+      delete bookmarks[row.id];
+      return { ...cur, bookmarks };
+    });
   };
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-6">
-      <h1 className="text-lg font-bold text-ink-900">Saved</h1>
-      <p className="mt-0.5 text-sm text-ink-500">{savedDocs.length} bookmarked tenders · stored locally</p>
-
-      <div className="mt-3 flex flex-wrap gap-2">
-        <button onClick={exportJson} className="btn">Backup JSON</button>
-        <button onClick={exportCsvAll} className="btn">Export CSV</button>
-        <RestoreBackup />
+    <div className="mx-auto max-w-5xl space-y-5 px-4 py-5 sm:px-6 lg:px-8">
+      <div>
+        <h1 className="text-2xl font-bold tracking-tight text-ink-900">Saved</h1>
+        <p className="mt-1 text-sm text-ink-600">
+          Your bid plans stay in this browser. Assigning an owner sends no notifications.
+        </p>
+        {storageError && <p role="alert" className="mt-2 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
+          Browser storage is unavailable. Download a JSON backup before leaving this page.
+        </p>}
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <button onClick={exportJson} className="btn" title="Includes your profile, private notes, tasks and eligibility checklist">Backup JSON</button>
+          {rows.length > 0 && <button onClick={() => exportBookmarks(rows)} className="btn">Export CSV</button>}
+          {rows.some(row => row.meta.tasks?.length) && <button onClick={() => exportTasks(rows)} className="btn">Export tasks CSV</button>}
+          <RestoreBackup />
+        </div>
+        {backupNote && <p className="mt-2 text-xs text-amber-800" role="status">{backupNote}</p>}
       </div>
-
-      <ul className="card mt-4 divide-y divide-ink-100">
-        {savedDocs.map(({ doc, meta }) => (
-          <li key={doc.id} className="px-4 py-3">
-            <div className="flex items-start justify-between gap-3">
-              <Link to={`/tender/${doc.id}`} className="min-w-0">
-                <span className="block truncate font-medium text-ink-800 hover:text-accent-700">{doc.title ?? doc.id}</span>
-                <span className="text-xs text-ink-500">
-                  {doc.authority} · {formatINRCompact(doc.value)} · closes {formatDate(doc.closing_at)}
-                </span>
-              </Link>
-              <button
-                onClick={() => updateWorkspace((cur) => {
-                  const bookmarks = { ...cur.bookmarks };
-                  delete bookmarks[doc.id];
-                  return { ...cur, bookmarks };
-                })}
-                className="shrink-0 rounded p-1 text-xs text-ink-400 hover:bg-red-50 hover:text-red-600"
-                aria-label={`Remove ${doc.title} from saved`}
-              >
-                Remove
-              </button>
-            </div>
-            <div className="mt-2 flex flex-wrap items-center gap-2">
-              <select
-                value={meta.status}
-                onChange={(e) => setStatus(doc.id, e.target.value)}
-                aria-label="Workflow status"
-                className="input !py-1 text-xs"
-              >
-                {STATUSES.map((s) => (
-                  <option key={s} value={s}>
-                    {s[0].toUpperCase() + s.slice(1)}
-                  </option>
-                ))}
-              </select>
-              <input
-                value={meta.notes}
-                onChange={(e) => setNotes(doc.id, e.target.value)}
-                placeholder="Private notes (never uploaded)…"
-                className="input min-w-0 flex-1 !py-1 text-xs"
-              />
-            </div>
-          </li>
-        ))}
-      </ul>
-
-      {ws.savedSearches.length > 0 && (
-        <>
-          <h2 className="mt-8 mb-2 text-sm font-semibold uppercase tracking-wide text-ink-500">Saved searches</h2>
-          <SearchAlerts searches={ws.savedSearches} />
-          <ul className="card divide-y divide-ink-100">
-            {ws.savedSearches.map((s) => (
-              <li key={s.id} className="flex items-center justify-between px-4 py-2.5">
-                <Link to={`/discover?${s.query}`} className="min-w-0 truncate text-sm font-medium text-accent-700 hover:underline" title={`Run “${s.name}”`}>
-                  {s.name}
-                </Link>
-                <span className="ml-3 flex shrink-0 items-center gap-3 text-xs">
-                <Link to={`/discover?${s.query}`} className="font-medium text-accent-700 hover:underline" aria-label={`Run saved search ${s.name}`}>
-                  Run
-                </Link>
-                <button
-                  onClick={async () => {
-                    if (await copyText(discoverUrl(s.query))) {
-                      setCopiedId(s.id);
-                      setTimeout(() => setCopiedId((c) => (c === s.id ? null : c)), 1500);
-                    }
-                  }}
-                  className="text-ink-500 hover:text-accent-700"
-                  aria-label={`Copy share link for ${s.name}`}
-                >
-                  {copiedId === s.id ? "Copied" : "Copy share link"}
+      {ws.savedSearches.length > 0 && <SavedSearches searches={ws.savedSearches} />}
+      {removed && (
+        <div role="status" className="flex items-center justify-between gap-2 rounded-lg border border-ink-200 bg-white px-4 py-2 text-sm">
+          Bookmark removed.
+          <button className="btn" onClick={() => {
+            updateWorkspace(cur => cur.bookmarks[removed.id] ? cur :
+              { ...cur, bookmarks: { ...cur.bookmarks, [removed.id]: removed.meta } });
+            setRemoved(null);
+          }}>Undo</button>
+        </div>
+      )}
+      {!rows.length ? (
+        <EmptyState title="No bookmarks yet" hint="Bookmark tenders from search results to track changes and plan your bid." />
+      ) : (
+        <section>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-semibold text-ink-900">Bookmarked tenders</h2>
+            <div role="group" aria-label="Bookmark filter" className="flex flex-wrap gap-1">
+              {[["all", `All ${rows.length}`], ["changed", `Changes ${changed.length}`], ["due", `Due ${due.length}`]].map(([key, label]) => (
+                <button key={key} aria-pressed={key === view} onClick={() => setView(key)}
+                  className={`rounded-lg px-3 py-2 text-xs font-medium ${view === key ? "bg-accent-600 text-white" : "text-ink-600 hover:bg-ink-100"}`}>
+                  {label}
                 </button>
-                <button
-                  onClick={() => updateWorkspace((cur) => ({ ...cur, savedSearches: cur.savedSearches.filter((x) => x.id !== s.id) }))}
-                  className="text-ink-400 hover:text-red-600"
-                  aria-label={`Delete saved search ${s.name}`}
-                >
-                  Delete
-                </button>
-                </span>
-              </li>
+              ))}
+            </div>
+          </div>
+          {pending && <p role="status" className="mb-3 text-sm text-ink-600">Checking the latest tender records…</p>}
+          {error && <p className="mb-3 text-sm text-amber-800">Updates are unavailable. Your saved notes and tasks remain accessible.</p>}
+          {!visible.length && !loading && !partial && <p className="card p-4 text-sm text-ink-600">
+            {view === "changed" ? "No changes to review." : "No follow-ups or tasks due today or overdue."}
+          </p>}
+          <ul className="space-y-3">
+            {visible.map(row => (
+              <BookmarkCard key={row.id} row={row} loading={pending} onRemove={() => remove(row)} />
             ))}
           </ul>
-        </>
+        </section>
       )}
     </div>
   );
 }
 
-function SearchAlerts({ searches }: { searches: SavedSearch[] }) {
-  const { docs, index, byId, generatedAt } = useData();
-  const [expanded, setExpanded] = useState(false);
-  const groups = useMemo(() => {
-    if (!expanded || !index || !generatedAt) return [];
-    return searches.map(s => {
-      const filters = filtersFromSearchParams(new URLSearchParams(s.query));
-      const matches = runQuery(docs, mergeParsed(filters, parseQuery(filters.keywords)), { index, byId }).docs;
-      const since = s.reviewedAt ?? s.createdAt;
-      return { search: s, matches: matches.filter(d => Date.parse(d.first_seen_at) > since) };
-    });
-  }, [expanded, docs, index, byId, searches, generatedAt]);
-  return <div className="mb-3">
-    <button className="btn" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>New matches for saved searches</button>
-    {expanded && (!index || !generatedAt ? <p role="status" className="text-sm">Search alerts need a loaded index.</p> :
-      <ul className="card mt-2 divide-y">{groups.map(({ search, matches }) => <li key={search.id} className="p-3 text-sm">
-        <p className="font-semibold">{search.name} · {matches.length} new matches</p>
-        {matches.slice(0, 10).map(d => <Link className="block text-accent-700" key={d.id} to={`/tender/${d.id}`}>{d.title ?? d.id}</Link>)}
-        {matches.length > 0 && <button className="btn mt-2" onClick={() => updateWorkspace(cur => ({ ...cur,
-          savedSearches: cur.savedSearches.map(s => s.id === search.id ? { ...s, reviewedAt: Math.max(s.reviewedAt ?? s.createdAt, Date.parse(generatedAt)) } : s),
-        }))}>Mark reviewed</button>}
-      </li>)}</ul>)}
-  </div>;
+function BookmarkCard({ row, loading, onRemove }: { row: SavedRow; loading: boolean; onRemove: () => void }) {
+  const { id, meta, title, doc, snapshot, changes, followUp } = row;
+  const paused = !snapshot || snapshot.status !== "active" || !!snapshot.replacement || meta.status === "skip";
+  const update = (patch: Partial<Bookmark>) => updateBookmark(id, patch);
+  return (
+    <li className="card min-w-0 p-4 [overflow-wrap:anywhere]">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <div className="mb-1.5 flex flex-wrap items-center gap-2 text-xs text-ink-500">
+            {snapshot && <StatusBadge status={snapshot.status} />}
+            {snapshot?.number || meta.snapshot?.number}
+            {followUp && <span className={`rounded-md px-2 py-1 font-medium ${followUp.urgent ? "bg-amber-50 text-amber-900" : "bg-accent-50 text-accent-700"}`}>
+              {followUp.label} · {formatDate(followUp.due)}
+            </span>}
+          </div>
+          {doc ? (
+            <Link to={`/tender/${encodeURIComponent(doc.id)}`} className="font-semibold text-ink-900 hover:text-accent-700 hover:underline">
+              {title}
+            </Link>
+          ) : <p className="font-semibold text-ink-800">{title}</p>}
+        </div>
+        <button className="shrink-0 py-2 text-xs text-ink-500 hover:text-red-700" aria-label={`Remove ${title} from saved`} onClick={onRemove}>
+          Remove
+        </button>
+      </div>
+      {doc && snapshot ? (
+        <div className="mt-1 space-y-1 text-xs text-ink-600">
+          <p>{[formatAuthority(doc.authority), doc.value == null ? "Amount unavailable" : formatINRCompact(doc.value),
+            snapshot.status === "active" && snapshot.closing && `Closes ${dateLabel(snapshot.closing)}`,
+            snapshot.status === "active" && snapshot.offline && `Offline submission ${dateLabel(snapshot.offline)}`]
+            .filter(Boolean).join(" · ")}</p>
+          {snapshot.replacement && <Link className="inline-block font-medium text-accent-700 underline"
+            to={`/discover?q=${encodeURIComponent(snapshot.replacement)}`}>Find replacement {snapshot.replacement}</Link>}
+        </div>
+      ) : <p className="mt-1 text-xs text-ink-600">{loading ? "Looking up this tender…" : "This tender is missing from the current release."}</p>}
+      {snapshot && changes.length > 0 && (
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+          <div>
+            <p className="mb-1 font-semibold">Changes to review</p>
+            {changes.map(change => <p key={change}>{change}</p>)}
+          </div>
+          <button className="btn text-xs" onClick={() => update({ reviewedAt: Date.now(), snapshot })}>Mark reviewed</button>
+        </div>
+      )}
+      <div className="mt-3 grid min-w-0 grid-cols-1 gap-3 text-xs font-medium text-ink-600 sm:grid-cols-3">
+        <label>Workflow status
+          <select className="input mt-1 w-full" aria-label="Workflow status" value={meta.status}
+            onChange={e => update({ status: e.target.value as Bookmark["status"] })}>
+            {WORKFLOW_STATUSES.map(status => <option key={status} value={status}>{status[0].toUpperCase() + status.slice(1)}</option>)}
+          </select>
+        </label>
+        <label>Bid owner
+          <input className="input mt-1 w-full" value={meta.owner ?? ""} maxLength={120} placeholder="Unassigned"
+            onChange={e => update({ owner: e.target.value })} />
+        </label>
+        <label className="min-w-0">Follow-up date
+          <input className="input mt-1 w-full" type="date" value={meta.followUp ?? ""}
+            onChange={e => update({ followUp: e.target.value || undefined })} />
+        </label>
+      </div>
+      {paused && (meta.followUp || !!meta.tasks?.length) && (
+        <p className="mt-2 text-xs text-ink-600">Follow-up reminders paused for this tender. Your tasks are retained.</p>
+      )}
+      <label className="mt-3 block text-xs font-medium text-ink-600">Private notes
+        <textarea value={meta.notes} rows={2} maxLength={5000} className="input mt-1 block w-full resize-y"
+          placeholder="Private notes (never uploaded)…" onChange={e => update({ notes: e.target.value })} />
+      </label>
+      <BidTasks owner={meta.owner} tasks={meta.tasks ?? []} paused={paused} onChange={tasks => update({ tasks })} />
+    </li>
+  );
 }

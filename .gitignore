@@ -57,3 +57,5 @@ apps/web/e2e-screenshots/
 debug-*.mjs
 
 data/alert-delivery.sqlite3*
+
+data/buyer-notices.json

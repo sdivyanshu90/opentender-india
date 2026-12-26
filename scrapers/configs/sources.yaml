@@ -27,8 +27,10 @@ sources:
     enabled: true
     crawl_delay: 4.0
     harvest: [org_walk]
-    max_orgs: 60
-    max_detail_per_run: 20
+    # 148 active buyers observed on 26 Dec 2026. Include the small buyers
+    # every day, with headroom and the existing per-host delay.
+    max_orgs: 200
+    max_detail_per_run: 80
 
   - id: gem_bids
     family: gem
@@ -38,7 +40,10 @@ sources:
     status: ACTIVE
     enabled: true
     crawl_delay: 3.5
-    max_pages: 50   # ~500 newest ongoing bids/run (10 per page); env OPENTENDER_GEM_MAX_PAGES overrides
+    max_pages: 50   # total ongoing page budget, including closing pages
+    closing_pages: 10
+    cancelled_pages: 3   # recent starts in the Cancelled tab; OPENTENDER_GEM_CANCELLED_PAGES
+    max_reconcile_refs: 20  # upcoming known references; OPENTENDER_GEM_MAX_RECONCILE_REFS
     sort: Bid-Start-Date-Latest
 
   # ---- GePNIC states (verified live) --------------------------------------
