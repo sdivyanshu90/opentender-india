@@ -1,39 +1,39 @@
 # OpenTender India — Daily Digest
 
-_Generated 26 Dec 2026 00:48 IST from verified portal data._
+_Generated 27 Dec 2026 06:02 IST from public portal data._
 
-## New Today (32)
+## New Today (95)
 
-- [tendor for appointment of project architect/consultant for interior furnishing work of mlp and rlp mehsana at infinity circle near panchot circle radhanpur road mehsana 384002](https://eprocure.gov.in/epublish/app) — Union Bank of India › Central Office-UBoI — ₹0.48 Cr — closes 15 Jan 15:00
-- [UNION BANK OF INDIA ALTERNATE PREMISES FOR GUMMIDIPOONDI BRANCH](https://eprocure.gov.in/epublish/app) — Union Bank of India › Regional office Chennai-UBoI — value not disclosed — closes 13 Jan 15:00
-- [REQUEST FOR PROPOSAL RFP FOR Setting Up of EV Charging Hub with Necessary LT Panel Modification and Power Distribution Arrangement](https://eprocure.gov.in/epublish/app) — Broadcast Engineering Consultants India Limited — value not disclosed — closes 30 Dec 15:00
-- [alternate premises for chengalpattu tkm road branch](https://eprocure.gov.in/epublish/app) — Union Bank of India › Regional office Chennai-UBoI — value not disclosed — closes 13 Jan 15:30
-- [Tenders for acquiring premises for RSETI Paderu](https://eprocure.gov.in/epublish/app) — Union Bank of India › Regional office Vishakhapatnam-UBoI — value not disclosed — closes 14 Jan 15:00
-- [TENDER FOR DISPOSAL OF SMALL VALUE SCRAP ITEMS.](https://eprocure.gov.in/epublish/app) — Department of Fertilisers › National Fertilisers Limited — value not disclosed — closes 21 Jan 15:00
-- [Replacement of Head shaft Assembly](https://eprocure.gov.in/epublish/app) — NMDC Limited › NMDC Ltd.-Bacheli › Others — value not disclosed — closes 11 Jan 15:30
-- [Fabrication of M.S. Pole from M.S. Girder / Beam 200X 100 9 to 12 mtr, long for HLOC OH Lines at HLOC mine of HLSA, Chandrapur Area.](https://eprocure.gov.in/epublish/app) — Western Coalfields Limited › Western Coalfields Ltd-Chandrapur Area — value not disclosed — closes 30 Dec 16:30
-- [UP GRADATION OF STORAGE CAPACITY OF CCTV SYSTEMS BY 8 TB HARD DISK OF BALAGHAT MINE](https://eprocure.gov.in/epublish/app) — MOIL Limited — value not disclosed — closes 06 Jan 16:00
-- [Supply of LED Bulb](https://eprocure.gov.in/epublish/app) — Western Coalfields Limited › Western Coalfields Ltd-Chandrapur Area — value not disclosed — closes 05 Jan 11:00
-- [REQUEST FOR PROPOSAL RFP FOR Setting Up of EV Charging Hub with Necessary LT Panel Modification and Power Distribution Arrangement Distribution Arrangement](https://eprocure.gov.in/epublish/app) — Broadcast Engineering Consultants India Limited — value not disclosed — closes 30 Dec 15:00
-- [Setting Up of EV Charging Hub with Necessary L.T. Panel Modification and Power Distribution Arrangement](https://eprocure.gov.in/epublish/app) — Broadcast Engineering Consultants India Limited — value not disclosed — closes 30 Dec 15:00
-- [Development of Security and other allied works at Ayanagar campus, New Delhi](https://eprocure.gov.in/epublish/app) — National Buildings Construction Corporation Limited — value not disclosed — closes 08 Jan 11:00
-- [alternate premises for tambaram sanatorium branch](https://eprocure.gov.in/epublish/app) — Union Bank of India › Regional office Chennai-UBoI — value not disclosed — closes 13 Jan 15:30
-- [Deployment of JCB and water tanker](https://eprocure.gov.in/epublish/app) — Department of Heavy Industry › NATRIP Implementation Society — value not disclosed — closes 14 Jan 15:00
+- [Empanelment of contractors for Annual Contract for Miscellaneous Civil works at NID, Ahmedabad and Gandhinagar campuses](https://eprocure.gov.in/epublish/app) — Department of Industrial Policy and Promotion › National Institute of Design(Ahemdabad) - DIPP › Purchase Committe-NID — ₹0.45 Cr — closes 28 Dec 17:00 IST
+- [Empanelment of Vendor for Providing Catering Services](https://eprocure.gov.in/epublish/app) — Central Sanskrit University › Bhopal Campus-M.P. - RSKS — ₹0.10 Cr — closes 04 Jan 18:00 IST
+- [Decorator Service with Audio Visual Arrangement](https://eprocure.gov.in/epublish/app) — Indian Statistical Institute - Kolkata › Head Office - ISI › Administration-ISI — ₹0.08 Cr — closes 31 Dec 11:00 IST
+- [S and R over hauling of the HT and LT VCB of the University Sub Station and dehydration filtration](https://eprocure.gov.in/epublish/app) — Shri Lal Bahadur Shastri National Sanskrit University › OFFICE OF THE REGISTRAR › UWD — value not disclosed — closes 14 Jan 15:00 IST
+- [GEM/2026/B/8414702](https://eprocure.gov.in/epublish/app) — Central Bank of India › Corporate Office — value not disclosed — closes 05 Jan 15:00 IST
+- [Procurement of 90-Watt LED Street light for mine approach road at Gumgaon Mine](https://eprocure.gov.in/epublish/app) — MOIL Limited — value not disclosed — closes 05 Jan 16:00 IST
+- [EOI FOR APPOINTMENT OF ARCHITECT](https://eprocure.gov.in/epublish/app) — Department of Biotechnology — value not disclosed — closes 15 Jan 15:00 IST
+- [BCPL/2026-27/ET/65](https://eprocure.gov.in/epublish/app) — Bengal Chemicals and Pharmaceuticals Limited › BCPL MANIKTALA FACTORY KOLKATA — value not disclosed — closes 01 Jan 14:00 IST
+- [SUPPLY OF 3 PHASE SQUIRREL CAGE INDUCTION MOTORS.](https://eprocure.gov.in/epublish/app) — Indian Rare Earths Limited › IREL Chavara — value not disclosed — closes 12 Jan 14:00 IST
+- [Bids for Design Construction and Maintenance of the INDIA PAVILION](https://eprocure.gov.in/epublish/app) — Agricultural and Processed Food Products Export Development Authority — value not disclosed — closes 31 Dec 13:00 IST
+- [Low Silica Limestone Sinter](https://eprocure.gov.in/epublish/app) — NMDC Limited › NMDC Ltd.-Kirandul › Material — value not disclosed — closes 25 Jan 15:00 IST
+- [Empanelment of Suppliers for Supply of Grocery Basket Items for Puducherry Karaikal Mahe and Yanam Regions)](https://eprocure.gov.in/epublish/app) — National Cooperative Consumers Fed of India Ltd — value not disclosed — closes 31 Dec 11:00 IST
+- [Providing and Fixing Stainless Steel Sliding Gates Inside Park Bulding, AIISH Main Campus](https://eprocure.gov.in/epublish/app) — All India Institute of Speech and Hearing, Mysore — value not disclosed — closes 05 Jan 16:55 IST
+- [NAL/EXP/T(CA)/S/0368](https://eprocure.gov.in/epublish/app) — National Aluminium Company Limited,NALCO › Corporate Office Bhubaneswar › Marketing Department — value not disclosed — closes 01 Jan 17:00 IST
+- [LIMITED E-TENDER BID DOCUMENT FOR PROVISION OF ONBOARD CATERING SERVICES IN TRAINS WITHOUT PANTRY CAR (THROUGH TSV)](https://eprocure.gov.in/epublish/app) — Indian Railway Catering and Tourism Corpn Ltd — value not disclosed — closes 28 Dec 12:00 IST
 
-## Closing Soon (7 days) (905)
+## Closing Soon (7 days) (796)
 
-- [Procurement of End to End realisation of RF reflective mesh gores and assembly of antenna RF reflective mesh gores on build to print basis for microwave antenna assembly . For more details visit our website www.isro.gov.in.](https://eprocure.gov.in/epublish/app) — Indian Space Research Organisation › UR Rao Satellite Centre Bengaluru — ₹15.00 Cr — closes 01 Jan 14:30
-- [Tender for Deaeration Vacuum Chanber](https://eprocure.gov.in/epublish/app) — Indian Space Research Organisation › UR Rao Satellite Centre Bengaluru — ₹0.61 Cr — closes 31 Dec 14:00
-- [INTERIOR FURNISHING WORKS OF PERINTHALMANNA BRANCH](https://eprocure.gov.in/epublish/app) — Union Bank of India › Regional office Kozhikode-UBoI — ₹0.12 Cr — closes 01 Jan 16:00
-- [ELECTRICAL WORKS OF PERINTHALMANNA BRANCH](https://eprocure.gov.in/epublish/app) — Union Bank of India › Regional office Kozhikode-UBoI — ₹0.05 Cr — closes 01 Jan 16:00
-- [AC WORKS OF PERINTHALMANNA BRANCH](https://eprocure.gov.in/epublish/app) — Union Bank of India › Regional office Kozhikode-UBoI — ₹0.02 Cr — closes 01 Jan 16:00
-- [Enquiry for Procurement of New water tanker 4000- litre capacity with complete tractor trolley for SGTPS, MPPGCL, Birsinghpur.](https://eprocure.gov.in/epublish/app) — Madhya Pradesh Power Generating Company Limited › Chief Engineer(Gen.)- Sanjay Gandhi Thermal Power Station- MPPGCL — ₹0.02 Cr — closes 31 Dec 15:30
-- [Enquiry for Refilling of Co2 gas in different capacity Co2 gas cartridge at SGTPS, MPPGCL, Birsinghpur.](https://eprocure.gov.in/epublish/app) — Madhya Pradesh Power Generating Company Limited › Chief Engineer(Gen.)- Sanjay Gandhi Thermal Power Station- MPPGCL — ₹0.02 Cr — closes 28 Dec 15:30
-- [Enquiry for providing and installation of total two 02 Nos of Bio-Digesters each in Control Room and Machine Hall premises of 2x80 MW PHPS Totladoh](https://eprocure.gov.in/epublish/app) — Madhya Pradesh Power Generating Company Limited › Superintending Engineer(O and M)-Pench Hydel Power Station- MPPGCL — ₹0.02 Cr — closes 28 Dec 15:00
-- [Enquiry for work of availing Service Engineer on supervisory basis for providing assistance in servicing of HYDRAULIC COUPLING of make VOITH of type R16K.1 for BFP Set of Unit No. 11, PH-IV, STPS, MPPGCL, Sarni during COH.](https://eprocure.gov.in/epublish/app) — Madhya Pradesh Power Generating Company Limited › Chief Engineer(Gen.)- Satpura Thermal Power Station Sarni MPPGCL — ₹0.02 Cr — closes 28 Dec 16:00
-- [Enquiry for Procurement of Medicine, Injections, Consumable, Lab-Items, X-Ray etc. for SGTPS Hospital, MPPGCL, Birsinghpur for the month of November -2026.](https://eprocure.gov.in/epublish/app) — Madhya Pradesh Power Generating Company Limited › Chief Engineer(Gen.)- Sanjay Gandhi Thermal Power Station- MPPGCL — ₹0.01 Cr — closes 28 Dec 15:30
-- [Construction of Auditorium cum Geeta Bhavan under Chief Minister Urban Area Infrastructure Construction Scheme.](https://mptenders.gov.in/nicgep/app) — Directorate Urban Administration and Development › Join Director-Jabalpur Division - UAD › Seoni -Nagar Palika Seoni - UAD — value not disclosed — closes 28 Dec 17:30
-- [Construction for Bitumen Road With Divider and Hume Pipe From Puransani Highway at Gwalior (M.P.) File No. 677/26X3/6](https://mptenders.gov.in/nicgep/app) — Directorate Urban Administration and Development › Muncipal Corporations - UAD › Muncipal Corporation-Gwalior - UAD › Engineering (PWD) Deptt. - MC Gwalior - UAD — value not disclosed — closes 28 Dec 17:30
-- [Construction and covering work of RCC Drain infront of Akram Churra Factory to Eidgah Culvert under the Nagar Palika Parishad Bilhaur](https://etender.up.nic.in/nicgep/app) — Directorate of Local Bodies UP › Nagar Palika Parishad Bilhaur Kanpur — value not disclosed — closes 26 Dec 17:00
-- [construction of MS Framed shed for compressor at A1](https://eprocure.gov.in/epublish/app) — Indian institute of Technology - Dharwad — value not disclosed — closes 29 Dec 13:00
-- [Repairing / overhauling of Vehicle No. KA01AD-9129 (ELGI Service Van) deployed at Dozer Section, Amlohri Project.](https://eprocure.gov.in/epublish/app) — Northern Coalfields Limited › Amlori Project › Electrical and Mechanical — value not disclosed — closes 28 Dec 16:00
+- [Procurement of End to End realisation of RF reflective mesh gores and assembly of antenna RF reflective mesh gores on build to print basis for microwave antenna assembly . For more details visit our website www.isro.gov.in.](https://eprocure.gov.in/epublish/app) — Indian Space Research Organisation › UR Rao Satellite Centre Bengaluru — ₹15.00 Cr — closes 01 Jan 14:30 IST
+- [CME/MECH.DIVISION/1935](https://eprocure.gov.in/epublish/app) — Kandla Port Trust › KoPT-Mechanical Enginnering Department — ₹14.75 Cr — closes 31 Dec 16:00 IST
+- [Tender for Deaeration Vacuum Chanber](https://eprocure.gov.in/epublish/app) — Indian Space Research Organisation › UR Rao Satellite Centre Bengaluru — ₹0.61 Cr — closes 31 Dec 14:00 IST
+- [Deployment of maintenance team for OFC network and upkeep of AC DG Stabilizer Change over unit Shelter and WiFi equipment in Balasore Section of RCIL ER for 2 years extendable by 1 year](https://eprocure.gov.in/epublish/app) — Rail Tel Corporation of India Ltd — ₹0.56 Cr — closes 28 Dec 14:00 IST
+- [Empanelment of contractors for Annual Contract for Miscellaneous Civil works at NID, Ahmedabad and Gandhinagar campuses](https://eprocure.gov.in/epublish/app) — Department of Industrial Policy and Promotion › National Institute of Design(Ahemdabad) - DIPP › Purchase Committe-NID — ₹0.45 Cr — closes 28 Dec 17:00 IST
+- [UPGADATION OF SOLIDWORKS SOFTWARE](https://eprocure.gov.in/epublish/app) — Department of Electronics and Information Technology(DeitY) › Society for Applied Microwave Electronics Engineering and Research › HQ SAMEER - CMR (Mumbai) — ₹0.17 Cr — closes 29 Dec 17:00 IST
+- [Tender for Ferro Phosphorus](https://eprocure.gov.in/epublish/app) — HMT Ltd › HMT Machine Tools Ltd Bangalore MTL › HMT Machine Tools Dvn Kalamassery-MTK — ₹0.15 Cr — closes 30 Dec 11:00 IST
+- [INTERIOR FURNISHING WORKS OF PERINTHALMANNA BRANCH](https://eprocure.gov.in/epublish/app) — Union Bank of India › Regional office Kozhikode-UBoI — ₹0.12 Cr — closes 01 Jan 16:00 IST
+- [Decorator Service with Audio Visual Arrangement](https://eprocure.gov.in/epublish/app) — Indian Statistical Institute - Kolkata › Head Office - ISI › Administration-ISI — ₹0.08 Cr — closes 31 Dec 11:00 IST
+- [Miseq Consumables](https://eprocure.gov.in/epublish/app) — Department of Health Research › Indian Council of Medical Research — ₹0.07 Cr — closes 27 Dec 18:00 IST
+- [ELECTRICAL WORKS OF PERINTHALMANNA BRANCH](https://eprocure.gov.in/epublish/app) — Union Bank of India › Regional office Kozhikode-UBoI — ₹0.05 Cr — closes 01 Jan 16:00 IST
+- [MS FLUSH DOORS AND WINDOWS/ENQ/02](https://eprocure.gov.in/epublish/app) — Department of Heavy Industry › Bridge and Roof Co (I) Ltd › Corporate Head Quarters — ₹0.03 Cr — closes 30 Dec 18:55 IST
+- [AC WORKS OF PERINTHALMANNA BRANCH](https://eprocure.gov.in/epublish/app) — Union Bank of India › Regional office Kozhikode-UBoI — ₹0.02 Cr — closes 01 Jan 16:00 IST
+- [Laying of 60 lbs Tramline at 400 Level Underground in the High Speed Shaft of Gumgaon Mine](https://eprocure.gov.in/epublish/app) — MOIL Limited — ₹0.02 Cr — closes 30 Dec 16:00 IST
+- [Procurement of 3CX4Sq.mm and 3CX6Sq.mm SWA Aluminum Cables for development bench illumination Dongri buzurg mine.](https://eprocure.gov.in/epublish/app) — MOIL Limited — ₹0.02 Cr — closes 30 Dec 16:00 IST
